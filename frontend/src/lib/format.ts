@@ -20,6 +20,13 @@ export function formatPrice(price: string | null | undefined, currency?: string 
 
 export type Direction = "up" | "down" | "flat";
 
+/** Arrow glyphs paired with formatChange's direction, shared by every table that shows change. */
+export const ARROWS: Record<Direction, string> = {
+  up: "▲",
+  down: "▼",
+  flat: "■",
+};
+
 export function formatChange(
   changePercent: string | null | undefined,
 ): { text: string; direction: Direction } | null {

@@ -3,14 +3,25 @@ const REFRESH_KEY = "wss_rt";
 
 let _access: string | null = null;
 let _refresh: string | null = null;
+let _loaded = false;
+
+/**
+ * Tokens are read from localStorage on first access, so any request can call
+ * getAccess() without waiting for a provider effect to run load() first.
+ */
+function ensureLoaded() {
+  if (_loaded || typeof window === "undefined") return;
+  _loaded = true;
+  _access = localStorage.getItem(ACCESS_KEY);
+  _refresh = localStorage.getItem(REFRESH_KEY);
+}
 
 export const tokenStore = {
   load() {
-    if (typeof window === "undefined") return;
-    _access = localStorage.getItem(ACCESS_KEY);
-    _refresh = localStorage.getItem(REFRESH_KEY);
+    ensureLoaded();
   },
   set(access: string, refresh: string) {
+    _loaded = true;
     _access = access;
     _refresh = refresh;
     if (typeof window !== "undefined") {
@@ -19,6 +30,7 @@ export const tokenStore = {
     }
   },
   clear() {
+    _loaded = true;
     _access = null;
     _refresh = null;
     if (typeof window !== "undefined") {
@@ -26,6 +38,12 @@ export const tokenStore = {
       localStorage.removeItem(REFRESH_KEY);
     }
   },
-  getAccess: () => _access,
-  getRefresh: () => _refresh,
+  getAccess: () => {
+    ensureLoaded();
+    return _access;
+  },
+  getRefresh: () => {
+    ensureLoaded();
+    return _refresh;
+  },
 };

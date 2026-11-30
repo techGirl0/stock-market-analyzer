@@ -1,6 +1,7 @@
 "use client";
 
 import type { EnrichedItem } from "@/lib/hooks/useWatchlist";
+import { formatChange, formatPrice } from "@/lib/format";
 import styles from "./WatchlistTable.module.css";
 
 interface WatchlistTableProps {
@@ -23,23 +24,24 @@ export function WatchlistTable({ items, onRemove }: WatchlistTableProps) {
         </thead>
         <tbody>
           {items.map((item) => {
-            const pct = item.changePercent ? parseFloat(item.changePercent) : null;
-            const isPositive = pct !== null && pct >= 0;
+            const change = formatChange(item.changePercent);
             return (
               <tr key={item.id} className={styles.row}>
                 <td className={`${styles.td} ${styles.ticker}`}>{item.symbol}</td>
                 <td className={styles.td}>{item.name}</td>
                 <td className={`${styles.td} ${styles.right}`}>
-                  {item.price ? `$${parseFloat(item.price).toFixed(2)}` : "—"}
+                  {formatPrice(item.price)}
                 </td>
                 <td
                   className={`${styles.td} ${styles.right} ${
-                    pct === null ? "" : isPositive ? styles.positive : styles.negative
+                    change?.direction === "up"
+                      ? styles.positive
+                      : change?.direction === "down"
+                        ? styles.negative
+                        : ""
                   }`}
                 >
-                  {pct === null
-                    ? "—"
-                    : `${isPositive ? "+" : ""}${pct.toFixed(2)}%`}
+                  {change ? change.text : "—"}
                 </td>
                 <td className={styles.td}>
                   <button

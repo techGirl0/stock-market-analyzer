@@ -16,6 +16,11 @@ export type ForecastResponse = components["schemas"]["ForecastResponse"];
 export type ChatMessage = components["schemas"]["ChatMessage"];
 export type ChatResponse = components["schemas"]["ChatResponse"];
 
+/** Parses the ?fixture= URL parameter into a fixture scenario (default: full). */
+export function parseFixtureScenario(value: string | null): FixtureScenario {
+  return value === "partial" || value === "error" ? value : "full";
+}
+
 /** The backend accepts at most 20 earlier messages per chat request. */
 export const CHAT_HISTORY_LIMIT = 20;
 /** The backend accepts questions of at most 4000 characters. */

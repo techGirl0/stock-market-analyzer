@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import { WatchlistTable } from "@/components/watchlist/WatchlistTable";
 import { AddStockDialog } from "@/components/watchlist/AddStockDialog";
@@ -15,6 +16,18 @@ function WatchlistContent() {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [pendingRemove, setPendingRemove] = useState<EnrichedItem | null>(null);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
+
+  // The stock dashboard links here as /watchlist?add=SYMBOL to pre-fill the add dialog.
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const presetSymbol = searchParams.get("add");
+  useEffect(() => {
+    if (presetSymbol) setShowAddDialog(true);
+  }, [presetSymbol]);
+
+  function clearPreset() {
+    if (presetSymbol) router.replace("/watchlist", { scroll: false });
+  }
 
   async function handleAdd(symbol: string): Promise<string | null> {
     const err = await addItem(symbol);
@@ -82,7 +95,11 @@ function WatchlistContent() {
       {showAddDialog && (
         <AddStockDialog
           onAdd={handleAdd}
-          onClose={() => setShowAddDialog(false)}
+          onClose={() => {
+            setShowAddDialog(false);
+            clearPreset();
+          }}
+          initialSymbol={presetSymbol ?? undefined}
         />
       )}
 
@@ -100,7 +117,10 @@ function WatchlistContent() {
 export default function WatchlistPage() {
   return (
     <AuthGuard>
-      <WatchlistContent />
+      {/* useSearchParams needs a Suspense boundary during static rendering. */}
+      <Suspense fallback={<Spinner size="lg" />}>
+        <WatchlistContent />
+      </Suspense>
     </AuthGuard>
   );
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { components } from "@/lib/api/generated/schema";
-import { formatChange, formatPrice } from "@/lib/format";
+import { ARROWS, formatChange, formatPrice } from "@/lib/format";
 import styles from "./search.module.css";
 
 type InstrumentMatch = components["schemas"]["InstrumentMatch"];
@@ -14,7 +14,6 @@ interface ResultsTableProps {
   quotes: Record<string, RowQuote>;
 }
 
-const ARROWS = { up: "▲", down: "▼", flat: "■" } as const;
 const ARROW_LABELS = { up: "up", down: "down", flat: "unchanged" } as const;
 
 export function ResultsTable({ results, quotes }: ResultsTableProps) {

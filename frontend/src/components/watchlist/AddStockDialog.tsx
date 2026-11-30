@@ -6,10 +6,12 @@ import styles from "./AddStockDialog.module.css";
 interface AddStockDialogProps {
   onAdd: (symbol: string) => Promise<string | null>;
   onClose: () => void;
+  /** Pre-filled symbol, e.g. from the /watchlist?add=SYMBOL dashboard link. */
+  initialSymbol?: string;
 }
 
-export function AddStockDialog({ onAdd, onClose }: AddStockDialogProps) {
-  const [symbol, setSymbol] = useState("");
+export function AddStockDialog({ onAdd, onClose, initialSymbol }: AddStockDialogProps) {
+  const [symbol, setSymbol] = useState(initialSymbol ?? "");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 

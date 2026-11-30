@@ -8,6 +8,14 @@ import styles from "./account.module.css";
 function AccountContent() {
   const { logout, deleteAccount } = useAuth();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  function handleDelete() {
+    setDeleteError(null);
+    void deleteAccount().then((message) => {
+      if (message) setDeleteError(message);
+    });
+  }
 
   return (
     <div className={styles.page}>
@@ -45,13 +53,18 @@ function AccountContent() {
                 Cancel
               </button>
               <button
-                onClick={() => void deleteAccount()}
+                onClick={handleDelete}
                 className={`${styles.button} ${styles.dangerButton}`}
               >
                 Yes, delete my account
               </button>
             </div>
           </div>
+        )}
+        {deleteError && (
+          <p className={styles.dangerText} role="alert">
+            {deleteError}
+          </p>
         )}
       </section>
     </div>

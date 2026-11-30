@@ -1,5 +1,6 @@
 import createClient from "openapi-fetch";
 import type { paths } from "./generated/schema.d.ts";
+import { AUTH_EXPIRED_EVENT } from "../auth/events";
 import { tokenStore } from "../auth/tokenStore";
 
 let isRefreshing = false;
@@ -61,7 +62,7 @@ const authFetch: typeof fetch = async (input, init) => {
   if (!refreshed) {
     tokenStore.clear();
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("auth:expired"));
+      window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT));
     }
     return response;
   }

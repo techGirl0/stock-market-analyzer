@@ -3,9 +3,8 @@ import type { paths } from "./generated/schema.d.ts";
 
 /**
  * Typed API client for the WolfStreet Signal backend.
- * Base URL is proxied through Next.js rewrites to avoid CORS in development.
- * In production, set NEXT_PUBLIC_API_URL to point directly at the backend.
+ * Requests go to /api/... on the frontend's own origin; the Next.js rewrite
+ * in next.config.ts proxies them to the backend (BACKEND_INTERNAL_URL), so
+ * the browser never needs to know where the backend lives.
  */
 export const apiClient = createClient<paths>({ baseUrl: "/" });
-
-export type { paths } from "./generated/schema.d.ts";

@@ -2,7 +2,7 @@ import type { AiResult, ForecastResponse } from "@/lib/api/ai";
 import { formatPrice } from "@/lib/format";
 import { Term } from "@/components/Term";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { PanelFooter } from "./RiskPanel";
+import { PanelFooter } from "./PanelFooter";
 import styles from "./ai.module.css";
 
 export const FORECAST_HORIZONS = [
@@ -25,16 +25,12 @@ interface ForecastPanelProps {
   result: AiResult<ForecastResponse> | null; // null while loading
   horizon: string;
   onHorizonChange: (horizon: string) => void;
-  currency?: string | null;
-  citation?: string;
 }
 
 export function ForecastPanel({
   result,
   horizon,
   onHorizonChange,
-  currency,
-  citation,
 }: ForecastPanelProps) {
   const horizonLabel = FORECAST_HORIZONS.find((h) => h.key === horizon)?.label ?? horizon;
   const forecast = result?.ok ? result.data : null;
@@ -88,14 +84,14 @@ export function ForecastPanel({
           )}
 
           <p>
-            Three scenarios over {horizonLabel}, not predictions{citation ? ` ${citation}` : ""}:
+            Three scenarios over {horizonLabel}, not predictions:
           </p>
-          <ScenarioRange scenarios={scenarios} currency={currency} />
+          <ScenarioRange scenarios={scenarios} />
           <ul className={styles.scenarioList}>
             {SCENARIO_NAMES.map(({ key, label }) => (
               <li key={key}>
                 <span>{label}</span>
-                <strong>{formatPrice(String(scenarios[key]), currency)}</strong>
+                <strong>{formatPrice(String(scenarios[key]))}</strong>
               </li>
             ))}
           </ul>
@@ -114,10 +110,8 @@ export function ForecastPanel({
 /** A bar from the pessimistic to the optimistic value, with the base scenario marked. */
 function ScenarioRange({
   scenarios,
-  currency,
 }: {
   scenarios: Record<string, number>;
-  currency?: string | null;
 }) {
   const low = scenarios.bear;
   const high = scenarios.bull;
@@ -130,8 +124,8 @@ function ScenarioRange({
         <span className={styles.rangeMarker} style={{ left: `${basePercent}%` }} />
       </div>
       <div className={styles.rangeLabels}>
-        <span>{formatPrice(String(low), currency)}</span>
-        <span>{formatPrice(String(high), currency)}</span>
+        <span>{formatPrice(String(low))}</span>
+        <span>{formatPrice(String(high))}</span>
       </div>
     </div>
   );
