@@ -1,4 +1,5 @@
-import { apiClient } from "./client";
+// authApiClient adds the login token and refreshes it when it expires (SCRUM-102).
+import { authApiClient } from "./authClient";
 import { readableError } from "./errors";
 import type { components } from "./generated/schema";
 import {
@@ -44,7 +45,7 @@ export async function getBrief(
     return delay({ ok: true, data: briefFixture(symbol, scenario) });
   }
   return call(
-    () => apiClient.POST("/api/v1/instruments/{symbol}/brief", { params: { path: { symbol } } }),
+    () => authApiClient.POST("/api/v1/instruments/{symbol}/brief", { params: { path: { symbol } } }),
     "The research assistant could not generate a brief.",
   );
 }
@@ -55,7 +56,7 @@ export async function getRisk(
 ): Promise<AiResult<RiskProfile>> {
   if (AI_DATA_SOURCE === "fixtures") return delay({ ok: true, data: riskFixture(scenario) });
   return call(
-    () => apiClient.GET("/api/v1/instruments/{symbol}/risk", { params: { path: { symbol } } }),
+    () => authApiClient.GET("/api/v1/instruments/{symbol}/risk", { params: { path: { symbol } } }),
     "Risk indicators could not be loaded.",
   );
 }
@@ -70,7 +71,7 @@ export async function getForecast(
   }
   return call(
     () =>
-      apiClient.GET("/api/v1/instruments/{symbol}/forecast", {
+      authApiClient.GET("/api/v1/instruments/{symbol}/forecast", {
         params: { path: { symbol }, query: { horizon } },
       }),
     "Forecast scenarios could not be loaded.",
