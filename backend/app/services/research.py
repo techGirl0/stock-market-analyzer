@@ -7,24 +7,19 @@ from app.core.guardrails import ADVICE_REFUSAL, is_advice_request, sanitise_user
 from app.schemas.ai import AiBriefResponse, BriefSource
 from app.schemas.analysis import Scenario
 from app.schemas.research import ChatMessage, ChatResponse, ExplainResponse
-from app.services.finance import compute_scenarios
+from app.services.finance import (
+    beta_label,
+    compute_scenarios,
+    position_label,
+    volatility_label,
+)
 from app.services.instruments import InstrumentService
 from app.services.snapshot import MarketSnapshot, build_snapshot
 
-_CHAT_HISTORY_MAX_CHARS = 12_000
 SCENARIO_ASSUMPTIONS = [
     "Scenario model: lognormal with 7% annual drift",
     "Volatility held constant at the trailing one-year figure",
 ]
-
-
-def _trim_history(messages: list[ChatMessage], max_chars: int) -> list[ChatMessage]:
-    total = sum(len(m.content) for m in messages)
-    trimmed = list(messages)
-    while total > max_chars and len(trimmed) >= 2:
-        removed = trimmed.pop(0)
-        total -= len(removed.content)
-    return trimmed
 
 
 def _long_term_scenarios(snap: MarketSnapshot) -> list[Scenario]:
@@ -129,10 +124,9 @@ class ResearchService:
             )
 
         context = _format_snapshot_for_prompt(snap, _long_term_scenarios(snap))
-        trimmed = _trim_history(messages, _CHAT_HISTORY_MAX_CHARS)
-        history = [*trimmed, ChatMessage(role="user", content=sanitised)]
+        history = [*messages, ChatMessage(role="user", content=sanitised)]
         reply = await self.llm.chat(snap.symbol, context, history)
-        return _chat_response(trimmed, sanitised, reply)
+        return _chat_response(messages, sanitised, reply)
 
     async def explain_risk(self, symbol: str) -> ExplainResponse:
         snap = await self._snapshot(symbol)
@@ -197,32 +191,25 @@ def _format_snapshot_for_prompt(snap: MarketSnapshot, scenarios: list[Scenario])
 
     if snap.annual_vol is not None:
         vol_pct = round(snap.annual_vol * 100, 2)
-        vol_label = "LOW" if vol_pct < 20 else "MODERATE" if vol_pct < 40 else "HIGH"
         lines += [
             "### Volatility",
-            f"- Annualized volatility: {vol_pct}% ({vol_label})",
+            f"- Annualized volatility: {vol_pct}% ({volatility_label(vol_pct)})",
             f"- Daily volatility: {round(snap.daily_vol * 100, 4) if snap.daily_vol is not None else 'N/A'}%",
             "",
         ]
 
     beta = round(snap.beta, 3)
-    beta_label = "LOW" if beta < 0.8 else "MODERATE" if beta < 1.2 else "HIGH"
     lines += [
         "### Beta",
-        f"- Beta vs market: {beta} ({beta_label} market sensitivity)",
+        f"- Beta vs market: {beta} ({beta_label(snap.beta)} market sensitivity)",
         "",
     ]
 
     if snap.low_52w is not None and snap.high_52w is not None and snap.pos_52w is not None:
-        pos_label = (
-            "near 52w low" if snap.pos_52w < 0.3
-            else "near 52w high" if snap.pos_52w > 0.7
-            else "mid-range"
-        )
         lines += [
             "### 52-Week Range",
             f"- Low: ${round(snap.low_52w, 2)}  High: ${round(snap.high_52w, 2)}",
-            f"- Current position: {round(snap.pos_52w * 100, 1)}% of range ({pos_label})",
+            f"- Current position: {round(snap.pos_52w * 100, 1)}% of range ({position_label(snap.pos_52w)})",
             "",
         ]
 

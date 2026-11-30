@@ -25,8 +25,6 @@ class AuthService:
 
     async def register(self, email: str, password: str) -> tuple[str, str]:
         normalized = email.strip().lower()
-        if len(password) < 8:
-            raise BackendError("validation_error", "Password must contain at least 8 characters.", 422)
         user_id = uuid4()
         self.session.add(
             User(

@@ -7,7 +7,7 @@ exists exactly once.
 
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from app.connectors.llm import LLMConnector
 from app.schemas.v1 import NewsItem
@@ -60,13 +60,25 @@ class MarketSnapshot:
         )
 
 
+def annual_volatility(closes: list[float]) -> tuple[float, float] | None:
+    """(daily_vol, annual_vol) once the window meets MIN_OBSERVATIONS, else None.
+
+    The one gate for "enough history to compute volatility" — consumers never
+    re-check the observation count themselves.
+    """
+    if len(closes) < MIN_OBSERVATIONS:
+        return None
+    return realized_volatility(closes)
+
+
 async def year_closes(
     instruments: InstrumentService, symbol: str
 ) -> tuple[list[float], list[int | None]]:
     """One year of daily closes and volumes — the shared analysis window."""
     now = datetime.now(timezone.utc)
+    # timedelta, not year replacement: datetime.replace(year=...) raises on Feb 29.
     page = await instruments.candles(
-        symbol, start=now.replace(year=now.year - 1), end=now, interval="1d", limit=1000
+        symbol, start=now - timedelta(days=365), end=now, interval="1d", limit=1000
     )
     return [float(c.close) for c in page.items], [c.volume for c in page.items]
 
@@ -81,7 +93,7 @@ async def build_snapshot(
 
     daily_vol: float | None = None
     annual_vol: float | None = None
-    vol = realized_volatility(closes) if len(closes) >= MIN_OBSERVATIONS else None
+    vol = annual_volatility(closes)
     if vol is not None:
         daily_vol, annual_vol = vol
 

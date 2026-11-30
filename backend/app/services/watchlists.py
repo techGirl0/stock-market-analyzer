@@ -18,7 +18,7 @@ from app.schemas.watchlists import (
     WatchlistItemRead,
     WatchlistRead,
 )
-from app.services.crud import create_record, create_unique
+from app.services.crud import create_record, create_unique, owned_or_404
 from app.services.instruments import InstrumentService
 
 
@@ -97,14 +97,14 @@ class WatchlistService:
         await self.session.commit()
 
     async def _owned_watchlist(self, user_id: UUID, watchlist_id: UUID) -> WatchlistRead:
-        record = await self.watchlists.get(
-            db=self.session,
-            schema_to_select=WatchlistRead,
-            id=watchlist_id,
+        record = await owned_or_404(
+            self.watchlists,
+            self.session,
+            WatchlistRead,
             user_id=user_id,
+            record_id=watchlist_id,
+            not_found_message="Watchlist was not found.",
         )
-        if record is None:
-            raise BackendError("resource_not_found", "Watchlist was not found.", 404)
         return WatchlistRead.model_validate(record)
 
     async def _read(self, record: WatchlistRead | dict[str, object]) -> Watchlist:

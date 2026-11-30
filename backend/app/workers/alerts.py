@@ -12,6 +12,7 @@ import asyncio
 import logging
 
 from app.core.database import async_sessionmaker_factory
+from app.dependencies import get_instrument_service
 from app.services.alerts import AlertService
 
 logger = logging.getLogger(__name__)
@@ -19,8 +20,6 @@ logger = logging.getLogger(__name__)
 
 async def evaluate_alerts_once() -> int:
     """Run one idempotent alert evaluation cycle; returns notifications created."""
-    from app.dependencies import get_instrument_service
-
     async with async_sessionmaker_factory() as session:
         service = AlertService(session, get_instrument_service())
         try:

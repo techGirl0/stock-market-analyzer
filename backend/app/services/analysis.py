@@ -8,10 +8,9 @@ from app.services.finance import (
     compute_avg_dollar_volume,
     compute_max_drawdown,
     compute_scenarios,
-    realized_volatility,
 )
 from app.services.instruments import InstrumentService
-from app.services.snapshot import MIN_OBSERVATIONS, build_snapshot, year_closes
+from app.services.snapshot import annual_volatility, build_snapshot, year_closes
 
 RISK_ASSUMPTIONS = [
     "At least 21 daily observations are required.",
@@ -61,7 +60,7 @@ class AnalysisService:
                 disclaimer=DISCLAIMER,
             )
 
-        vol = realized_volatility(closes) if len(closes) >= MIN_OBSERVATIONS else None
+        vol = annual_volatility(closes)
         if vol is None:
             return ForecastResponse(horizon=horizon, scenarios=[], meta=meta(False))
 

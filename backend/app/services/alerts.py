@@ -2,7 +2,7 @@ import asyncio
 import logging
 from collections.abc import Callable
 from datetime import datetime, timezone
-from typing import Any, List
+from typing import Any, List, Literal
 from uuid import UUID
 
 from fastcrud import FastCRUD
@@ -14,7 +14,7 @@ from app.core.errors import BackendError
 from app.models.alert import AlertDelivery as AlertDeliveryModel
 from app.models.alert import PriceAlert as PriceAlertModel
 from app.schemas.alerts import Alert, AlertCreateRecord, AlertRead, DeliveryCreateRecord, DeliveryRead
-from app.services.crud import create_record
+from app.services.crud import create_record, owned_or_404
 from app.services.instruments import InstrumentService
 
 logger = logging.getLogger(__name__)
@@ -48,7 +48,9 @@ class AlertService:
         )
         return [Alert.model_validate(item) for item in result["data"]]
 
-    async def create(self, user_id: UUID, symbol: str, operator: str, threshold: float) -> Alert:
+    async def create(
+        self, user_id: UUID, symbol: str, operator: Literal["above", "below"], threshold: float
+    ) -> Alert:
         normalized = await self.instruments.verify_symbol(symbol)
         record = await create_record(
             self.alerts,
@@ -66,14 +68,14 @@ class AlertService:
         return Alert.model_validate(record)
 
     async def delete(self, user_id: UUID, alert_id: UUID) -> None:
-        record = await self.alerts.get(
-            db=self.session,
-            schema_to_select=AlertRead,
-            id=alert_id,
+        await owned_or_404(
+            self.alerts,
+            self.session,
+            AlertRead,
             user_id=user_id,
+            record_id=alert_id,
+            not_found_message="Alert was not found.",
         )
-        if record is None:
-            raise BackendError("resource_not_found", "Alert was not found.", 404)
         await self.alerts.delete(db=self.session, where=PriceAlertModel.id == alert_id, user_id=user_id)
         await self.session.commit()
 

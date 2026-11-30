@@ -4,16 +4,10 @@ Covers CRUD, valuation with a fake provider, unavailable price,
 per-user isolation and cascade on account deletion.
 """
 
-import asyncio
-from datetime import datetime, timezone
-from uuid import uuid4
-
 import pytest
 
-from app.core.database import create_engine, create_schema
 from app.dependencies import get_instrument_service
 from app.main import app
-from app.models import Portfolio, PortfolioHolding, User
 from tests.fakes import StubInstrumentService, unavailable_quote
 from tests.support import headers, register
 
@@ -126,56 +120,8 @@ def test_portfolio_cascade_on_account_deletion(api_client):
     assert api_client.delete("/api/v1/auth/me", headers=auth).status_code == 204
 
     # a fresh account on the same email starts with zero portfolios; the ORM
-    # cascade itself is covered by test_portfolio_orm_cascade_direct below.
+    # cascade itself is covered against real Postgres in test_postgres_models.py.
     fresh = register(api_client, "deleteme@example.com")
     listed = api_client.get("/api/v1/portfolios", headers=headers(fresh))
     assert listed.status_code == 200
     assert listed.json() == []
-
-
-def test_portfolio_orm_cascade_direct():
-    """Direct ORM check: deleting a user cascades to portfolios and holdings."""
-    async def _run() -> None:
-        from sqlalchemy import select
-        from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-
-        engine = create_engine("sqlite+aiosqlite://")
-        await create_schema(engine)
-        factory = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
-
-        async with factory() as session:
-            user = User(
-                id=uuid4(),
-                email=f"{uuid4()}@example.com",
-                password_hash="x",
-                created_at=datetime.now(timezone.utc),
-            )
-            portfolio = Portfolio(
-                id=uuid4(),
-                user_id=user.id,
-                name="Cascade",
-                created_at=datetime.now(timezone.utc),
-            )
-            holding = PortfolioHolding(
-                id=uuid4(),
-                portfolio_id=portfolio.id,
-                symbol="AAPL",
-                quantity=1.0,
-                created_at=datetime.now(timezone.utc),
-            )
-            session.add_all([user, portfolio, holding])
-            await session.commit()
-            user_id = user.id
-            portfolio_id = portfolio.id
-
-        async with factory() as session:
-            user = await session.get(User, user_id)
-            await session.delete(user)
-            await session.commit()
-
-        async with factory() as session:
-            assert (await session.get(Portfolio, portfolio_id)) is None
-            assert (await session.scalar(select(PortfolioHolding).limit(1))) is None
-        await engine.dispose()
-
-    asyncio.run(_run())

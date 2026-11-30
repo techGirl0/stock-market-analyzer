@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pytest
 from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.models import (
     AlertDelivery,
@@ -17,6 +17,7 @@ from app.models import (
     Watchlist,
     WatchlistItem,
 )
+from tests.support import session_factory
 
 pytestmark = pytest.mark.skipif(
     not os.getenv("TEST_DATABASE_URL"),
@@ -37,8 +38,7 @@ async def _migrated_postgres_session():
     )
     assert result.returncode == 0, result.stderr
     engine = create_async_engine(database_url)
-    factory = async_sessionmaker(engine, expire_on_commit=False)
-    return engine, factory
+    return engine, session_factory(engine)
 
 
 @pytest.mark.asyncio

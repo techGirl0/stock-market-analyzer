@@ -1,5 +1,14 @@
 import re
 
+from app.core.constants import DISCLAIMER
+from app.services.finance import (
+    POSITION_HIGH_MIN,
+    POSITION_LOW_MAX,
+    VOLATILITY_LOW_MAX,
+    VOLATILITY_MODERATE_MAX,
+    risk_model_summary,
+)
+
 
 def build_brief_pdf(
     ticker: str,
@@ -67,10 +76,8 @@ def build_brief_pdf(
             return
         col_w = usable / col_count
         row_h = 6.0
-        HEADER_BG = (26, 35, 126)
         HEADER_FG = (255, 255, 255)
         ROW_ALT = (240, 243, 255)
-        DARK = (30, 30, 30)
 
         for i, row in enumerate(rows):
             while len(row) < col_count:
@@ -84,7 +91,7 @@ def build_brief_pdf(
             cell_h = row_h * max_lines
 
             if i == 0:
-                pdf.set_fill_color(*HEADER_BG)
+                pdf.set_fill_color(*BLUE)
                 pdf.set_text_color(*HEADER_FG)
                 pdf.set_font("Helvetica", "B", 9)
             elif i % 2 == 0:
@@ -125,7 +132,7 @@ def build_brief_pdf(
             self.set_text_color(120, 120, 120)
             self.cell(
                 0, 6,
-                f"Educational only - not financial advice. Data sourced from {self.data_source}.",
+                f"{DISCLAIMER} Data sourced from {self.data_source}.",
                 align="C",
             )
 
@@ -302,7 +309,9 @@ def build_brief_pdf(
             "A measure of how much the stock price fluctuates over a year, expressed as a "
             "percentage. Calculated from the standard deviation of daily returns scaled to 252 "
             "trading days. Higher volatility = larger swings in either direction. "
-            "Under 20% = low, 20-40% = moderate, over 40% = high.",
+            f"Under {VOLATILITY_LOW_MAX:.0f}% = low, "
+            f"{VOLATILITY_LOW_MAX:.0f}-{VOLATILITY_MODERATE_MAX:.0f}% = moderate, "
+            f"over {VOLATILITY_MODERATE_MAX:.0f}% = high.",
         ),
         (
             "Beta",
@@ -315,7 +324,8 @@ def build_brief_pdf(
             "52-Week Position",
             "Where the current price sits within its 52-week trading range, expressed as a "
             "percentage from 0% (at the 52-week low) to 100% (at the 52-week high). "
-            "Above 70% = near recent highs; below 30% = near recent lows.",
+            f"Above {POSITION_HIGH_MIN * 100:.0f}% = near recent highs; "
+            f"below {POSITION_LOW_MAX * 100:.0f}% = near recent lows.",
         ),
         (
             "News Sentiment Score",
@@ -325,8 +335,8 @@ def build_brief_pdf(
         ),
         (
             "Composite Risk Score (1-10)",
-            "A weighted score combining volatility (40%), beta (25%), 52-week position (20%), "
-            "and news sentiment (15%). A score of 1-3 = low risk, 4-6 = moderate, 7-10 = high. "
+            f"{risk_model_summary()} "
+            "A score of 1-3 = low risk, 4-6 = moderate, 7-10 = high. "
             "This is a statistical estimate based on historical data, not a prediction.",
         ),
         (

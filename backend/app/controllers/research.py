@@ -37,9 +37,10 @@ async def chat(
 @router.get("/{symbol}/brief/pdf")
 async def brief_pdf(
     symbol: str,
-    _: object = Depends(get_current_user),
+    user_id: UUID = Depends(get_current_user),
     service: ResearchService = Depends(get_research_service),
 ):
+    research_limiter.check(f"brief_pdf:{user_id}")
     result = await service.brief(symbol)
     pdf_bytes = build_brief_pdf(
         ticker=result.ticker,
@@ -59,25 +60,28 @@ async def brief_pdf(
 @router.post("/{symbol}/explain/risk", response_model=ExplainResponse)
 async def explain_risk(
     symbol: str,
-    _: object = Depends(get_current_user),
+    user_id: UUID = Depends(get_current_user),
     service: ResearchService = Depends(get_research_service),
 ):
+    research_limiter.check(f"explain_risk:{user_id}")
     return await service.explain_risk(symbol)
 
 
 @router.post("/{symbol}/explain/volatility", response_model=ExplainResponse)
 async def explain_volatility(
     symbol: str,
-    _: object = Depends(get_current_user),
+    user_id: UUID = Depends(get_current_user),
     service: ResearchService = Depends(get_research_service),
 ):
+    research_limiter.check(f"explain_volatility:{user_id}")
     return await service.explain_volatility(symbol)
 
 
 @router.post("/{symbol}/explain/scenarios", response_model=ExplainResponse)
 async def explain_scenarios(
     symbol: str,
-    _: object = Depends(get_current_user),
+    user_id: UUID = Depends(get_current_user),
     service: ResearchService = Depends(get_research_service),
 ):
+    research_limiter.check(f"explain_scenarios:{user_id}")
     return await service.explain_scenarios(symbol)

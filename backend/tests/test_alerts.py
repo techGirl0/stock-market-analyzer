@@ -7,21 +7,16 @@ import asyncio
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from app.core.database import create_engine, create_schema
-from app.models import AlertDelivery, PriceAlert, User
 from app.services.alerts import AlertService
 from tests.fakes import StubInstrumentService, fixed_quote, unavailable_quote
-from tests.support import headers, register
+from tests.support import headers, register, session_factory
 
 
 def _evaluate(engine, instruments, **kwargs) -> int:
     """Run one evaluation cycle against the test engine with a fake provider."""
 
     async def _run() -> int:
-        from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-
-        factory = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
-        async with factory() as session:
+        async with session_factory(engine)() as session:
             service = AlertService(session, instruments)
             return await service.evaluate_active(**kwargs)
 
@@ -141,55 +136,3 @@ def test_notification_isolation(api_client):
     assert api_client.post(
         f"/api/v1/alerts/notifications/{uuid4()}/read", headers=auth
     ).status_code == 404
-
-
-def test_alert_orm_cascade_direct():
-    """Direct ORM check: deleting a user cascades to alerts and deliveries."""
-
-    async def _run() -> None:
-        from sqlalchemy import select
-        from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-
-        engine = create_engine("sqlite+aiosqlite://")
-        await create_schema(engine)
-        factory = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
-
-        async with factory() as session:
-            user = User(
-                id=uuid4(),
-                email=f"{uuid4()}@example.com",
-                password_hash="x",
-                created_at=datetime.now(timezone.utc),
-            )
-            alert = PriceAlert(
-                id=uuid4(),
-                user_id=user.id,
-                symbol="AAPL",
-                operator="above",
-                threshold=100.0,
-                active=True,
-                created_at=datetime.now(timezone.utc),
-            )
-            delivery = AlertDelivery(
-                id=uuid4(),
-                alert_id=alert.id,
-                triggered_price=150.0,
-                message="test",
-                read=False,
-                delivered_at=datetime.now(timezone.utc),
-            )
-            session.add_all([user, alert, delivery])
-            await session.commit()
-            user_id, alert_id = user.id, alert.id
-
-        async with factory() as session:
-            user = await session.get(User, user_id)
-            await session.delete(user)
-            await session.commit()
-
-        async with factory() as session:
-            assert (await session.get(PriceAlert, alert_id)) is None
-            assert (await session.scalar(select(AlertDelivery).limit(1))) is None
-        await engine.dispose()
-
-    asyncio.run(_run())

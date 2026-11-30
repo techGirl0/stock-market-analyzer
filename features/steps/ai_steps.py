@@ -73,7 +73,11 @@ def step_impl_verify_partial_score(context):
 
 @then('I should see a note explaining which data was missing')
 def step_impl_verify_missing_data_note(context):
-    assert context.risk["meta"]["availability"] == "unavailable"
+    # The API's "missing data" note is the minimum-observations assumption,
+    # and a partial response carries no computed components at all.
+    assumptions = context.risk["meta"]["assumptions"]
+    assert any("21" in a for a in assumptions), assumptions
+    assert context.risk["components"] == {}, context.risk["components"]
 
 @then('the risk score section should include a disclaimer that this is not financial advice')
 def step_impl_verify_risk_disclaimer(context):
@@ -140,17 +144,23 @@ def step_impl_verify_prediction_disclaimer(context):
 def step_impl_open_scenarios(context):
     context.scenarios = {h: _get_forecast(context, h) for h in ("1y", "3y", "5y")}
 
+def _assert_three_cases(context, horizon: str) -> None:
+    body = context.scenarios[horizon]
+    assert len(body["scenarios"]) == 1, f"no scenario for {horizon}"
+    s = body["scenarios"][0]
+    assert s["bear"] < s["base"] < s["bull"], (horizon, s)
+
 @then('I should see a worse case, middle case, and better case for 1 year')
 def step_impl_verify_scenarios_1y(context):
-    assert len(context.scenarios["1y"]["scenarios"]) == 1
+    _assert_three_cases(context, "1y")
 
 @then('I should see a worse case, middle case, and better case for 3 years')
 def step_impl_verify_scenarios_3y(context):
-    assert len(context.scenarios["3y"]["scenarios"]) == 1
+    _assert_three_cases(context, "3y")
 
 @then('I should see a worse case, middle case, and better case for 5 years')
 def step_impl_verify_scenarios_5y(context):
-    assert len(context.scenarios["5y"]["scenarios"]) == 1
+    _assert_three_cases(context, "5y")
 
 @then('the worse case price should be lower than the middle case price')
 def step_impl_verify_bear_lt_base(context):

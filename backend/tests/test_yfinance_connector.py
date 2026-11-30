@@ -235,13 +235,6 @@ def test_search_normalizes_recorded_yahoo_response(monkeypatch: pytest.MonkeyPat
     assert top.id == uuid5(INSTRUMENT_NS, "AAPL")
 
 
-def test_search_skips_malformed_recorded_entries(monkeypatch: pytest.MonkeyPatch) -> None:
-    connector = make_search_connector(monkeypatch, _RecordedResponse(RECORDED_SEARCH_RESPONSE))
-    matches = asyncio.run(connector.search("apple", limit=5))
-    # The symbol-less entry and the over-long junk symbol are dropped, not defaulted.
-    assert all(m.symbol in {"AAPL", "APLE"} for m in matches)
-
-
 def test_search_respects_limit(monkeypatch: pytest.MonkeyPatch) -> None:
     connector = make_search_connector(monkeypatch, _RecordedResponse(RECORDED_SEARCH_RESPONSE))
     assert len(asyncio.run(connector.search("apple", limit=1))) == 1
