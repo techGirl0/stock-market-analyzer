@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { apiClient } from "@/lib/api/client";
 import type { components } from "@/lib/api/generated/schema";
 import { readableError } from "@/lib/api/errors";
-import { formatChange, formatCompact, formatPrice } from "@/lib/format";
+import { ARROWS, formatChange, formatCompact, formatPrice } from "@/lib/format";
 import { MessageBox } from "@/components/feedback/MessageBox";
 import { DataSourceNote } from "./DataSourceNote";
 import { PriceChart } from "./PriceChart";
@@ -18,8 +18,6 @@ type QuoteState =
   | { status: "loading" }
   | { status: "error"; message: string }
   | { status: "done"; quote: Quote };
-
-const ARROWS = { up: "▲", down: "▼", flat: "■" } as const;
 
 export function StockDashboard({ symbol }: { symbol: string }) {
   const router = useRouter();

@@ -1,7 +1,7 @@
 import type { AiResult, RiskProfile } from "@/lib/api/ai";
-import { formatDateTime } from "@/lib/format";
 import { Term } from "@/components/Term";
 import { LoadingState } from "@/components/feedback/LoadingState";
+import { PanelFooter } from "./PanelFooter";
 import styles from "./ai.module.css";
 
 /** The backend's risk-v2 score runs from 1 to 10. */
@@ -22,10 +22,9 @@ const INDICATOR_HELP: Record<string, string> = {
 
 interface RiskPanelProps {
   result: AiResult<RiskProfile> | null; // null while loading
-  citation?: string; // e.g. "[3]" when shown inside a brief
 }
 
-export function RiskPanel({ result, citation }: RiskPanelProps) {
+export function RiskPanel({ result }: RiskPanelProps) {
   if (result === null) {
     return (
       <section className={styles.panel} aria-labelledby="risk-heading">
@@ -64,7 +63,7 @@ export function RiskPanel({ result, citation }: RiskPanelProps) {
         <Term explanation="A combined score from the indicators below, from 1 (lower) to 10 (higher). It describes past price behaviour, not future results.">
           Risk score
         </Term>
-        : <strong>{risk.score} out of {RISK_SCORE_MAX}</strong> {citation}
+        : <strong>{risk.score} out of {RISK_SCORE_MAX}</strong>
       </p>
       <div
         className={styles.meter}
@@ -98,35 +97,5 @@ export function RiskPanel({ result, citation }: RiskPanelProps) {
         assumptions={risk.meta.assumptions}
       />
     </section>
-  );
-}
-
-/** Timestamp, model version, assumptions and the uncertainty note shown on every risk/forecast view. */
-export function PanelFooter({
-  calculatedAt,
-  version,
-  assumptions,
-}: {
-  calculatedAt: string;
-  version: string;
-  assumptions: string[];
-}) {
-  return (
-    <div className={styles.panelFooter}>
-      <p>
-        Calculated {formatDateTime(calculatedAt)} · model {version}
-      </p>
-      {assumptions.length > 0 && (
-        <details className={styles.assumptions}>
-          <summary>Assumptions ({assumptions.length})</summary>
-          <ul>
-            {assumptions.map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-          </ul>
-        </details>
-      )}
-      <p className={styles.uncertainty}>Results are uncertain and not investment advice.</p>
-    </div>
   );
 }

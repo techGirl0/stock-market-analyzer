@@ -9,8 +9,10 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { tokenStore } from "./tokenStore";
+import { AUTH_EXPIRED_EVENT } from "./events";
 import { apiClient } from "../api/client";
 import { authApiClient } from "../api/authClient";
+import { readableError } from "../api/errors";
 
 interface AuthContextValue {
   isAuthenticated: boolean;
@@ -18,7 +20,7 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<string | null>;
   register: (email: string, password: string) => Promise<string | null>;
   logout: () => Promise<void>;
-  deleteAccount: () => Promise<void>;
+  deleteAccount: () => Promise<string | null>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -37,8 +39,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsAuthenticated(false);
       router.push("/login");
     }
-    window.addEventListener("auth:expired", handleExpiry);
-    return () => window.removeEventListener("auth:expired", handleExpiry);
+    window.addEventListener(AUTH_EXPIRED_EVENT, handleExpiry);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, handleExpiry);
   }, [router]);
 
   const login = useCallback(
@@ -47,10 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         body: { email, password },
       });
       if (error || !data) {
-        const body = error as Record<string, unknown> | undefined;
-        const errObj = body?.error as Record<string, unknown> | undefined;
-        const detail = body?.detail as Array<{ msg: string }> | undefined;
-        return (errObj?.message as string) ?? detail?.[0]?.msg ?? "Login failed";
+        return readableError(error, "Login failed");
       }
       tokenStore.set(data.access_token, data.refresh_token);
       setIsAuthenticated(true);
@@ -65,10 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         body: { email, password },
       });
       if (error || !data) {
-        const body = error as Record<string, unknown> | undefined;
-        const errObj = body?.error as Record<string, unknown> | undefined;
-        const detail = body?.detail as Array<{ msg: string }> | undefined;
-        return (errObj?.message as string) ?? detail?.[0]?.msg ?? "Registration failed";
+        return readableError(error, "Registration failed");
       }
       tokenStore.set(data.access_token, data.refresh_token);
       setIsAuthenticated(true);
@@ -89,11 +85,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     router.push("/login");
   }, [router]);
 
-  const deleteAccount = useCallback(async () => {
-    await authApiClient.DELETE("/api/v1/auth/me");
+  const deleteAccount = useCallback(async (): Promise<string | null> => {
+    const { error } = await authApiClient.DELETE("/api/v1/auth/me");
+    if (error) return readableError(error, "Account deletion failed");
     tokenStore.clear();
     setIsAuthenticated(false);
     router.push("/login");
+    return null;
   }, [router]);
 
   return (

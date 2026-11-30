@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { authApiClient } from "@/lib/api/authClient";
 import { apiClient } from "@/lib/api/client";
+import { readableError } from "@/lib/api/errors";
 
 export interface EnrichedItem {
   id: string;
@@ -42,7 +43,7 @@ export function useWatchlist(): WatchlistState {
         await authApiClient.GET("/api/v1/watchlists");
       if (listErr || !lists) {
         if (!cancelled) {
-          setError("Failed to load watchlist");
+          setError(readableError(listErr, "Failed to load watchlist"));
           setIsLoading(false);
         }
         return;
@@ -57,7 +58,7 @@ export function useWatchlist(): WatchlistState {
           });
         if (createErr || !created) {
           if (!cancelled) {
-            setError("Failed to create watchlist");
+            setError(readableError(createErr, "Failed to create watchlist"));
             setIsLoading(false);
           }
           return;
@@ -115,9 +116,7 @@ export function useWatchlist(): WatchlistState {
         }
       );
       if (addErr || !data) {
-        const body = addErr as Record<string, unknown> | undefined;
-        const errObj = body?.error as Record<string, unknown> | undefined;
-        return (errObj?.message as string) ?? "Failed to add stock";
+        return readableError(addErr, "Failed to add stock");
       }
       refresh();
       return null;
@@ -128,12 +127,16 @@ export function useWatchlist(): WatchlistState {
   const removeItem = useCallback(
     async (itemId: string) => {
       if (!watchlistId) return;
-      await authApiClient.DELETE(
+      const { error } = await authApiClient.DELETE(
         "/api/v1/watchlists/{watchlist_id}/items/{item_id}",
         {
           params: { path: { watchlist_id: watchlistId, item_id: itemId } },
         }
       );
+      if (error) {
+        setError(readableError(error, "Failed to remove stock"));
+        return;
+      }
       refresh();
     },
     [watchlistId, refresh]

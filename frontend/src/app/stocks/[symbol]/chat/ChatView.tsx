@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useSearchParams } from "next/navigation";
-import ReactMarkdown from "react-markdown";
 import {
   AI_DATA_SOURCE,
   CHAT_MESSAGE_MAX_LENGTH,
+  parseFixtureScenario,
   sendChat,
   type ChatMessage,
-  type FixtureScenario,
 } from "@/lib/api/ai";
 import { formatDateTime } from "@/lib/format";
+import { SafeMarkdown } from "@/components/ai/SafeMarkdown";
 import styles from "./chat.module.css";
 
 /** Starter questions, so a first-time user sees what the assistant can answer. */
@@ -26,7 +26,7 @@ function starterQuestions(symbol: string): string[] {
 export function ChatView({ symbol }: { symbol: string }) {
   // With fixtures, ?fixture=error shows the error state.
   const searchParams = useSearchParams();
-  const scenario: FixtureScenario = searchParams.get("fixture") === "error" ? "error" : "full";
+  const scenario = parseFixtureScenario(searchParams.get("fixture"));
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [pending, setPending] = useState<string | null>(null); // question waiting for a reply
@@ -200,19 +200,7 @@ function Message({ message }: { message: ChatMessage }) {
         <p className={styles.userText}>{message.content}</p>
       ) : (
         <div className={styles.markdown}>
-          {/* skipHtml: the AI text is never allowed to inject HTML into the page. */}
-          <ReactMarkdown
-            skipHtml
-            components={{
-              a: ({ href, children }) => (
-                <a href={href} target="_blank" rel="noopener noreferrer">
-                  {children}
-                </a>
-              ),
-            }}
-          >
-            {message.content}
-          </ReactMarkdown>
+          <SafeMarkdown>{message.content}</SafeMarkdown>
         </div>
       )}
     </div>

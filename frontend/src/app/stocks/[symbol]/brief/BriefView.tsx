@@ -3,22 +3,22 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import ReactMarkdown from "react-markdown";
 import {
   AI_DATA_SOURCE,
   getBrief,
   getForecast,
   getRisk,
+  parseFixtureScenario,
   type AiBriefResponse,
   type AiResult,
-  type FixtureScenario,
   type ForecastResponse,
   type RiskProfile,
 } from "@/lib/api/ai";
 import { formatDateTime } from "@/lib/format";
 import { MessageBox } from "@/components/feedback/MessageBox";
 import { RiskPanel } from "@/components/ai/RiskPanel";
-import { ForecastPanel } from "@/components/ai/ForecastPanel";
+import { ForecastPanel, FORECAST_HORIZONS } from "@/components/ai/ForecastPanel";
+import { SafeMarkdown } from "@/components/ai/SafeMarkdown";
 import styles from "./brief.module.css";
 
 const LOADING_STEPS = [
@@ -31,12 +31,12 @@ const LOADING_STEPS = [
 export function BriefView({ symbol }: { symbol: string }) {
   // With fixtures, ?fixture=partial or ?fixture=error shows the other states (mockup B4).
   const searchParams = useSearchParams();
-  const scenario = parseScenario(searchParams.get("fixture"));
+  const scenario = parseFixtureScenario(searchParams.get("fixture"));
 
   const [brief, setBrief] = useState<AiResult<AiBriefResponse> | null>(null);
   const [risk, setRisk] = useState<AiResult<RiskProfile> | null>(null);
   const [forecast, setForecast] = useState<AiResult<ForecastResponse> | null>(null);
-  const [horizon, setHorizon] = useState("3m");
+  const [horizon, setHorizon] = useState<string>(FORECAST_HORIZONS[1].key);
   const [retryCount, setRetryCount] = useState(0);
 
   // Brief and risk load together; each part shows up as soon as it is ready.
@@ -138,19 +138,7 @@ export function BriefView({ symbol }: { symbol: string }) {
             Summary: snapshot, news and sentiment
           </h2>
           <div className={styles.markdown}>
-            {/* skipHtml: the AI text is never allowed to inject HTML into the page. */}
-            <ReactMarkdown
-              skipHtml
-              components={{
-                a: ({ href, children }) => (
-                  <a href={href} target="_blank" rel="noopener noreferrer">
-                    {children}
-                  </a>
-                ),
-              }}
-            >
-              {data.brief_text}
-            </ReactMarkdown>
+            <SafeMarkdown>{data.brief_text}</SafeMarkdown>
           </div>
         </section>
 
@@ -229,8 +217,4 @@ function BulletList({ items, empty }: { items?: string[]; empty: string }) {
 function isMissing<T>(result: AiResult<T> | null, availability: (data: T) => string): boolean {
   if (result === null) return false; // still loading
   return !result.ok || availability(result.data) !== "available";
-}
-
-function parseScenario(value: string | null): FixtureScenario {
-  return value === "partial" || value === "error" ? value : "full";
 }
