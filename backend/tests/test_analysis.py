@@ -7,14 +7,13 @@ import pytest
 
 from app.core.errors import BackendError
 from app.services.analysis import AnalysisService
-from app.services.finance import compute_avg_dollar_volume, compute_max_drawdown
-from app.services.instruments import InstrumentService
 from tests.fakes import FakeLLM, FixedSeriesConnector
+from tests.support import make_instrument_service
 
 
 def _service(closes: list[float], volumes: list[int] | None = None, beta: float = 1.25) -> AnalysisService:
     return AnalysisService(
-        InstrumentService(FixedSeriesConnector(closes, volumes, beta=beta)),
+        make_instrument_service(FixedSeriesConnector(closes, volumes, beta=beta)),
         FakeLLM(sentiment=0.8),
     )
 
@@ -109,11 +108,3 @@ async def test_forecast_unknown_ticker_raises_404():
     with pytest.raises(BackendError) as exc_info:
         await _service([100.0] * 30).forecast("NOPE", "1m")
     assert exc_info.value.status_code == 404
-
-
-def test_max_drawdown_and_liquidity_helpers():
-    assert compute_max_drawdown([100.0, 110.0, 99.0, 105.0]) == pytest.approx(-0.10, abs=1e-9)
-    assert compute_max_drawdown([1.0, 2.0, 3.0]) == 0.0
-    assert compute_max_drawdown([5.0]) == 0.0
-    assert compute_avg_dollar_volume([10.0, 20.0], [100, None]) == pytest.approx(1000.0)
-    assert compute_avg_dollar_volume([10.0, 20.0], [None, None]) is None

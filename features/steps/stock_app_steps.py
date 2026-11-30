@@ -100,7 +100,7 @@ def step_impl_add_watchlist(context):
         json={"symbol": getattr(context, "current_ticker", "AAPL")},
     )
     assert response.status_code == 201, response.text
-    context.last_message = "success"
+    context.last_response = response
 
 @when('I press the "Remove" button next to "{ticker}"')
 def step_impl_remove_watchlist(context, ticker):
@@ -112,7 +112,7 @@ def step_impl_remove_watchlist(context, ticker):
         headers=context.auth,
     )
     assert response.status_code == 204, response.text
-    context.last_message = "success"
+    context.last_response = response
 
 @when('I attempt to add a stock with invalid ticker "{ticker}"')
 def step_impl_invalid_ticker(context, ticker):
@@ -130,12 +130,18 @@ def step_impl_invalid_ticker(context, ticker):
         json={"symbol": ticker},
     )
     assert response.status_code == 404, response.text
-    context.last_message = "invalid ticker"
+    context.last_response = response
+    context.last_error = response.json()["error"]
 
 @then('I should see a "{status}" message')
 @then('I receive a "{status}" message')
 def step_impl_check_message(context, status):
-    assert getattr(context, 'last_message', '') == status
+    # Against the backend, a "success" message is a successful request.
+    # Any other wording needs its own step, not a silent pass.
+    assert status == "success", f"no step defines the {status!r} message"
+    last = getattr(context, "last_response", None)
+    assert last is not None, "no request was made"
+    assert last.status_code in (200, 201, 204), last.text
 
 @then('"{ticker}" should be visible in my watchlist sidebar')
 @then('"{ticker}" is visible in my watchlist sidebar')
@@ -152,7 +158,8 @@ def step_impl_check_not_in_watchlist(context, ticker):
 
 @then('I should see an "invalid ticker" error message')
 def step_impl_check_invalid_error(context):
-    assert getattr(context, 'last_message', '') == "invalid ticker"
+    error = getattr(context, "last_error", None)
+    assert error is not None and error["code"] == "ticker_not_found", error
 
 
 # ==============================================================================
@@ -329,11 +336,10 @@ def _add_holding(context, ticker, quantity):
         headers=context.auth,
         json={"symbol": ticker, "quantity": float(quantity)},
     )
+    context.last_response = response
     if response.status_code == 201:
-        context.last_message = "success"
         context.last_holding = response.json()
     else:
-        context.last_message = "invalid ticker or quantity"
         context.holding_error = response.json()["error"]["code"]
 
 @when('I enter "{ticker}" for the ticker and "{quantity}" for the quantity')
@@ -347,7 +353,9 @@ def step_impl_add_holding_direct(context, ticker, quantity):
 
 @then('I should receive a "success" message')
 def step_impl_portfolio_success(context):
-    assert getattr(context, 'last_message', '') == "success"
+    last = getattr(context, "last_response", None)
+    assert last is not None, "no request was made"
+    assert last.status_code == 201, last.text
 
 def _portfolio_holdings(context):
     assert getattr(context, "portfolio_id", None), "no portfolio was created"
@@ -364,7 +372,9 @@ def step_impl_verify_holding_visible(context, ticker, quantity):
 
 @then('I should see an "invalid ticker or quantity" error message')
 def step_impl_check_holding_error(context):
-    assert getattr(context, 'last_message', '') == "invalid ticker or quantity"
+    last = getattr(context, "last_response", None)
+    assert last is not None, "no request was made"
+    assert last.status_code in (404, 422), last.text
 
 @then('no holding should be added to my portfolio')
 def step_impl_check_no_holding(context):
@@ -392,7 +402,10 @@ def step_impl_on_chat_page(context):
 
 @given('market data for "{ticker}" is unavailable')
 def step_impl_chat_data_unavailable(context, ticker):
+    from tests.fakes import NoPriceDemoConnector
+
     context.chat_symbol = ticker
+    override_instruments(context, NoPriceDemoConnector())
 
 @when('I send the message "{message}"')
 def step_impl_send_chat_message(context, message):

@@ -24,6 +24,7 @@ from app.schemas.v1 import (
     Quote,
 )
 from app.services.instruments import InstrumentService
+from tests.support import test_settings
 
 
 class FakeLLM:
@@ -226,7 +227,7 @@ class StubInstrumentService(InstrumentService):
 
     def __init__(self, quote: Quote | None = None, error: Exception | None = None) -> None:
         self._stub = _FixedQuoteConnector(quote, error)
-        super().__init__(self._stub)
+        super().__init__(self._stub, test_settings())
 
     @property
     def quote_calls(self) -> int:

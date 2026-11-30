@@ -1,4 +1,4 @@
-from math import exp, sqrt
+from math import exp, log, sqrt
 
 from app.schemas.analysis import Scenario
 
@@ -7,6 +7,54 @@ MU = 0.07  # assumed annual drift (lognormal model)
 # The complete set of horizons the API accepts; the controller's validation
 # regex is derived from this list.
 HORIZONS = ("1w", "1m", "3m", "5d", "10d", "20d", "1y", "3y", "5y")
+
+# Composite risk model — the single source for the score, the LLM prompt
+# labels and the PDF glossary prose. Anything that describes the risk model
+# in words derives from these constants.
+RISK_WEIGHTS = {"volatility": 0.40, "beta": 0.25, "position_52w": 0.20, "news_sentiment": 0.15}
+RISK_WEIGHTS_WITHOUT_NEWS = {"volatility": 0.47, "beta": 0.30, "position_52w": 0.23}
+
+VOLATILITY_LOW_MAX = 20.0   # annualized %, below this = LOW
+VOLATILITY_MODERATE_MAX = 40.0
+BETA_LOW_MAX = 0.8
+BETA_MODERATE_MAX = 1.2
+POSITION_LOW_MAX = 0.3      # fraction of the 52w range
+POSITION_HIGH_MIN = 0.7
+
+
+def volatility_label(vol_pct: float) -> str:
+    if vol_pct < VOLATILITY_LOW_MAX:
+        return "LOW"
+    return "MODERATE" if vol_pct < VOLATILITY_MODERATE_MAX else "HIGH"
+
+
+def beta_label(beta: float) -> str:
+    if beta < BETA_LOW_MAX:
+        return "LOW"
+    return "MODERATE" if beta < BETA_MODERATE_MAX else "HIGH"
+
+
+def position_label(pos_52w: float) -> str:
+    if pos_52w < POSITION_LOW_MAX:
+        return "near 52w low"
+    return "near 52w high" if pos_52w > POSITION_HIGH_MIN else "mid-range"
+
+
+_RISK_COMPONENT_LABELS = {
+    "volatility": "volatility",
+    "beta": "beta",
+    "position_52w": "52-week position",
+    "news_sentiment": "news sentiment",
+}
+
+
+def risk_model_summary() -> str:
+    """One-sentence description of the composite score, generated from the weights."""
+    parts = ", ".join(
+        f"{_RISK_COMPONENT_LABELS[name]} ({RISK_WEIGHTS[name] * 100:.0f}%)"
+        for name in RISK_WEIGHTS
+    )
+    return f"A weighted score combining {parts}."
 
 _HORIZON_DAYS = {
     "1w": 5,
@@ -41,7 +89,7 @@ def compute_risk_score(
 
     if news_sentiment is not None:
         news_score = (1.0 - news_sentiment) * 5.0
-        weights = {"volatility": 0.40, "beta": 0.25, "position_52w": 0.20, "news_sentiment": 0.15}
+        weights = RISK_WEIGHTS
         raw = (
             vol_score * weights["volatility"]
             + beta_score * weights["beta"]
@@ -55,7 +103,7 @@ def compute_risk_score(
             "News Sentiment": round(news_sentiment, 2),
         }
     else:
-        weights = {"volatility": 0.47, "beta": 0.30, "position_52w": 0.23}
+        weights = RISK_WEIGHTS_WITHOUT_NEWS
         raw = (
             vol_score * weights["volatility"]
             + beta_score * weights["beta"]
@@ -73,7 +121,6 @@ def compute_risk_score(
 
 def _norm_ppf(p: float) -> float:
     """Rational approximation of the normal inverse CDF (Beasley-Springer-Moro)."""
-    import math
     a = [0.0, -3.969683028665376e+01, 2.209460984245205e+02,
          -2.759285104469687e+02, 1.383577518672690e+02,
          -3.066479806614716e+01, 2.506628277459239e+00]
@@ -86,7 +133,7 @@ def _norm_ppf(p: float) -> float:
          2.445134137142996e+00, 3.754408661907416e+00]
     p_low, p_high = 0.02425, 1 - 0.02425
     if p < p_low:
-        q = math.sqrt(-2 * math.log(p))
+        q = sqrt(-2 * log(p))
         return (((((c[1]*q+c[2])*q+c[3])*q+c[4])*q+c[5])*q+c[6]) / \
                ((((d[1]*q+d[2])*q+d[3])*q+d[4])*q+1)
     elif p <= p_high:
@@ -95,7 +142,7 @@ def _norm_ppf(p: float) -> float:
         return (((((a[1]*r+a[2])*r+a[3])*r+a[4])*r+a[5])*r+a[6])*q / \
                (((((b[1]*r+b[2])*r+b[3])*r+b[4])*r+b[5])*r+1)
     else:
-        q = math.sqrt(-2 * math.log(1 - p))
+        q = sqrt(-2 * log(1 - p))
         return -(((((c[1]*q+c[2])*q+c[3])*q+c[4])*q+c[5])*q+c[6]) / \
                 ((((d[1]*q+d[2])*q+d[3])*q+d[4])*q+1)
 

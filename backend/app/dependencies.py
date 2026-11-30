@@ -66,14 +66,16 @@ async def get_watchlist_service(
 
 def get_analysis_service(
     instruments: InstrumentService = Depends(get_instrument_service),
+    llm: LLMConnector = Depends(get_llm_connector),
 ) -> AnalysisService:
-    return AnalysisService(instruments, get_llm_connector())
+    return AnalysisService(instruments, llm)
 
 
 def get_research_service(
     instruments: InstrumentService = Depends(get_instrument_service),
+    llm: LLMConnector = Depends(get_llm_connector),
 ) -> ResearchService:
-    return ResearchService(instruments, get_llm_connector())
+    return ResearchService(instruments, llm)
 
 
 async def get_portfolio_service(
@@ -92,8 +94,9 @@ async def get_alert_service(
 
 def get_news_service(
     instruments: InstrumentService = Depends(get_instrument_service),
+    llm: LLMConnector = Depends(get_llm_connector),
 ) -> NewsService:
-    return NewsService(instruments, get_llm_connector())
+    return NewsService(instruments, llm)
 
 
 async def get_auth_service(

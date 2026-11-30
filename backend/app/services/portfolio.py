@@ -17,7 +17,7 @@ from app.schemas.portfolio import (
     PortfolioCreateRecord,
     PortfolioRead,
 )
-from app.services.crud import create_record, create_unique
+from app.services.crud import create_record, create_unique, owned_or_404
 from app.services.instruments import InstrumentService
 
 logger = logging.getLogger(__name__)
@@ -97,14 +97,14 @@ class PortfolioService:
         await self.session.commit()
 
     async def _owned(self, user_id: UUID, portfolio_id: UUID) -> PortfolioRead:
-        record = await self.portfolios.get(
-            db=self.session,
-            schema_to_select=PortfolioRead,
-            id=portfolio_id,
+        record = await owned_or_404(
+            self.portfolios,
+            self.session,
+            PortfolioRead,
             user_id=user_id,
+            record_id=portfolio_id,
+            not_found_message="Portfolio was not found.",
         )
-        if record is None:
-            raise BackendError("resource_not_found", "Portfolio was not found.", 404)
         return PortfolioRead.model_validate(record)
 
     async def _valued_holding(self, holding: HoldingRead) -> Holding:

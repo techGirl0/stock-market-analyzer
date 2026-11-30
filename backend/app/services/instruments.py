@@ -3,6 +3,7 @@ from time import monotonic
 from typing import Any
 
 from app.connectors.market import ConnectorUnavailable, MarketDataConnector
+from app.core.config import Settings
 from app.core.errors import BackendError
 from app.schemas.v1 import (
     Availability,
@@ -17,7 +18,7 @@ from app.schemas.v1 import (
 
 
 class InstrumentService:
-    def __init__(self, connector: MarketDataConnector, settings=None, clock=monotonic) -> None:
+    def __init__(self, connector: MarketDataConnector, settings: Settings, clock=monotonic) -> None:
         self.connector = connector
         self.settings = settings
         self.clock = clock
@@ -25,25 +26,22 @@ class InstrumentService:
         self._budget_started = clock()
         self._budget_used = 0
 
-    def _setting(self, name: str, default: int) -> int:
-        return int(getattr(self.settings, name, default))
-
     def _cached(self, key: tuple[str, str]) -> tuple[object | None, bool]:
         entry = self._cache.get(key)
         if entry is None:
             return None, False
         age = self.clock() - entry[0]
-        return entry[1], age <= self._setting("provider_cache_seconds", 60)
+        return entry[1], age <= self.settings.provider_cache_seconds
 
     def _store(self, key: tuple[str, str], value: object) -> None:
         self._cache[key] = (self.clock(), value)
 
     def _budget(self) -> None:
         now = self.clock()
-        window = self._setting("provider_budget_window_seconds", 60)
+        window = self.settings.provider_budget_window_seconds
         if now - self._budget_started >= window:
             self._budget_started, self._budget_used = now, 0
-        if self._budget_used >= self._setting("provider_request_budget", 60):
+        if self._budget_used >= self.settings.provider_request_budget:
             raise BackendError(
                 "provider_rate_limited",
                 "Market data provider request budget is exhausted.",
@@ -57,13 +55,21 @@ class InstrumentService:
         if (
             entry is not None
             and isinstance(entry[1], cached_type)
-            and self.clock() - entry[0] <= self._setting("provider_max_stale_seconds", 300)
+            and self.clock() - entry[0] <= self.settings.provider_max_stale_seconds
         ):
             stale: Any = entry[1]
             return stale.model_copy(
                 update={"meta": stale.meta.model_copy(update={"availability": Availability.stale})}
             )
         raise BackendError("provider_unavailable", message, 503) from exc
+
+    async def _validate(self, symbol: str) -> None:
+        if not await self.connector.validate(symbol):
+            raise BackendError(
+                "ticker_not_found",
+                "The requested instrument was not recognised.",
+                404,
+            )
 
     async def verify_symbol(self, symbol: str) -> str:
         """Normalize a symbol and confirm the provider recognises it."""
@@ -102,12 +108,7 @@ class InstrumentService:
             return cached
         try:
             self._budget()
-            if not await self.connector.validate(symbol):
-                raise BackendError(
-                    "ticker_not_found",
-                    "The requested instrument was not recognised.",
-                    404,
-                )
+            await self._validate(symbol)
             result = await self.connector.quote(symbol)
             self._store(key, result)
             return result
@@ -144,12 +145,7 @@ class InstrumentService:
             return cached
         try:
             self._budget()
-            if not await self.connector.validate(symbol):
-                raise BackendError(
-                    "ticker_not_found",
-                    "The requested instrument was not recognised.",
-                    404,
-                )
+            await self._validate(symbol)
             items = await self.connector.candles(
                 symbol, start=start, end=end, interval=interval
             )
@@ -174,12 +170,7 @@ class InstrumentService:
 
     async def news(self, symbol: str, limit: int) -> Page[NewsArticle]:
         try:
-            if not await self.connector.validate(symbol):
-                raise BackendError(
-                    "ticker_not_found",
-                    "The requested instrument was not recognised.",
-                    404,
-                )
+            await self._validate(symbol)
             return Page(items=await self.connector.news(symbol, limit=limit))
         except BackendError:
             raise
@@ -201,12 +192,7 @@ class InstrumentService:
         limit: int,
     ) -> HistoryResponse:
         page = await self.candles(symbol, start, end, interval, limit)
-        if page.meta is None:
-            raise BackendError(
-                "provider_unavailable",
-                "Historical market data is temporarily unavailable.",
-                503,
-            )
+        assert page.meta is not None  # candles() always attaches meta
         return HistoryResponse(
             items=page.items,
             source=page.meta.source,

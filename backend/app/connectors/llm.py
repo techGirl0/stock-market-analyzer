@@ -205,16 +205,16 @@ class GroqLLMConnector:
         if total <= _MAX_PROMPT_CHARS:
             return messages
         result = list(messages)
-        for i in range(len(result) - 1, -1, -1):
+        i = 0
+        while i < len(result) and total > _MAX_PROMPT_CHARS:
             if result[i].get("role") == "system":
+                i += 1
                 continue
             removed = result.pop(i)
             total -= len(removed.get("content", ""))
-            if total <= _MAX_PROMPT_CHARS:
-                break
         return result
 
-    def _complete(self, messages: list[dict[str, str]], max_tokens: int = 900, request_id: str = "") -> str:
+    def _complete(self, messages: list[dict[str, str]], max_tokens: int = 900) -> str:
         messages = self._truncate_messages(messages)
         last_exc: Exception | None = None
         for attempt in range(1 + _GROQ_MAX_RETRIES):
@@ -232,8 +232,8 @@ class GroqLLMConnector:
                 exc_type = type(exc).__name__
                 is_rate_limit = "ratelimit" in exc_type.lower() or "429" in str(exc)
                 logger.error(
-                    "LLM provider error (attempt %d/%d) request_id=%s type=%s",
-                    attempt + 1, 1 + _GROQ_MAX_RETRIES, request_id, exc_type,
+                    "LLM provider error (attempt %d/%d) type=%s",
+                    attempt + 1, 1 + _GROQ_MAX_RETRIES, exc_type,
                 )
                 if is_rate_limit:
                     raise BackendError(

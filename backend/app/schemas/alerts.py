@@ -52,7 +52,7 @@ class DeliveryCreateRecord(BaseModel):
 class AlertCreateRecord(BaseModel):
     user_id: UUID
     symbol: str
-    operator: str
+    operator: Literal["above", "below"]
     threshold: float
     active: bool
     created_at: datetime

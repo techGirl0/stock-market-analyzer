@@ -7,11 +7,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from app.connectors.llm import GroqLLMConnector
-from app.connectors.market import DemoMarketDataConnector
 from app.core.errors import BackendError
 from app.core.guardrails import ADVICE_REFUSAL
 from app.schemas.research import ChatMessage, ChatRequest
-from app.services.instruments import InstrumentService
 from app.services.research import ResearchService
 from tests.fakes import (
     EchoUserFakeLLM,
@@ -21,11 +19,12 @@ from tests.fakes import (
     ShortHistoryDemoConnector,
     StaleQuoteDemoConnector,
 )
+from tests.support import make_instrument_service
 
 
 def _service(connector=None, llm=None) -> ResearchService:
     return ResearchService(
-        InstrumentService(connector or DemoMarketDataConnector()),
+        make_instrument_service(connector),
         llm or FakeLLM(),
     )
 
@@ -127,21 +126,30 @@ async def test_chat_missing_price_data_returns_unavailable():
 
 @pytest.mark.asyncio
 async def test_chat_over_long_history_is_trimmed():
-    """History exceeding the character budget is trimmed from the oldest end."""
-    long_msg = "x" * 4000
-    history = [
-        ChatMessage(role="user", content=long_msg),
-        ChatMessage(role="assistant", content=long_msg),
-        ChatMessage(role="user", content=long_msg),
-        ChatMessage(role="assistant", content=long_msg),
-    ]  # 16,000 chars — exceeds the 12,000 budget
+    """History exceeding the provider prompt budget is trimmed from the oldest end."""
+    client = MagicMock()
+    response = MagicMock()
+    response.choices = [MagicMock(message=MagicMock(content="FAKE_CHAT"))]
+    client.chat.completions.create.return_value = response
+    connector = GroqLLMConnector(api_key="gsk-test", model="fake-model", client=client)
 
-    result = await _service().chat("AAPL", history, "follow-up")
-    # One history message was dropped to fit the budget (4 -> 3 kept),
-    # and the new user turn plus reply were appended: 3 + 2 = 5.
-    assert len(result.messages) == 5
-    # The newest history plus the new turn survived.
-    assert [m.content for m in result.messages[-3:]] == [long_msg, "follow-up", "FAKE_CHAT"]
+    long_msg = "y" * 4_000
+    oldest_msg = "x" * 4_000
+    history = [ChatMessage(role="user", content=oldest_msg)] + [
+        ChatMessage(role="user" if i % 2 == 0 else "assistant", content=long_msg)
+        for i in range(6)
+    ]  # 7 x 4,000 = 28,000 chars — exceeds the 24,000-char provider budget
+
+    await connector.chat("AAPL", "market data", history)
+    sent = client.chat.completions.create.call_args.kwargs["messages"]
+    # The whole prompt fits the provider budget...
+    assert sum(len(m["content"]) for m in sent) <= 24_000
+    # ...the system preamble survived...
+    assert sent[0]["role"] == "system"
+    # ...the newest turn survived...
+    assert sent[-1]["content"] == long_msg
+    # ...and the oldest turn was dropped to make room.
+    assert oldest_msg not in {m["content"] for m in sent}
 
 
 def test_chat_instruction_override_rejected_at_schema():
@@ -260,9 +268,8 @@ def test_chat_history_max_length_enforced_at_schema():
 
 
 def test_missing_groq_key_returns_503():
-    """get_research_service raises BackendError 503 when provider=groq and key is absent."""
+    """get_llm_connector raises BackendError 503 when provider=groq and key is absent."""
     from app.core.config import Settings
-    from app.dependencies import get_research_service
 
     fake_settings = Settings(
         llm_provider="groq",
@@ -273,13 +280,14 @@ def test_missing_groq_key_returns_503():
     import app.dependencies as dep_module
     with patch.object(dep_module, "get_settings", return_value=fake_settings):
         with pytest.raises(BackendError) as exc_info:
-            get_research_service()
+            dep_module.get_llm_connector()
     assert exc_info.value.status_code == 503
     assert exc_info.value.code == "llm_unavailable"
 
 
 # ---------------------------------------------------------------------------
-# LLM connector reliability: retry, rate-limit, truncation, key hygiene
+# LLM connector reliability (key hygiene and 429 mapping live in
+# test_llm_key_hygiene.py; prompt truncation is covered by the chat trim test)
 # ---------------------------------------------------------------------------
 
 def _groq(client) -> GroqLLMConnector:
@@ -297,49 +305,13 @@ def _mock_client(side_effect=None, content="ok"):
     return mock
 
 
-def test_groq_rate_limit_maps_to_429():
-    """A 429-style provider error must surface as BackendError 429, not 503."""
-    connector = _groq(_mock_client(side_effect=Exception("RateLimitError 429 too many requests")))
-    with pytest.raises(BackendError) as exc_info:
-        connector._complete([{"role": "user", "content": "hi"}])
-    assert exc_info.value.status_code == 429
-    assert exc_info.value.code == "llm_rate_limited"
-
-
-def test_groq_transient_error_retries_then_503():
+@pytest.mark.asyncio
+async def test_groq_transient_error_retries_then_503():
     """A transient provider error retries twice (three attempts total) then raises 503."""
     client = _mock_client(side_effect=ConnectionError("transient"))
     connector = _groq(client)
     with patch("app.connectors.llm.time.sleep"):
         with pytest.raises(BackendError) as exc_info:
-            connector._complete([{"role": "user", "content": "hi"}])
+            await connector.brief("AAPL", "market data")
     assert exc_info.value.status_code == 503
     assert client.chat.completions.create.call_count == 3
-
-
-def test_groq_prompt_size_capped():
-    """Oversized prompts are truncated before the API call, keeping the system prompt."""
-    client = _mock_client()
-    connector = _groq(client)
-    system = {"role": "system", "content": "system prompt"}
-    oversized = {"role": "user", "content": "x" * 30_000}
-    connector._complete([system, oversized])
-
-    sent = client.chat.completions.create.call_args[1]["messages"]
-    total = sum(len(m.get("content", "")) for m in sent)
-    assert total < 30_000 + len("system prompt"), "oversized prompt must be truncated"
-    assert sent[0]["role"] == "system", "the system prompt must survive truncation"
-
-
-def test_groq_auth_error_does_not_leak_key():
-    """An auth error from Groq must not include the API key in the BackendError message."""
-    fake_key = "gsk_supersecret_key_abc123"
-    connector = _groq(_mock_client(side_effect=Exception(f"AuthenticationError: Invalid API key: {fake_key}")))
-    with patch("app.connectors.llm.time.sleep"):
-        with pytest.raises(BackendError) as exc_info:
-            connector._complete([{"role": "user", "content": "hi"}], request_id="req-test")
-
-    err = exc_info.value
-    assert fake_key not in err.message
-    assert fake_key not in str(err.details)
-    assert fake_key not in err.code

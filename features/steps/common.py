@@ -7,6 +7,7 @@ def override_instruments(context, connector) -> None:
     environment.py restores the default demo provider after each scenario.
     """
     from app.dependencies import get_instrument_service
-    from app.services.instruments import InstrumentService
 
-    context.client.app.dependency_overrides[get_instrument_service] = lambda: InstrumentService(connector)
+    from tests.support import make_instrument_service
+
+    context.client.app.dependency_overrides[get_instrument_service] = lambda: make_instrument_service(connector)

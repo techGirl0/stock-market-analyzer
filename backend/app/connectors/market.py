@@ -168,7 +168,10 @@ class YFinanceMarketDataConnector:
                 resp = await client.get(url, params=params, headers=headers)
                 resp.raise_for_status()
                 quotes = resp.json().get("quotes", [])
-        except Exception:
+        except Exception as exc:
+            # Search must degrade to "no results", but never silently: an
+            # outage would otherwise look the same as an empty result set.
+            logger.warning("Yahoo search failed for %r: type=%s", query, type(exc).__name__)
             return []
         results: list[InstrumentMatch] = []
         for item in quotes:

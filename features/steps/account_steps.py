@@ -5,13 +5,14 @@ from uuid import uuid4
 
 from behave import given, then, when
 from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.alert import PriceAlert
 from app.models.portfolio import Portfolio
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from app.models.watchlist import Watchlist
+from tests.support import session_factory
 
 
 def _scenario_email(context, raw_email: str) -> str:
@@ -27,7 +28,7 @@ def _scenario_email(context, raw_email: str) -> str:
 
 
 def _run_db(context, coro):
-    factory = async_sessionmaker(context.engine, expire_on_commit=False, class_=AsyncSession)
+    factory = session_factory(context.engine)
 
     async def _runner():
         async with factory() as session:
