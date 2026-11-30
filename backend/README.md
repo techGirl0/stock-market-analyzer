@@ -4,7 +4,7 @@ The backend is a FastAPI service under `/api/v1`. It provides health checks,
 authentication, instrument search, quote/candles/news, research/chat,
 watchlists, portfolios, alerts, and explicit risk/forecast availability
 responses using connector interfaces and a deterministic demo connector. It
-currently exposes 25 registered API routes.
+currently exposes 37 registered API routes.
 
 Implemented routes include:
 
@@ -12,7 +12,7 @@ Implemented routes include:
 - `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`
 - `DELETE /auth/me`
 - `GET /instruments/search`
-- `GET /instruments/{symbol}/quote`, `/candles`, `/news`, `/risk`, `/forecast`
+- `GET /instruments/{symbol}/quote`, `/history`, `/news`, `/risk`, `/forecast`
 - `POST /instruments/{symbol}/brief`, `/chat`
 - `GET/POST /watchlists`, `GET/DELETE /watchlists/{id}`, `POST/DELETE /watchlists/{id}/items/{item_id}`
 - `GET/POST /portfolios`, `GET /portfolios/{id}`
@@ -52,7 +52,7 @@ The service reads settings from environment variables or a local `.env` file:
 | `MARKET_DATA_PROVIDER` | `demo` | `demo` or optional `yfinance` |
 | `LLM_PROVIDER` | `disabled` | `disabled` or `groq` |
 | `GROQ_API_KEY` | unset | Required when `LLM_PROVIDER=groq` |
-| `GROQ_MODEL` | `qwen/qwen3-27b` | Groq model identifier |
+| `GROQ_MODEL` | `qwen/qwen3.8-27b` | Groq model identifier |
 | `JWT_SECRET` | development value | Must be changed outside development |
 | `DATABASE_URL` | `sqlite+aiosqlite:///backend/data/app.db` | SQLAlchemy async engine target (PostgreSQL via Docker Compose) |
 | `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated allowed origins |
@@ -94,7 +94,7 @@ The OpenAPI document is available at `http://127.0.0.1:8000/docs`.
 
 From the repository root, run `docker compose up --build` and open
 `http://127.0.0.1:8000/api/v1/health/live`. SQLite data is stored in the
-named `backend-data` volume. This repository has no frontend service.
+named `backend-data` volume. The frontend service is built from `frontend/`.
 
 Set `MARKET_DATA_PROVIDER=yfinance` only after installing the optional
 `yfinance` dependency. The default `demo` provider makes local development

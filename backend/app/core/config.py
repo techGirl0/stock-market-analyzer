@@ -6,6 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     app_name: str = "WolfStreet Signal API"
     api_prefix: str = "/api/v1"
+    environment: str = "development"
     market_data_provider: str = "demo"
     cors_origins: str = "http://localhost:3000"
     jwt_secret: str = "development-only-change-me"

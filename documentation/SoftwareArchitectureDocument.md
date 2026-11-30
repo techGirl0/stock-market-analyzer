@@ -566,7 +566,7 @@ uvicorn app.main:app   ← starts FastAPI on 0.0.0.0:8000
 | `MARKET_DATA_PROVIDER` | `demo` | Selects connector implementation (`demo` or `yfinance`) |
 | `LLM_PROVIDER` | `disabled` | Selects LLM connector (`disabled` or `groq`) |
 | `DATABASE_URL` | `sqlite+aiosqlite:///backend/data/app.db` (`core/config.py`); required PostgreSQL URL in Docker Compose | SQLAlchemy async engine target |
-| `DATABASE_PATH` | `backend/data/app.db` | **Unused.** It belonged to the deleted `Database` class. No backend code reads it anymore, but it is still listed in `.env.example` and `docker-compose.yml`. |
+| `DATABASE_PATH` | `backend/data/app.db` | **Removed.** It belonged to the deleted `Database` class; no backend code read it, and it was dropped from `docker-compose.yml` (2026-11-30). |
 | `JWT_SECRET` | *(dev placeholder)* | HS256 signing key — must be overridden in production |
 | `GROQ_API_KEY` | `None` | Required only when `LLM_PROVIDER=groq` |
 
