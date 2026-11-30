@@ -17,6 +17,9 @@ from app.core.errors import (
 from app.core.rate_limit import FixedWindowLimiter, client_key
 
 settings = get_settings()
+if settings.environment == "production":
+    # Refuse to boot with development secrets/settings outside development.
+    settings.validate_production()
 api_limiter = FixedWindowLimiter(settings.api_rate_limit, 60)
 app = FastAPI(title=settings.app_name, version="1.0.0")
 # FastAPI's handler stub requires a broader exception parameter than these handlers.

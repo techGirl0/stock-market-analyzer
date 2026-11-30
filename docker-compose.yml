@@ -16,9 +16,15 @@ services:
     build:
       context: ./backend
     environment:
-      DATABASE_PATH: /app/data/app.db
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be set in .env}
       JWT_SECRET: ${JWT_SECRET:-development-only-change-me}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LLM_PROVIDER: ${LLM_PROVIDER:-disabled}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-qwen/qwen3.8-27b}
+      MARKET_DATA_PROVIDER: ${MARKET_DATA_PROVIDER:-demo}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      API_RATE_LIMIT: ${API_RATE_LIMIT:-120}
     ports:
       - "8000:8000"
     volumes:
@@ -38,7 +44,9 @@ services:
     ports:
       - "3000:3000"
     environment:
-      NEXT_PUBLIC_API_URL: http://backend:8000
+      # Server-side rewrite target only — the browser keeps calling /api/...
+      # on the frontend's own origin and never sees this Docker-network name.
+      BACKEND_INTERNAL_URL: http://backend:8000
     depends_on:
       backend:
         condition: service_healthy
