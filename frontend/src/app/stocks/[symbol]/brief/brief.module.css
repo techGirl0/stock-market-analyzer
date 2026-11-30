@@ -177,6 +177,13 @@
   border-radius: 6px;
 }
 
+.chatLink {
+  display: inline-block;
+  margin-top: 1rem;
+  font-weight: 600;
+  color: #111;
+}
+
 @media (max-width: 700px) {
   .grid,
   .twoLists {

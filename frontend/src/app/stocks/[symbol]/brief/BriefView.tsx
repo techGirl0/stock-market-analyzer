@@ -204,6 +204,12 @@ export function BriefView({ symbol }: { symbol: string }) {
         Educational information only. Forecasts are scenarios, not guarantees, and this is not
         investment advice. {data.disclaimer}
       </p>
+
+      <p>
+        <Link href={`/stocks/${encodeURIComponent(symbol)}/chat`} className={styles.chatLink}>
+          Ask the AI assistant about {symbol} &gt;
+        </Link>
+      </p>
     </div>
   );
 }

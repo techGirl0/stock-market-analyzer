@@ -23,10 +23,13 @@ export function Header() {
         </Link>
         <nav className={styles.nav} aria-label="Main navigation">
           {NAV_LINKS.map(({ label, href }) => {
+            const isStockChat = pathname.startsWith("/stocks/") && pathname.endsWith("/chat");
             const isActive =
               href === "/search"
-                ? pathname === "/search" || pathname.startsWith("/stocks/")
-                : pathname.startsWith(href);
+                ? pathname === "/search" || (pathname.startsWith("/stocks/") && !isStockChat)
+                : href === "/ai-chat"
+                  ? pathname.startsWith(href) || isStockChat
+                  : pathname.startsWith(href);
             return (
               <Link
                 key={href}

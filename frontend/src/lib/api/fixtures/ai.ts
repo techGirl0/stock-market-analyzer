@@ -3,6 +3,8 @@ import type { components } from "@/lib/api/generated/schema";
 type AiBriefResponse = components["schemas"]["AiBriefResponse"];
 type RiskProfile = components["schemas"]["RiskProfile"];
 type ForecastResponse = components["schemas"]["ForecastResponse"];
+type ChatMessage = components["schemas"]["ChatMessage"];
+type ChatResponse = components["schemas"]["ChatResponse"];
 
 /**
  * Example AI responses, copied from what the real backend returned for AAPL on
@@ -114,5 +116,34 @@ export function forecastFixture(horizon: string, scenario: FixtureScenario): For
       assumptions: ["At least 21 daily observations are required.", "Ranges are not predictions."],
       disclaimer: DISCLAIMER,
     },
+  };
+}
+
+/** Matches the backend guardrail: requests for buy/sell/hold advice are refused. */
+const ADVICE_WORDS = /\b(should i|buy|sell|hold)\b/i;
+
+export function chatFixture(
+  symbol: string,
+  history: ChatMessage[],
+  userMessage: string,
+): ChatResponse {
+  const reply = ADVICE_WORDS.test(userMessage)
+    ? "This platform does not give personalised buy, sell or hold advice. What it can help with: " +
+      "reviewing the composite risk score, understanding the bear/base/bull forecast scenarios, " +
+      "and checking volatility and beta relative to the market."
+    : `Here is what the data shows for **${symbol}** (example data):\n\n` +
+      "- Composite risk score: **5/10**, driven mainly by an annualized volatility of 24.66%.\n" +
+      "- Beta vs market: 1.0, so the price has moved about as much as the overall market.\n" +
+      "- 1-year scenarios: pessimistic $71.29, base $106.95, optimistic $160.45.\n\n" +
+      "*These are statistical estimates, not predictions.*";
+  return {
+    reply,
+    messages: [
+      ...history,
+      { role: "user", content: userMessage },
+      { role: "assistant", content: reply },
+    ],
+    generated_at: new Date().toISOString(),
+    disclaimer: DISCLAIMER,
   };
 }

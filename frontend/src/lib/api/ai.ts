@@ -4,6 +4,7 @@ import { readableError } from "./errors";
 import type { components } from "./generated/schema";
 import {
   briefFixture,
+  chatFixture,
   forecastFixture,
   riskFixture,
   type FixtureScenario,
@@ -12,6 +13,13 @@ import {
 export type AiBriefResponse = components["schemas"]["AiBriefResponse"];
 export type RiskProfile = components["schemas"]["RiskProfile"];
 export type ForecastResponse = components["schemas"]["ForecastResponse"];
+export type ChatMessage = components["schemas"]["ChatMessage"];
+export type ChatResponse = components["schemas"]["ChatResponse"];
+
+/** The backend accepts at most 20 earlier messages per chat request. */
+export const CHAT_HISTORY_LIMIT = 20;
+/** The backend accepts questions of at most 4000 characters. */
+export const CHAT_MESSAGE_MAX_LENGTH = 4000;
 export type { FixtureScenario };
 
 /** Either the data, or a sentence explaining why it is missing. */
@@ -75,6 +83,29 @@ export async function getForecast(
         params: { path: { symbol }, query: { horizon } },
       }),
     "Forecast scenarios could not be loaded.",
+  );
+}
+
+export async function sendChat(
+  symbol: string,
+  history: ChatMessage[],
+  userMessage: string,
+  scenario: FixtureScenario = "full",
+): Promise<AiResult<ChatResponse>> {
+  const messages = history.slice(-CHAT_HISTORY_LIMIT);
+  if (AI_DATA_SOURCE === "fixtures") {
+    if (scenario === "error") {
+      return delay({ ok: false, message: "The research assistant could not answer right now." });
+    }
+    return delay({ ok: true, data: chatFixture(symbol, messages, userMessage) });
+  }
+  return call(
+    () =>
+      authApiClient.POST("/api/v1/instruments/{symbol}/chat", {
+        params: { path: { symbol } },
+        body: { messages, user_message: userMessage },
+      }),
+    "The research assistant could not answer right now.",
   );
 }
 
