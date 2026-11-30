@@ -313,16 +313,42 @@ green = Model).
 
 *Figure 5.3: package diagram generated with pyreverse.*
 
-#### Full backend overview (hand-drawn)
+#### Class diagrams per use case (generated)
 
-As an extra overview, the diagram below shows the whole backend across all
-four layers: Models (SQLAlchemy ORM), Schemas (Pydantic), Services, and
-Connectors. Unlike figures 5.2 and 5.3 it was drawn by hand
-([`Media/UML-class-diagram.drawio`](Media/UML-class-diagram.drawio)).
+Figure 5.2 is too large to read at a glance, so the same script also writes
+one smaller diagram per use case. Each one is a filtered view of the same
+generated classes: the use case's router, schemas, service and entities, plus
+`User`/`Base` and, where tickers are validated, `InstrumentService` and the
+market-data connectors.
 
-![UML Class Diagram — full backend](Media/UML-class-diagram-full.png)
+![Class diagram: Manage Watchlist](Media/class-diagram-watchlist.png)
 
-*Figure 5.4: UML class diagram of the WolfStreet Signal backend. ORM models (top), Pydantic schemas (centre), services (left), connectors and database (bottom). Arrows show ownership, composition, and dependency relationships between classes.*
+*Figure 5.4a: Manage Watchlist.*
+
+![Class diagram: Manage Portfolios](Media/class-diagram-portfolio.png)
+
+*Figure 5.4b: Manage Portfolios.*
+
+![Class diagram: Price Alerts](Media/class-diagram-alerts.png)
+
+*Figure 5.4c: Price Alerts.*
+
+![Class diagram: Authentication](Media/class-diagram-auth.png)
+
+*Figure 5.4d: Authentication.*
+
+**What the generated diagrams do not show:** pyreverse draws no realization
+arrow from `YFinanceMarketDataConnector` and `DemoMarketDataConnector` to
+`MarketDataConnector`, because the connectors satisfy the `Protocol`
+structurally instead of inheriting from it. It also shows SQLAlchemy
+relationships only as typed attributes, not as composition. Those ownership
+relations (for example `Portfolio` → `PortfolioHolding`, delete-orphan) are
+visible in the EER model in section 9.
+
+The earlier hand-drawn overview (`Media/UML-class-diagram.drawio`,
+`Media/UML-class-diagram-full.png`) is no longer part of this document. It
+showed the removed raw-SQLite `Database` class and had no portfolio or alert
+entities. The files are kept only for history.
 
 ---
 

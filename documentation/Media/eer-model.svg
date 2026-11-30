@@ -4,7 +4,7 @@
 
   <!-- Title -->
   <text x="550" y="38" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a2e">Stock Market Analyzer — Entity Relationship Diagram</text>
-  <text x="550" y="58" text-anchor="middle" font-size="12" fill="#666">SQLite schema · revision 0001_initial_schema</text>
+  <text x="550" y="58" text-anchor="middle" font-size="12" fill="#666">PostgreSQL schema (SQLAlchemy ORM) · Alembic migrations 0001–0003</text>
 
   <!-- ══════════════════════════════════════════════════
        TABLE: users  (top-center)
@@ -80,7 +80,7 @@
        TABLE: watchlist_items  (left-bottom)
   ════════════════════════════════════════════════════ -->
   <g id="tbl-watchlist-items">
-    <rect x="30" y="560" width="220" height="130" fill="white" stroke="#059669" stroke-width="2" rx="6"/>
+    <rect x="30" y="560" width="220" height="142" fill="white" stroke="#059669" stroke-width="2" rx="6"/>
     <rect x="30" y="560" width="220" height="32" fill="#059669" rx="6"/>
     <rect x="30" y="580" width="220" height="12" fill="#059669"/>
     <text x="140" y="581" text-anchor="middle" font-size="13" font-weight="bold" fill="white">watchlist_items</text>
@@ -96,7 +96,7 @@
     <line x1="30" y1="658" x2="250" y2="658" stroke="#f3f4f6"/>
     <text x="40" y="674" font-size="11" fill="#374151">created_at</text>
     <text x="245" y="674" text-anchor="end" font-size="10" fill="#6b7280">TIMESTAMPTZ</text>
-    <text x="40" y="692" font-size="9" fill="#9ca3af" font-style="italic">UNIQUE (watchlist_id, symbol)</text>
+    <text x="40" y="696" font-size="9" fill="#9ca3af" font-style="italic">UNIQUE (watchlist_id, symbol)</text>
   </g>
 
   <!-- ══════════════════════════════════════════════════
@@ -125,7 +125,7 @@
        TABLE: portfolio_holdings  (center-far-bottom)
   ════════════════════════════════════════════════════ -->
   <g id="tbl-portfolio-holdings">
-    <rect x="390" y="600" width="220" height="152" fill="white" stroke="#d97706" stroke-width="2" rx="6"/>
+    <rect x="390" y="600" width="220" height="164" fill="white" stroke="#d97706" stroke-width="2" rx="6"/>
     <rect x="390" y="600" width="220" height="32" fill="#d97706" rx="6"/>
     <rect x="390" y="620" width="220" height="12" fill="#d97706"/>
     <text x="500" y="621" text-anchor="middle" font-size="13" font-weight="bold" fill="white">portfolio_holdings</text>
@@ -144,14 +144,14 @@
     <line x1="390" y1="720" x2="610" y2="720" stroke="#f3f4f6"/>
     <text x="400" y="736" font-size="11" fill="#374151">created_at</text>
     <text x="600" y="736" text-anchor="end" font-size="10" fill="#6b7280">TIMESTAMPTZ</text>
-    <text x="400" y="750" font-size="9" fill="#9ca3af" font-style="italic">UNIQUE (portfolio_id, symbol)</text>
+    <text x="400" y="757" font-size="9" fill="#9ca3af" font-style="italic">UNIQUE (portfolio_id, symbol)</text>
   </g>
 
   <!-- ══════════════════════════════════════════════════
        TABLE: price_alerts  (right-middle)
   ════════════════════════════════════════════════════ -->
   <g id="tbl-price-alerts">
-    <rect x="850" y="300" width="220" height="174" fill="white" stroke="#dc2626" stroke-width="2" rx="6"/>
+    <rect x="850" y="300" width="220" height="196" fill="white" stroke="#dc2626" stroke-width="2" rx="6"/>
     <rect x="850" y="300" width="220" height="32" fill="#dc2626" rx="6"/>
     <rect x="850" y="320" width="220" height="12" fill="#dc2626"/>
     <text x="960" y="321" text-anchor="middle" font-size="13" font-weight="bold" fill="white">price_alerts</text>
@@ -182,7 +182,7 @@
        TABLE: alert_deliveries  (right-bottom)
   ════════════════════════════════════════════════════ -->
   <g id="tbl-alert-deliveries">
-    <rect x="850" y="580" width="220" height="174" fill="white" stroke="#dc2626" stroke-width="2" rx="6"/>
+    <rect x="850" y="580" width="220" height="186" fill="white" stroke="#dc2626" stroke-width="2" rx="6"/>
     <rect x="850" y="580" width="220" height="32" fill="#dc2626" rx="6"/>
     <rect x="850" y="600" width="220" height="12" fill="#dc2626"/>
     <text x="960" y="601" text-anchor="middle" font-size="13" font-weight="bold" fill="white">alert_deliveries</text>
@@ -204,7 +204,7 @@
     <line x1="850" y1="722" x2="1070" y2="722" stroke="#f3f4f6"/>
     <text x="860" y="738" font-size="11" fill="#374151">delivered_at</text>
     <text x="1065" y="738" text-anchor="end" font-size="10" fill="#6b7280">TIMESTAMPTZ</text>
-    <text x="860" y="751" font-size="9" fill="#9ca3af" font-style="italic">UNIQUE (alert_id, triggered_price)</text>
+    <text x="860" y="759" font-size="9" fill="#9ca3af" font-style="italic">UNIQUE (alert_id, triggered_price)</text>
   </g>
 
   <!-- ══════════════════════════════════════════════════
@@ -266,31 +266,31 @@
   <text x="740" y="162" font-size="10" fill="#dc2626" font-style="italic">1 : N</text>
 
   <!-- price_alerts → alert_deliveries (1:N) -->
-  <line x1="960" y1="474" x2="960" y2="580" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <line x1="960" y1="496" x2="960" y2="580" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3"/>
   <line x1="954" y1="574" x2="960" y2="580" stroke="#dc2626" stroke-width="1.5"/>
   <line x1="966" y1="574" x2="960" y2="580" stroke="#dc2626" stroke-width="1.5"/>
   <line x1="960" y1="574" x2="960" y2="580" stroke="#dc2626" stroke-width="1.5"/>
-  <line x1="954" y1="474" x2="966" y2="474" stroke="#dc2626" stroke-width="1.5"/>
+  <line x1="954" y1="496" x2="966" y2="496" stroke="#dc2626" stroke-width="1.5"/>
   <text x="968" y="532" font-size="10" fill="#dc2626" font-style="italic">1 : N</text>
 
   <!-- ══════════════════════════════════════════════════
        LEGEND
   ════════════════════════════════════════════════════ -->
-  <rect x="660" y="80" width="175" height="150" fill="white" stroke="#d1d5db" stroke-width="1" rx="6"/>
-  <text x="747" y="100" text-anchor="middle" font-size="12" font-weight="bold" fill="#374151">Legend</text>
-  <line x1="675" y1="108" x2="822" y2="108" stroke="#e5e7eb"/>
-  <text x="675" y="124" font-size="11" fill="#374151">🔑  Primary Key</text>
-  <text x="675" y="142" font-size="11" fill="#374151">🔗  Foreign Key</text>
-  <line x1="675" y1="155" x2="718" y2="155" stroke="#374151" stroke-width="1.5" stroke-dasharray="5,3"/>
-  <text x="723" y="159" font-size="11" fill="#374151">Relationship</text>
-  <line x1="675" y1="175" x2="699" y2="175" stroke="#374151" stroke-width="1.5"/>
-  <line x1="692" y1="169" x2="699" y2="175" stroke="#374151" stroke-width="1.5"/>
-  <line x1="692" y1="181" x2="699" y2="175" stroke="#374151" stroke-width="1.5"/>
-  <line x1="692" y1="175" x2="699" y2="175" stroke="#374151" stroke-width="1.5"/>
-  <text x="705" y="179" font-size="11" fill="#374151">Many side (crow's foot)</text>
-  <line x1="675" y1="196" x2="680" y2="196" stroke="#374151" stroke-width="1.5"/>
-  <line x1="675" y1="190" x2="675" y2="202" stroke="#374151" stroke-width="1.5"/>
-  <text x="705" y="200" font-size="11" fill="#374151">One side</text>
+  <rect x="870" y="80" width="175" height="150" fill="white" stroke="#d1d5db" stroke-width="1" rx="6"/>
+  <text x="957" y="100" text-anchor="middle" font-size="12" font-weight="bold" fill="#374151">Legend</text>
+  <line x1="885" y1="108" x2="1032" y2="108" stroke="#e5e7eb"/>
+  <text x="885" y="124" font-size="11" fill="#374151">🔑  Primary Key</text>
+  <text x="885" y="142" font-size="11" fill="#374151">🔗  Foreign Key</text>
+  <line x1="885" y1="155" x2="928" y2="155" stroke="#374151" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="933" y="159" font-size="11" fill="#374151">Relationship</text>
+  <line x1="885" y1="175" x2="909" y2="175" stroke="#374151" stroke-width="1.5"/>
+  <line x1="902" y1="169" x2="909" y2="175" stroke="#374151" stroke-width="1.5"/>
+  <line x1="902" y1="181" x2="909" y2="175" stroke="#374151" stroke-width="1.5"/>
+  <line x1="902" y1="175" x2="909" y2="175" stroke="#374151" stroke-width="1.5"/>
+  <text x="915" y="179" font-size="11" fill="#374151">Many side (crow's foot)</text>
+  <line x1="885" y1="196" x2="890" y2="196" stroke="#374151" stroke-width="1.5"/>
+  <line x1="885" y1="190" x2="885" y2="202" stroke="#374151" stroke-width="1.5"/>
+  <text x="915" y="200" font-size="11" fill="#374151">One side</text>
 
   <!-- ON DELETE CASCADE note -->
   <text x="550" y="798" text-anchor="middle" font-size="10" fill="#6b7280">All foreign keys use ON DELETE CASCADE. All timestamps are timezone-aware (TIMESTAMPTZ, UTC). Schema from Alembic migrations 0001–0003.</text>
