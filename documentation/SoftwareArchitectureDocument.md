@@ -46,7 +46,7 @@ It defines the architectural design, framework choices, logical structure, deplo
 
 ### 1.2 Scope
 
-This document describes the current implementation: a FastAPI REST backend and a Next.js frontend. The backend implements authentication, instruments, watchlists, portfolios, alerts, research briefs, chat, and analysis; the frontend provides search, stock dashboard, research, watchlist, and portfolio screens.
+This document describes the current implementation: a FastAPI REST backend and a Next.js frontend. The backend implements authentication, instruments, watchlists, portfolios, alerts, research briefs, chat, and analysis; the frontend provides search, stock dashboard and research brief screens (with risk and forecast panels); the watchlist, portfolio and AI chat pages are still placeholders.
 
 The frontend is in progress and consumes the backend through a generated typed API client. Features from the longer-term vision (news intelligence pipeline, Redis Streams, TimescaleDB, and pgvector) are outside the current scope and not covered in this document.
 
@@ -130,7 +130,7 @@ generated from it.
 | **Model**: entities | `backend/app/models/` | SQLAlchemy 2.0 ORM (Alembic migrations; PostgreSQL in Compose/CI, SQLite by default locally) | `User`, `RefreshToken`, `Watchlist`, `WatchlistItem`, `Portfolio`, `PortfolioHolding`, `PriceAlert`, `AlertDelivery` |
 | **Model**: business logic | `backend/app/services/` | Plain Python classes; `WatchlistService`, `PortfolioService` and `AlertService` use **FastCRUD** | `WatchlistService` enforces ownership, normalises symbols, validates tickers and rejects duplicate symbols; `AuthService` handles registration and login |
 | **Model**: external data | `backend/app/connectors/` | Adapter interface (`MarketDataConnector`) with yfinance and demo implementations | Used by `InstrumentService` to check that a ticker exists |
-| **View** | `backend/app/schemas/` + Next.js frontend | Pydantic schemas define the JSON contract; Next.js/React render it | `WatchlistCreate`, `WatchlistItemCreate` (input) and `Watchlist`, `WatchlistItem` (output); the frontend includes a watchlist screen. |
+| **View** | `backend/app/schemas/` + Next.js frontend | Pydantic schemas define the JSON contract; Next.js/React render it | `WatchlistCreate`, `WatchlistItemCreate` (input) and `Watchlist`, `WatchlistItem` (output). The Next.js watchlist screen (SCRUM-103) is still a placeholder. |
 
 **Which MVC type, and why:**
 
@@ -167,8 +167,9 @@ through the backend service and connector layers.
 ### 2.4 Frontend MVC (Next.js)
 
 The Next.js + React + TypeScript frontend consumes the FastAPI backend over
-REST. Its current screens include search, stock details, research briefs,
-watchlists, and portfolios. The client uses the generated OpenAPI types and
+REST. Its implemented screens are search, the stock dashboard and the research
+brief (with risk and forecast panels). The watchlist (SCRUM-103), portfolio
+(SCRUM-105) and AI chat pages exist only as placeholders so far. The client uses the generated OpenAPI types and
 `openapi-fetch` for typed API requests.
 
 | MVC Concern | Frontend Role |
@@ -192,7 +193,7 @@ The full technology stack is documented in [SRS Section 2.3](SoftwareRequirement
 |---|---|---|
 | **Backend framework** | Python 3.13 · FastAPI · Uvicorn · Pydantic | REST API, request routing, data validation |
 | **ORM / migrations** | SQLAlchemy 2.0 (async) · Alembic | Persistence and schema versioning for all domains |
-| **Frontend (planned)** | Next.js · React · TypeScript | SPA client consuming the REST API |
+| **Frontend (in progress)** | Next.js · React · TypeScript | SPA client consuming the REST API |
 | **AI prototype** | Python · Streamlit | Standalone AI analysis and chat interface (removed 2026-11-26, see section 5.2) |
 | **Databases** | PostgreSQL (Docker Compose, CI) · SQLite via `aiosqlite` (default `DATABASE_URL` for local runs without Docker) | Persistence for identity and financial data through the same SQLAlchemy models and Alembic migrations |
 | **Containerisation** | Docker · Docker Compose | Local development and production deployment |
@@ -536,7 +537,7 @@ PostgreSQL holds all 8 tables, migrated via Alembic. Nginx handles TLS terminati
 |---|---|---|
 | Backend | Python 3.13 · FastAPI · Uvicorn | Implemented |
 | AI module | Python · Streamlit (standalone) | Removed 2026-11-26 (superseded by backend research services) |
-| Frontend | Next.js · React · TypeScript | In progress (search, stock dashboard and AI screens) |
+| Frontend | Next.js · React · TypeScript | In progress (search, stock dashboard and research brief screens; watchlist, portfolio and AI chat are placeholders) |
 | Database (dev) | PostgreSQL 17+ via Docker Compose | Implemented (all 8 tables) |
 | Database (prod) | PostgreSQL 17+ | Planned |
 | Reverse proxy | Nginx | Planned |
