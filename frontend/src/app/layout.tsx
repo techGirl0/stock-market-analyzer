@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
+import { AuthProvider } from "@/lib/auth/context";
 
 export const metadata: Metadata = {
   title: "WolfStreet Signal",
@@ -15,8 +16,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <Header />
-        <main className="main-content">{children}</main>
+        <AuthProvider>
+          <Header />
+          <main className="main-content">{children}</main>
+        </AuthProvider>
       </body>
     </html>
   );
