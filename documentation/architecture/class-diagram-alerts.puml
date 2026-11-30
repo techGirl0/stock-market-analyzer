@@ -1,0 +1,190 @@
+@startuml class-diagram-alerts
+' GENERATED FILE - do not edit by hand.
+' Source: pyreverse output + documentation/architecture/generate_class_diagram.py
+set namespaceSeparator none
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontSize 12
+hide empty members
+title WolfStreetSignal backend - class diagram (Price Alerts) with MVC regions
+package "CONTROLLER - FastAPI routers (app/controllers)" #FFE0B2 {
+  package "app.controllers.alerts" {
+    class "alerts router" as app.controllers.alerts.router <<APIRouter>> {
+      +GET /alerts : list_alerts()
+      +POST /alerts : create_alert()
+      +DELETE /alerts/{alert_id} : delete_alert()
+      +GET /alerts/notifications : list_notifications()
+      +POST /alerts/notifications/{delivery_id}/read : mark_notification_read()
+    }
+  }
+}
+package "VIEW - Pydantic schemas = API contract rendered by Next.js (app/schemas)" #BBDEFB {
+  package "app.schemas.alerts" {
+    class "Alert" as app.schemas.alerts.Alert {
+      active : bool
+      created_at : datetime
+      id : UUID
+      operator : Literal['above', 'below']
+      symbol : str
+      threshold : float
+    }
+    class "AlertCreate" as app.schemas.alerts.AlertCreate {
+      operator : Literal['above', 'below']
+      symbol : str
+      threshold : float
+    }
+    class "AlertCreateRecord" as app.schemas.alerts.AlertCreateRecord {
+      active : bool
+      created_at : datetime
+      operator : str
+      symbol : str
+      threshold : float
+      user_id : UUID
+    }
+    class "AlertRead" as app.schemas.alerts.AlertRead {
+      active : bool
+      created_at : datetime
+      id : UUID
+      operator : Literal['above', 'below']
+      symbol : str
+      threshold : float
+      user_id : UUID
+    }
+    class "DeliveryCreateRecord" as app.schemas.alerts.DeliveryCreateRecord {
+      alert_id : UUID
+      delivered_at : datetime
+      message : str
+      read : bool
+      triggered_price : float
+    }
+    class "DeliveryRead" as app.schemas.alerts.DeliveryRead {
+      alert_id : UUID
+      delivered_at : datetime
+      id : UUID
+      message : str
+      model_config
+      read : bool
+      triggered_price : float
+    }
+  }
+}
+package "MODEL - SQLAlchemy entities (app/models)" #C8E6C9 {
+  package "app.models.alert" {
+    class "AlertDelivery" as app.models.alert.AlertDelivery {
+      alert : Mapped['PriceAlert']
+      alert_id : Mapped[UUID]
+      delivered_at : Mapped[datetime]
+      id : Mapped[UUID]
+      message : Mapped[str]
+      read : Mapped[bool]
+      triggered_price : Mapped[float]
+    }
+    class "PriceAlert" as app.models.alert.PriceAlert {
+      active : Mapped[bool]
+      created_at : Mapped[datetime]
+      deliveries : Mapped[list['AlertDelivery']]
+      id : Mapped[UUID]
+      operator : Mapped[str]
+      symbol : Mapped[str]
+      threshold : Mapped[float]
+      user : Mapped['User']
+      user_id : Mapped[UUID]
+    }
+  }
+  package "app.models.base" {
+    class "Base" as app.models.base.Base {
+      metadata
+    }
+  }
+  package "app.models.user" {
+    class "User" as app.models.user.User {
+      alerts : Mapped[list['PriceAlert']]
+      created_at : Mapped[datetime]
+      email : Mapped[str]
+      id : Mapped[UUID]
+      password_hash : Mapped[str]
+      portfolios : Mapped[list['Portfolio']]
+      refresh_tokens : Mapped[list['RefreshToken']]
+      watchlists : Mapped[list['Watchlist']]
+    }
+  }
+}
+package "MODEL - business services using FastCRUD (app/services)" #DCEDC8 {
+  package "app.services.alerts" {
+    class "AlertService" as app.services.alerts.AlertService {
+      alerts : FastCRUD[Any, Any, Any, Any, Any, Any]
+      deliveries : FastCRUD[Any, Any, Any, Any, Any, Any]
+      instruments
+      session
+      create(user_id: UUID, symbol: str, operator: str, threshold: float) -> Alert
+      delete(user_id: UUID, alert_id: UUID) -> None
+      evaluate_active(clock: Callable[[], datetime] | None, max_attempts: int, backoff_base_seconds: float) -> int
+      list(user_id: UUID) -> list[Alert]
+      mark_read(user_id: UUID, delivery_id: UUID) -> DeliveryRead
+      notifications(user_id: UUID) -> List[DeliveryRead]
+    }
+  }
+  package "app.services.instruments" {
+    class "InstrumentService" as app.services.instruments.InstrumentService {
+      clock
+      connector
+      settings : NoneType
+      beta(symbol: str) -> float
+      candles(symbol: str, start: datetime | None, end: datetime | None, interval: str, limit: int) -> Page[Candle]
+      history(symbol: str, start: datetime | None, end: datetime | None, interval: str, limit: int) -> HistoryResponse
+      news(symbol: str, limit: int) -> Page[NewsArticle]
+      quote(symbol: str) -> Quote
+      search(query: str, limit: int) -> Page[InstrumentMatch]
+      verify_symbol(symbol: str) -> str
+    }
+  }
+}
+package "MODEL - market data adapters (app/connectors)" #F0F4C3 {
+  package "app.connectors.market" {
+    class "ConnectorUnavailable" as app.connectors.market.ConnectorUnavailable {
+    }
+    class "DemoMarketDataConnector" as app.connectors.market.DemoMarketDataConnector {
+      beta(symbol: str) -> float
+      candles(symbol: str) -> list[Candle]
+      news(symbol: str) -> list[NewsArticle]
+      quote(symbol: str) -> Quote
+      search(query: str) -> list[InstrumentMatch]
+      validate(symbol: str) -> bool
+    }
+    class "MarketDataConnector" as app.connectors.market.MarketDataConnector {
+      beta(symbol: str) -> float
+      candles(symbol: str) -> list[Candle]
+      news(symbol: str) -> list[NewsArticle]
+      quote(symbol: str) -> Quote
+      search(query: str) -> list[InstrumentMatch]
+      validate(symbol: str) -> bool
+    }
+    class "YFinanceMarketDataConnector" as app.connectors.market.YFinanceMarketDataConnector {
+      beta(symbol: str) -> float
+      candles(symbol: str) -> list[Candle]
+      news(symbol: str) -> list[NewsArticle]
+      quote(symbol: str) -> Quote
+      search(query: str) -> list[InstrumentMatch]
+      validate(symbol: str) -> bool
+    }
+  }
+}
+app.models.alert.AlertDelivery --|> app.models.base.Base
+app.models.alert.PriceAlert --|> app.models.base.Base
+app.models.user.User --|> app.models.base.Base
+app.connectors.market.MarketDataConnector --o app.services.instruments.InstrumentService : connector
+app.services.instruments.InstrumentService --o app.services.alerts.AlertService : instruments
+app.controllers.alerts.router ..> app.schemas.alerts.Alert : returns / validates
+app.controllers.alerts.router ..> app.schemas.alerts.AlertCreate : returns / validates
+app.controllers.alerts.router ..> app.schemas.alerts.DeliveryRead : returns / validates
+app.controllers.alerts.router ..> app.services.alerts.AlertService : calls
+legend right
+  |= Colour |= MVC role |
+  |<#FFE0B2>| Controller: FastAPI routers |
+  |<#BBDEFB>| View: Pydantic schemas (API contract) -> Next.js UI |
+  |<#C8E6C9>| Model: SQLAlchemy entities |
+  |<#DCEDC8>| Model: services (business logic, FastCRUD) |
+  |<#F0F4C3>| Model: external market-data adapters |
+endlegend
+@enduml

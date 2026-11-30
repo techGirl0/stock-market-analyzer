@@ -1,0 +1,191 @@
+@startuml class-diagram-portfolio
+' GENERATED FILE - do not edit by hand.
+' Source: pyreverse output + documentation/architecture/generate_class_diagram.py
+set namespaceSeparator none
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontSize 12
+hide empty members
+title WolfStreetSignal backend - class diagram (Manage Portfolios) with MVC regions
+package "CONTROLLER - FastAPI routers (app/controllers)" #FFE0B2 {
+  package "app.controllers.portfolio" {
+    class "portfolio router" as app.controllers.portfolio.router <<APIRouter>> {
+      +GET /portfolios : list_portfolios()
+      +POST /portfolios : create_portfolio()
+      +GET /portfolios/{portfolio_id} : get_portfolio()
+      +DELETE /portfolios/{portfolio_id} : delete_portfolio()
+      +POST /portfolios/{portfolio_id}/holdings : add_holding()
+      +DELETE /portfolios/{portfolio_id}/holdings/{holding_id} : remove_holding()
+    }
+  }
+}
+package "VIEW - Pydantic schemas = API contract rendered by Next.js (app/schemas)" #BBDEFB {
+  package "app.schemas.portfolio" {
+    class "Holding" as app.schemas.portfolio.Holding {
+      created_at : datetime
+      current_price : float | None
+      current_value : float | None
+      id : UUID
+      price_as_of : datetime | None
+      price_source : str | None
+      quantity : float
+      symbol : str
+    }
+    class "HoldingCreate" as app.schemas.portfolio.HoldingCreate {
+      quantity : float
+      symbol : str
+    }
+    class "HoldingCreateRecord" as app.schemas.portfolio.HoldingCreateRecord {
+      created_at : datetime
+      portfolio_id : UUID
+      quantity : float
+      symbol : str
+    }
+    class "HoldingRead" as app.schemas.portfolio.HoldingRead {
+      created_at : datetime
+      id : UUID
+      portfolio_id : UUID
+      quantity : float
+      symbol : str
+    }
+    class "Portfolio" as app.schemas.portfolio.Portfolio {
+      created_at : datetime
+      holdings : list[Holding]
+      id : UUID
+      name : str
+      total_value : float | None
+      value_as_of : datetime | None
+    }
+    class "PortfolioCreate" as app.schemas.portfolio.PortfolioCreate {
+      name : str
+    }
+    class "PortfolioCreateRecord" as app.schemas.portfolio.PortfolioCreateRecord {
+      created_at : datetime
+      name : str
+      user_id : UUID
+    }
+    class "PortfolioRead" as app.schemas.portfolio.PortfolioRead {
+      created_at : datetime
+      id : UUID
+      name : str
+      user_id : UUID
+    }
+  }
+}
+package "MODEL - SQLAlchemy entities (app/models)" #C8E6C9 {
+  package "app.models.base" {
+    class "Base" as app.models.base.Base {
+      metadata
+    }
+  }
+  package "app.models.portfolio" {
+    class "Portfolio" as app.models.portfolio.Portfolio {
+      created_at : Mapped[datetime]
+      holdings : Mapped[list['PortfolioHolding']]
+      id : Mapped[UUID]
+      name : Mapped[str]
+      user : Mapped['User']
+      user_id : Mapped[UUID]
+    }
+    class "PortfolioHolding" as app.models.portfolio.PortfolioHolding {
+      created_at : Mapped[datetime]
+      id : Mapped[UUID]
+      portfolio : Mapped['Portfolio']
+      portfolio_id : Mapped[UUID]
+      quantity : Mapped[float]
+      symbol : Mapped[str]
+    }
+  }
+  package "app.models.user" {
+    class "User" as app.models.user.User {
+      alerts : Mapped[list['PriceAlert']]
+      created_at : Mapped[datetime]
+      email : Mapped[str]
+      id : Mapped[UUID]
+      password_hash : Mapped[str]
+      portfolios : Mapped[list['Portfolio']]
+      refresh_tokens : Mapped[list['RefreshToken']]
+      watchlists : Mapped[list['Watchlist']]
+    }
+  }
+}
+package "MODEL - business services using FastCRUD (app/services)" #DCEDC8 {
+  package "app.services.instruments" {
+    class "InstrumentService" as app.services.instruments.InstrumentService {
+      clock
+      connector
+      settings : NoneType
+      beta(symbol: str) -> float
+      candles(symbol: str, start: datetime | None, end: datetime | None, interval: str, limit: int) -> Page[Candle]
+      history(symbol: str, start: datetime | None, end: datetime | None, interval: str, limit: int) -> HistoryResponse
+      news(symbol: str, limit: int) -> Page[NewsArticle]
+      quote(symbol: str) -> Quote
+      search(query: str, limit: int) -> Page[InstrumentMatch]
+      verify_symbol(symbol: str) -> str
+    }
+  }
+  package "app.services.portfolio" {
+    class "PortfolioService" as app.services.portfolio.PortfolioService {
+      holdings : FastCRUD[Any, Any, Any, Any, Any, Any]
+      instruments
+      portfolios : FastCRUD[Any, Any, Any, Any, Any, Any]
+      session
+      add(user_id: UUID, portfolio_id: UUID, symbol: str, quantity: float) -> Holding
+      create(user_id: UUID, name: str) -> Portfolio
+      delete(user_id: UUID, portfolio_id: UUID) -> None
+      get(user_id: UUID, portfolio_id: UUID) -> Portfolio
+      list(user_id: UUID) -> list[Portfolio]
+      remove(user_id: UUID, portfolio_id: UUID, holding_id: UUID) -> None
+    }
+  }
+}
+package "MODEL - market data adapters (app/connectors)" #F0F4C3 {
+  package "app.connectors.market" {
+    class "ConnectorUnavailable" as app.connectors.market.ConnectorUnavailable {
+    }
+    class "DemoMarketDataConnector" as app.connectors.market.DemoMarketDataConnector {
+      beta(symbol: str) -> float
+      candles(symbol: str) -> list[Candle]
+      news(symbol: str) -> list[NewsArticle]
+      quote(symbol: str) -> Quote
+      search(query: str) -> list[InstrumentMatch]
+      validate(symbol: str) -> bool
+    }
+    class "MarketDataConnector" as app.connectors.market.MarketDataConnector {
+      beta(symbol: str) -> float
+      candles(symbol: str) -> list[Candle]
+      news(symbol: str) -> list[NewsArticle]
+      quote(symbol: str) -> Quote
+      search(query: str) -> list[InstrumentMatch]
+      validate(symbol: str) -> bool
+    }
+    class "YFinanceMarketDataConnector" as app.connectors.market.YFinanceMarketDataConnector {
+      beta(symbol: str) -> float
+      candles(symbol: str) -> list[Candle]
+      news(symbol: str) -> list[NewsArticle]
+      quote(symbol: str) -> Quote
+      search(query: str) -> list[InstrumentMatch]
+      validate(symbol: str) -> bool
+    }
+  }
+}
+app.models.portfolio.Portfolio --|> app.models.base.Base
+app.models.portfolio.PortfolioHolding --|> app.models.base.Base
+app.models.user.User --|> app.models.base.Base
+app.connectors.market.MarketDataConnector --o app.services.instruments.InstrumentService : connector
+app.services.instruments.InstrumentService --o app.services.portfolio.PortfolioService : instruments
+app.controllers.portfolio.router ..> app.schemas.portfolio.Holding : returns / validates
+app.controllers.portfolio.router ..> app.schemas.portfolio.HoldingCreate : returns / validates
+app.controllers.portfolio.router ..> app.schemas.portfolio.Portfolio : returns / validates
+app.controllers.portfolio.router ..> app.schemas.portfolio.PortfolioCreate : returns / validates
+app.controllers.portfolio.router ..> app.services.portfolio.PortfolioService : calls
+legend right
+  |= Colour |= MVC role |
+  |<#FFE0B2>| Controller: FastAPI routers |
+  |<#BBDEFB>| View: Pydantic schemas (API contract) -> Next.js UI |
+  |<#C8E6C9>| Model: SQLAlchemy entities |
+  |<#DCEDC8>| Model: services (business logic, FastCRUD) |
+  |<#F0F4C3>| Model: external market-data adapters |
+endlegend
+@enduml

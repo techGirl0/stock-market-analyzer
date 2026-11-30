@@ -1,0 +1,93 @@
+@startuml class-diagram-auth
+' GENERATED FILE - do not edit by hand.
+' Source: pyreverse output + documentation/architecture/generate_class_diagram.py
+set namespaceSeparator none
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontSize 12
+hide empty members
+title WolfStreetSignal backend - class diagram (Authentication) with MVC regions
+package "CONTROLLER - FastAPI routers (app/controllers)" #FFE0B2 {
+  package "app.controllers.auth" {
+    class "auth router" as app.controllers.auth.router <<APIRouter>> {
+      +POST /auth/register : register()
+      +POST /auth/login : login()
+      +POST /auth/refresh : refresh()
+      +POST /auth/logout : logout()
+      +DELETE /auth/me : delete_account()
+    }
+  }
+}
+package "VIEW - Pydantic schemas = API contract rendered by Next.js (app/schemas)" #BBDEFB {
+  package "app.schemas.auth" {
+    class "AuthResponse" as app.schemas.auth.AuthResponse {
+      access_token : str
+      refresh_token : str
+      token_type : str
+    }
+    class "Credentials" as app.schemas.auth.Credentials {
+      email
+      password : str
+    }
+    class "RefreshRequest" as app.schemas.auth.RefreshRequest {
+      refresh_token : str
+    }
+  }
+}
+package "MODEL - SQLAlchemy entities (app/models)" #C8E6C9 {
+  package "app.models.base" {
+    class "Base" as app.models.base.Base {
+      metadata
+    }
+  }
+  package "app.models.refresh_token" {
+    class "RefreshToken" as app.models.refresh_token.RefreshToken {
+      expires_at : Mapped[datetime]
+      revoked : Mapped[bool]
+      token_hash : Mapped[str]
+      token_id : Mapped[UUID]
+      user : Mapped['User']
+      user_id : Mapped[UUID]
+    }
+  }
+  package "app.models.user" {
+    class "User" as app.models.user.User {
+      alerts : Mapped[list['PriceAlert']]
+      created_at : Mapped[datetime]
+      email : Mapped[str]
+      id : Mapped[UUID]
+      password_hash : Mapped[str]
+      portfolios : Mapped[list['Portfolio']]
+      refresh_tokens : Mapped[list['RefreshToken']]
+      watchlists : Mapped[list['Watchlist']]
+    }
+  }
+}
+package "MODEL - business services using FastCRUD (app/services)" #DCEDC8 {
+  package "app.services.auth" {
+    class "AuthService" as app.services.auth.AuthService {
+      session
+      settings : Settings
+      delete_account(user_id: UUID) -> None
+      login(email: str, password: str) -> tuple[str, str]
+      logout(refresh: str) -> None
+      refresh(refresh: str) -> tuple[str, str]
+      register(email: str, password: str) -> tuple[str, str]
+    }
+  }
+}
+app.models.refresh_token.RefreshToken --|> app.models.base.Base
+app.models.user.User --|> app.models.base.Base
+app.controllers.auth.router ..> app.schemas.auth.AuthResponse : returns / validates
+app.controllers.auth.router ..> app.schemas.auth.Credentials : returns / validates
+app.controllers.auth.router ..> app.schemas.auth.RefreshRequest : returns / validates
+app.controllers.auth.router ..> app.services.auth.AuthService : calls
+legend right
+  |= Colour |= MVC role |
+  |<#FFE0B2>| Controller: FastAPI routers |
+  |<#BBDEFB>| View: Pydantic schemas (API contract) -> Next.js UI |
+  |<#C8E6C9>| Model: SQLAlchemy entities |
+  |<#DCEDC8>| Model: services (business logic, FastCRUD) |
+endlegend
+@enduml

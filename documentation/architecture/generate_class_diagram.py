@@ -9,7 +9,11 @@ Steps (all automatic, no manual drawing):
      the Controller layer. The router endpoints (HTTP method, path, handler) and
      their dependencies are read from the controller source code with ``ast``
      and added as <<APIRouter>> boxes.
-  4. Optionally render PNG/SVG with PlantUML (``--plantuml path/to/plantuml.jar``).
+  4. Write the full diagram (SAD 5.2) and, by default, one smaller diagram per
+     use case (``class-diagram-<use case>.puml``, see ``USE_CASES``). The
+     use-case diagrams are filtered views of the same generated classes, small
+     enough to read on the blog. Skip them with ``--no-use-cases``.
+  5. Optionally render PNG/SVG with PlantUML (``--plantuml path/to/plantuml.jar``).
 
 Run from the repository root:
     python documentation/architecture/generate_class_diagram.py --plantuml plantuml.jar
@@ -63,6 +67,39 @@ REGIONS = [
     ("app.services.", "MODEL - business services using FastCRUD (app/services)", "#DCEDC8"),
     ("app.connectors.", "MODEL - market data adapters (app/connectors)", "#F0F4C3"),
 ]
+
+LEGEND = {
+    "#FFE0B2": "Controller: FastAPI routers",
+    "#BBDEFB": "View: Pydantic schemas (API contract) -> Next.js UI",
+    "#C8E6C9": "Model: SQLAlchemy entities",
+    "#DCEDC8": "Model: services (business logic, FastCRUD)",
+    "#F0F4C3": "Model: external market-data adapters",
+}
+
+# Shared by every use case that validates tickers or fetches prices.
+_MARKET = ["app.services.instruments", "app.connectors.market"]
+# Every entity inherits from Base and belongs to a User.
+_OWNER = ["app.models.base", "app.models.user"]
+
+# Use case -> (diagram title, modules shown). Each module must also be in MODULES.
+USE_CASES = {
+    "watchlist": ("Manage Watchlist", [
+        "app.controllers.watchlists", "app.schemas.watchlists", "app.services.watchlists",
+        "app.models.watchlist", *_OWNER, *_MARKET,
+    ]),
+    "portfolio": ("Manage Portfolios", [
+        "app.controllers.portfolio", "app.schemas.portfolio", "app.services.portfolio",
+        "app.models.portfolio", *_OWNER, *_MARKET,
+    ]),
+    "alerts": ("Price Alerts", [
+        "app.controllers.alerts", "app.schemas.alerts", "app.services.alerts",
+        "app.models.alert", *_OWNER, *_MARKET,
+    ]),
+    "auth": ("Authentication", [
+        "app.controllers.auth", "app.schemas.auth", "app.services.auth",
+        "app.models.refresh_token", *_OWNER,
+    ]),
+}
 
 HTTP_METHODS = {"get", "post", "put", "patch", "delete"}
 
@@ -152,14 +189,19 @@ def controller_routers(known: set[str]) -> tuple[dict[str, list[str]], list[str]
     return blocks, relations
 
 
-def build_class_diagram(blocks: dict[str, list[str]], relations: list[str]) -> str:
+def build_class_diagram(
+    blocks: dict[str, list[str]],
+    relations: list[str],
+    name: str = "class-diagram-mvc",
+    scope: str = "Watchlists, Portfolios, Alerts + Auth",
+) -> str:
     grouped: dict[tuple[str, str], dict[str, list[str]]] = {}
     for alias, block in blocks.items():
         module = alias.rsplit(".", 1)[0]
         grouped.setdefault(region_of(module), {}).setdefault(module, []).extend(block)
 
     out = [
-        "@startuml class-diagram-mvc",
+        f"@startuml {name}",
         "' GENERATED FILE - do not edit by hand.",
         "' Source: pyreverse output + documentation/architecture/generate_class_diagram.py",
         "set namespaceSeparator none",
@@ -168,7 +210,7 @@ def build_class_diagram(blocks: dict[str, list[str]], relations: list[str]) -> s
         "skinparam shadowing false",
         "skinparam defaultFontSize 12",
         "hide empty members",
-        f"title {PROJECT} backend - class diagram (Watchlists, Portfolios, Alerts + Auth) with MVC regions",
+        f"title {PROJECT} backend - class diagram ({scope}) with MVC regions",
     ]
     order = [r[1] for r in REGIONS]
     for (title, colour) in sorted(grouped, key=lambda r: order.index(r[0])):
@@ -179,18 +221,24 @@ def build_class_diagram(blocks: dict[str, list[str]], relations: list[str]) -> s
             out.append("  }")
         out.append("}")
     out += relations
-    out += [
-        "legend right",
-        "  |= Colour |= MVC role |",
-        "  |<#FFE0B2>| Controller: FastAPI routers |",
-        "  |<#BBDEFB>| View: Pydantic schemas (API contract) -> Next.js UI |",
-        "  |<#C8E6C9>| Model: SQLAlchemy entities |",
-        "  |<#DCEDC8>| Model: services (business logic, FastCRUD) |",
-        "  |<#F0F4C3>| Model: external market-data adapters |",
-        "endlegend",
-        "@enduml",
-    ]
+    used = {colour for _, colour in grouped}
+    out += ["legend right", "  |= Colour |= MVC role |"]
+    out += [f"  |<{colour}>| {text} |" for colour, text in LEGEND.items() if colour in used]
+    out += ["endlegend", "@enduml"]
     return "\n".join(out) + "\n"
+
+
+def use_case_view(
+    blocks: dict[str, list[str]], relations: list[str], modules: list[str]
+) -> tuple[dict[str, list[str]], list[str]]:
+    """Keep only the classes of the given modules and the relations between them."""
+    unknown = set(modules) - set(MODULES)
+    if unknown:
+        raise ValueError(f"USE_CASES lists modules missing from MODULES: {sorted(unknown)}")
+    kept = {alias: b for alias, b in blocks.items() if alias.rsplit(".", 1)[0] in modules}
+    # Relation lines look like "<from alias> <arrow> <to alias>[ : label]".
+    rels = [r for r in relations if r.split()[0] in kept and r.split()[2] in kept]
+    return kept, rels
 
 
 def build_package_diagram(puml: str) -> str:
@@ -219,6 +267,11 @@ def render(plantuml_jar: Path, files: list[Path]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plantuml", type=Path, help="path to plantuml.jar to render PNG/SVG")
+    parser.add_argument(
+        "--no-use-cases",
+        action="store_true",
+        help="only write the full diagram, not the per-use-case diagrams",
+    )
     args = parser.parse_args()
 
     run_pyreverse()
@@ -228,15 +281,26 @@ def main() -> None:
     blocks, relations = parse_classes(classes_raw)
     router_blocks, router_relations = controller_routers(set(blocks))
     blocks.update(router_blocks)
+    all_relations = relations + router_relations
 
     class_file = OUT / "class-diagram-mvc.puml"
     package_file = OUT / "package-diagram-mvc.puml"
-    class_file.write_text(build_class_diagram(blocks, relations + router_relations), encoding="utf-8")
+    class_file.write_text(build_class_diagram(blocks, all_relations), encoding="utf-8")
     package_file.write_text(build_package_diagram(packages_raw), encoding="utf-8")
-    print("Wrote", class_file.relative_to(ROOT), "and", package_file.relative_to(ROOT))
+    written = [class_file, package_file]
+
+    if not args.no_use_cases:
+        for key, (title, modules) in USE_CASES.items():
+            view_blocks, view_relations = use_case_view(blocks, all_relations, modules)
+            name = f"class-diagram-{key}"
+            path = OUT / f"{name}.puml"
+            path.write_text(build_class_diagram(view_blocks, view_relations, name, title), encoding="utf-8")
+            written.append(path)
+
+    print("Wrote", ", ".join(str(p.relative_to(ROOT)) for p in written))
 
     if args.plantuml:
-        render(args.plantuml, [class_file, package_file])
+        render(args.plantuml, written)
         print("Rendered PNG and SVG into", MEDIA.relative_to(ROOT))
 
 

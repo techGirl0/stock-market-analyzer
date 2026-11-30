@@ -13,6 +13,7 @@ This folder holds the diagram sources and the script that generates them.
 | `class-diagram-mvc.png` → `../Media/class-diagram-mvc.png` | SAD 5.2 class diagram with Model / View / Controller regions |
 | `package-diagram-mvc.puml` | Module dependency diagram source (PlantUML) |
 | `package-diagram-mvc.png` → `../Media/package-diagram-mvc.png` | Module dependency diagram coloured by MVC role |
+| `class-diagram-<use case>.puml` → `../Media/class-diagram-<use case>.png` | One smaller diagram per use case: `watchlist`, `portfolio`, `alerts`, `auth` (readable on the blog) |
 
 ## How the class diagram is generated (no manual drawing)
 
@@ -35,7 +36,16 @@ This folder holds the diagram sources and the script that generates them.
    `ast` module and adds one `<<APIRouter>>` box per router. Each box lists its
    endpoints (HTTP method, path and handler) and has a dependency on every
    schema and service class the router imports.
-4. PlantUML renders the `.puml` files to PNG and SVG.
+4. Besides the full diagram, the script writes one diagram per use case. Each
+   is a filtered view of the same generated classes: the use case's router,
+   schemas, service and entities, plus `User`/`Base` and, where tickers are
+   validated, `InstrumentService` and the market-data connectors. Only
+   relations between classes in the view are kept. The use cases and their
+   modules are defined in `USE_CASES` in the script. Pass `--no-use-cases` to
+   write only the full diagram.
+5. PlantUML renders the `.puml` files to PNG and SVG. For the full diagram,
+   set `$env:PLANTUML_LIMIT_SIZE = "8192"` first; it is about 7600 px wide and
+   PlantUML crops images larger than 4096 px by default.
 
 ## Re-run it
 
