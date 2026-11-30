@@ -32,7 +32,10 @@ def step_impl_login(context, user, password):
         json={"email": email, "password": password},
     )
     assert response.status_code == 200, response.text
-    context.auth = {"Authorization": f"Bearer {response.json()['access_token']}"}
+    tokens = response.json()
+    context.email = email
+    context.refresh_token = tokens["refresh_token"]
+    context.auth = {"Authorization": f"Bearer {tokens['access_token']}"}
     context.logged_in = True
 
 @given('I am on the homepage')
