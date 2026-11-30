@@ -9,10 +9,10 @@
   - [1.4 References](#14-references)
   - [1.5 Overview](#15-overview)
 - [2. Architectural Representation: MVC type](#2-architectural-representation-mvc-type)
-  - [2.1 Current state: the Streamlit prototype is not a clean MVC](#21-current-state-the-streamlit-prototype-is-not-a-clean-mvc)
-  - [2.2 Target design: Web MVC (Model 2, action-based)](#22-target-design-web-mvc-model-2-action-based-split-between-server-and-client)
-  - [2.3 Differences between the prototype and the target design](#23-differences-between-the-prototype-and-the-target-design)
-  - [2.4 Frontend MVC (Next.js — planned)](#24-frontend-mvc-nextjs--planned)
+  - [2.1 Historical prototype: Streamlit was not a clean MVC](#21-historical-prototype-streamlit-was-not-a-clean-mvc)
+  - [2.2 Current design: Web MVC (Model 2, action-based)](#22-current-design-web-mvc-model-2-action-based-split-between-server-and-client)
+  - [2.3 Differences between the prototype and current design](#23-differences-between-the-prototype-and-current-design)
+  - [2.4 Frontend MVC (Next.js)](#24-frontend-mvc-nextjs)
 - [3. Architectural Goals and Constraints](#3-architectural-goals-and-constraints)
   - [Technology Stack](#technology-stack)
 - [4. Use-Case View](#4-use-case-view)
@@ -46,9 +46,9 @@ It defines the architectural design, framework choices, logical structure, deplo
 
 ### 1.2 Scope
 
-This document describes the architecture of the Stock Market Analyzer in its **current implemented state**: a FastAPI REST backend with a standalone AI module, fully covering all SRS use cases planned for the December delivery (authentication, instruments, watchlists, portfolios, alerts, research brief, and AI chat).
+This document describes the current implementation: a FastAPI REST backend and a Next.js frontend. The backend implements authentication, instruments, watchlists, portfolios, alerts, research briefs, chat, and analysis; the frontend provides search, stock dashboard, research, watchlist, and portfolio screens.
 
-The Next.js + React + TypeScript frontend is **planned** and is documented here as a first-class architectural component to establish the full-stack design before implementation begins. Features from the longer-term vision (news intelligence pipeline, advanced risk engine, volatility forecasting, Redis Streams, TimescaleDB, pgvector) are outside the current scope and not covered in this document.
+The frontend is in progress and consumes the backend through a generated typed API client. Features from the longer-term vision (news intelligence pipeline, Redis Streams, TimescaleDB, and pgvector) are outside the current scope and not covered in this document.
 
 ### 1.3 Definitions, Acronyms and Abbreviations
 
@@ -81,26 +81,27 @@ The Next.js + React + TypeScript frontend is **planned** and is documented here 
 
 ### 1.5 Overview
 
-This document describes the layered backend architecture (FastAPI REST, service layer, connector abstractions, consolidated PostgreSQL persistence) and the planned Next.js frontend. Visual and conceptual breakdowns are provided for each view: logical, process, deployment, implementation, and data.
+This document describes the layered backend architecture (FastAPI REST, service layer, connector abstractions, and SQLAlchemy persistence) and the Next.js frontend. Visual and conceptual breakdowns are provided for each view: logical, process, deployment, implementation, and data.
 
-The key architectural elements are the **Provider Adapter pattern** (all external data sources and LLM providers are swappable via Protocol interfaces), the **single persistence strategy** (SQLAlchemy 2.0 ORM models on PostgreSQL, versioned by Alembic migrations, for all 8 tables since SCRUM-67 and SCRUM-68 retired the interim raw-SQLite layer), and the **layered MVC decomposition** shared by both backend and planned frontend.
+The key architectural elements are the **Provider Adapter pattern** (external data sources and LLM providers are swappable via Protocol interfaces), a **single SQLAlchemy persistence layer** (Alembic migrations manage the schema; PostgreSQL is used by Docker Compose and CI, while SQLite is the local no-Docker default), and the backend's layered MVC decomposition with a separate frontend.
 
 ---
 
 ## 2. Architectural Representation: MVC type
 
-Wolf Street Signal has one active code base:
+Wolf Street Signal has two active code bases:
 
-1. **`backend/`**: the FastAPI backend we are building as the real product. Its
-   first use case, *Manage Watchlist* (CRUD), runs on PostgreSQL. A Next.js
-   frontend for it is planned.
+1. **`backend/`**: the FastAPI backend, with its SQLAlchemy persistence layer
+   and versioned Alembic migrations.
+2. **`frontend/`**: the Next.js + React + TypeScript client, which consumes the
+   backend API through a generated typed client.
 
 An earlier **`ai_module/`** Streamlit prototype (research brief, risk score,
 volatility forecast, scenarios, AI chat) was removed on 2026-11-26 after the
 backend implemented every core feature it provided. The sections below
 describe it in the past tense for architectural context.
 
-### 2.1 Current state: the Streamlit prototype is *not* a clean MVC
+### 2.1 Historical prototype: Streamlit was not a clean MVC
 
 We want to be honest here: the prototype was built for speed, not for a clean
 separation of concerns.
@@ -118,7 +119,7 @@ a **separate Model**, but View and Controller are **merged**. That is close to
 the "Model 1 / page-centric" style, not a real MVC. Most of the code is plain
 functions, so a generated class diagram of `ai_module` would be almost empty.
 
-### 2.2 Target design: Web MVC (Model 2, action-based), split between server and client
+### 2.2 Current design: Web MVC (Model 2, action-based), split between server and client
 
 The FastAPI backend is our MVC design, and the class diagram in section 5.2 is
 generated from it.
@@ -126,10 +127,10 @@ generated from it.
 | MVC role | Where it lives | Technology | Example (Watchlist CRUD) |
 |----------|----------------|------------|--------------------------|
 | **Controller** | `backend/app/controllers/` | FastAPI `APIRouter` | `controllers/watchlists.py`: `POST /watchlists`, `GET /watchlists/{id}`, `POST /watchlists/{id}/items`, ... Each endpoint receives the request, gets the current user and the service through dependency injection, and delegates the work. It contains no business logic and no SQL. |
-| **Model**: entities | `backend/app/models/` | SQLAlchemy 2.0 ORM on PostgreSQL (Alembic migrations) | `User`, `RefreshToken`, `Watchlist`, `WatchlistItem`, `Portfolio`, `PortfolioHolding`, `PriceAlert`, `AlertDelivery` |
+| **Model**: entities | `backend/app/models/` | SQLAlchemy 2.0 ORM (Alembic migrations; PostgreSQL in Compose/CI, SQLite by default locally) | `User`, `RefreshToken`, `Watchlist`, `WatchlistItem`, `Portfolio`, `PortfolioHolding`, `PriceAlert`, `AlertDelivery` |
 | **Model**: business logic | `backend/app/services/` | Plain Python classes; `WatchlistService`, `PortfolioService` and `AlertService` use **FastCRUD** | `WatchlistService` enforces ownership, normalises symbols, validates tickers and rejects duplicate symbols; `AuthService` handles registration and login |
 | **Model**: external data | `backend/app/connectors/` | Adapter interface (`MarketDataConnector`) with yfinance and demo implementations | Used by `InstrumentService` to check that a ticker exists |
-| **View** | `backend/app/schemas/` + Next.js frontend | Pydantic schemas = the JSON contract; Next.js/React render it | `WatchlistCreate`, `WatchlistItemCreate` (input) and `Watchlist`, `WatchlistItem` (output). The Next.js watchlist screens (SCRUM-103) will show this data. |
+| **View** | `backend/app/schemas/` + Next.js frontend | Pydantic schemas define the JSON contract; Next.js/React render it | `WatchlistCreate`, `WatchlistItemCreate` (input) and `Watchlist`, `WatchlistItem` (output); the frontend includes a watchlist screen. |
 
 **Which MVC type, and why:**
 
@@ -150,31 +151,34 @@ generated from it.
   testable place, and FastCRUD gives the services the standard CRUD
   operations. FastAPI does not generate CRUD itself, so we use this library.
 
-### 2.3 Differences between the prototype and the target design
+### 2.3 Differences between the prototype and current design
 
 | Aspect | Streamlit prototype (`ai_module`) | FastAPI design (`backend`) |
 |--------|-----------------------------------|----------------------------|
 | View / Controller | Mixed in `app.py` | Separate: routers (Controller) vs. schemas + Next.js (View) |
-| Model | Functions in `stock_data.py`, no persistence | SQLAlchemy entities + services, persisted in PostgreSQL |
-| AI / LLM | Called directly from the UI script through `ai_engine.py` | Planned behind an adapter (`connectors/llm.py`), called by services; integration is tracked in SCRUM-107 |
+| Model | Functions in `stock_data.py`, no persistence | SQLAlchemy entities + services, persisted through the configured database |
+| AI / LLM | Called directly from the UI script through `ai_engine.py` | Implemented behind a replaceable connector and called by backend services |
 | Structure | Mostly functions | Classes, so pyreverse can produce a meaningful class diagram |
 | Testability | Hard to test separately from the UI | Services and routers are tested with pytest and behave |
 
-The prototype stays as a quick way to try out AI features. New use cases are
-built in the FastAPI MVC structure, and the AI features will move there behind
-the service and connector layers.
+The prototype was removed on 2026-11-26. Its supported AI features now run
+through the backend service and connector layers.
 
-### 2.4 Frontend MVC (Next.js — planned)
+### 2.4 Frontend MVC (Next.js)
 
-The frontend will be a Next.js + React + TypeScript application consuming the FastAPI backend over REST (and WebSocket for live updates). It follows the same MVC decomposition on the client side:
+The Next.js + React + TypeScript frontend consumes the FastAPI backend over
+REST. Its current screens include search, stock details, research briefs,
+watchlists, and portfolios. The client uses the generated OpenAPI types and
+`openapi-fetch` for typed API requests.
 
 | MVC Concern | Frontend Role |
 |---|---|
-| **Model** | Typed API client, TanStack Query server-state stores, Zustand UI-state stores |
-| **View** | React components; charts for price history and analysis results |
-| **Controller** | Hooks, route handlers, Next.js page loaders |
+| **Model** | Generated API types and API client |
+| **View** | React components and pages |
+| **Controller** | Next.js page and event handlers that coordinate API requests |
 
-Business logic never lives in a React component. All computed values (risk scores, forecasts, sentiment) originate from the backend services — the frontend renders them.
+Analysis and market-data results originate from backend services; the frontend
+renders the API responses.
 
 ---
 
@@ -200,13 +204,13 @@ The full technology stack is documented in [SRS Section 2.3](SoftwareRequirement
 - Keep external providers (market data, LLM) fully interchangeable via the `Protocol`-based Connector pattern.
 - Ensure stateless REST API design with JWT authentication so the backend can scale horizontally.
 - Provide transparent, non-advisory financial analysis — all computed values carry explicit uncertainty metadata and disclaimers.
-- Deliver a full-stack product: a Next.js frontend consumes the FastAPI backend over REST and WebSocket.
+- Deliver a full-stack product: a Next.js frontend consumes the FastAPI backend over REST.
 - Support incremental delivery: identity, watchlist, portfolio and alert features all persist through one SQLAlchemy layer (SCRUM-84, SCRUM-67, SCRUM-68). The interim raw-SQLite `Database` class has been deleted.
 
 ### Constraints
 
-- Python 3.13 with FastAPI (backend); Next.js + React + TypeScript (frontend, planned).
-- PostgreSQL is the only persistence engine, in local development (Docker Compose) and production; the SRS requirement SUP-8 (versioned migrations) is satisfied exclusively by the Alembic-managed SQLAlchemy layer.
+- Python 3.13 with FastAPI (backend); Next.js + React + TypeScript (frontend).
+- SQLAlchemy is the persistence layer. The default local `DATABASE_URL` uses SQLite; Docker Compose and CI use PostgreSQL. Alembic manages versioned schema migrations (SRS SUP-8).
 - No real-money trading, personalized investment recommendations, or financial advice output — enforced at both the LLM connector level and the application layer.
 - Target environments: local development with Docker Compose; production deployment with Docker + Nginx.
 - Team size is small; frameworks and tooling are chosen to minimize operational overhead.
@@ -575,7 +579,7 @@ uvicorn app.main:app   ← starts FastAPI on 0.0.0.0:8000
 
 ## 9. Data View
 
-The backend uses a **single persistence layer**: the SQLAlchemy ORM on PostgreSQL, with the schema versioned by Alembic. This meets SRS SUP-8 (versioned migrations) and REL-6 (UTC timestamps). All 8 tables are SQLAlchemy models and are created by migrations `0001_initial_schema` (identity, watchlists), `0002_portfolios` and `0003_alerts`. The earlier raw-SQLite `Database` class was removed in SCRUM-84, SCRUM-67 and SCRUM-68.
+The backend uses a **single persistence layer**: the SQLAlchemy ORM, with the schema versioned by Alembic. PostgreSQL is used by Docker Compose and CI; the default local configuration uses SQLite. This meets SRS SUP-8 (versioned migrations) and REL-6 (UTC timestamps). All 8 tables are SQLAlchemy models created by migrations `0001_initial_schema` (identity, watchlists), `0002_portfolios`, and `0003_alerts`. The earlier raw-SQLite `Database` class was removed in SCRUM-84, SCRUM-67, and SCRUM-68.
 
 All foreign keys use `ON DELETE CASCADE`. All timestamps are timezone-aware (`TIMESTAMPTZ`) and stored in UTC.
 

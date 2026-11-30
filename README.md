@@ -30,11 +30,14 @@ The first six months deliberately exclude real-money trading, personalized
 buy/sell recommendations, options and crypto order books, and deep-learning
 forecasters as a headline feature.
 
-## Planned architecture
+## Architecture
 
-The planned stack uses **FastAPI and Python** for the API, workers, data
-ingestion, NLP, analytics, and machine learning, with **Next.js, React, and
-TypeScript** for the frontend.
+The implemented application has a **FastAPI and Python** backend and a
+**Next.js, React, and TypeScript** frontend. SQLAlchemy models are managed by
+Alembic; PostgreSQL is used with Docker Compose and CI, while local development
+without Docker defaults to SQLite.
+
+The longer-term product vision includes a larger data and analytics pipeline:
 
 ```text
 Market/news providers -> ingestion -> Redis Streams
@@ -52,10 +55,9 @@ Market/news providers -> ingestion -> Redis Streams
                          Next.js frontend
 ```
 
-Core supporting technologies include PostgreSQL with TimescaleDB and pgvector,
-Redis, pandas, NumPy, scikit-learn, FinBERT, spaCy, sentence-transformers,
-MLflow, and standard observability tooling. Provider and model adapters keep
-external services replaceable.
+Technologies such as TimescaleDB, pgvector, Redis Streams, and the broader
+analytics pipeline remain part of the vision, not the current implementation.
+Provider and model adapters keep external services replaceable.
 
 ## Engineering principles
 
@@ -71,20 +73,17 @@ User-facing language should describe insights, scenarios, risk, and historical
 context. The application should avoid guarantees, target prices, and
 instructional buy/sell language.
 
-## Current delivery goals
+## Delivery scope
 
 The implementation is intentionally phased so that the team can deliver a
 complete user journey rather than disconnected features:
 
-- **By December:** implement the account foundation: register, log in, and log
-  out.
-- **By June:** add ticker search and market data, structured research briefs,
-  watchlists and alerts, portfolios, and an AI chat experience.
+- **Current scope:** account management, ticker search and market data,
+  structured research briefs, watchlists and alerts, portfolios, and AI chat.
 - **Later vision:** event-driven news, advanced forecasting and scenario
-  analysis, composite risk scoring, and administration remain outside the
-  current delivery period.
+  analysis, composite risk scoring, and administration remain future work.
 
-The first end-to-end journeys being specified are [Search for a
+The first end-to-end journeys are documented in [Search for a
 Stock](documentation/UCs/SearchForAStock.md) and [Manage
 Watchlist](documentation/UCs/ManageWatchList.md). Search covers ticker or
 company-name lookup, a stock dashboard, quote/history/news loading states, and
@@ -126,14 +125,13 @@ The team shares the project decisions and progress on the
   - From architecture to features: the framework decision and generated CRUD
     code.
 
-## Status
+## Current implementation
 
-The repository currently contains the requirements and design documentation
-for the account, search, research, watchlist, portfolio, and AI-chat goals.
-Implementation will start with the account foundation, then move through the
-search-to-research journey and watchlist workflows. Forecasting, risk
-analysis, and the broader intelligence platform remain planned extensions
-until the current delivery scope is complete.
+The backend implements authentication, instruments, watchlists, portfolios,
+alerts, research, chat, risk, and forecast endpoints. The frontend includes
+search, stock details, research, watchlist, and portfolio screens. The broader
+news-intelligence pipeline and advanced analytics remain longer-term goals.
+
 ## Repository layout
 
 The backend is a layered FastAPI service in `backend/app/`: controllers expose
@@ -144,8 +142,9 @@ security, persistence, and shared errors. The repository also contains
 acceptance scenarios.
 
 Run the backend from the repository root with `py -m pytest backend/tests -q`,
-or from `backend/` with `py -m pytest tests -q`. `docker compose up --build` starts the
-backend with a named SQLite volume; there is no frontend service.
+or from `backend/` with `py -m pytest tests -q`. `docker compose up --build`
+starts the backend and PostgreSQL; the frontend runs separately from
+`frontend/`.
 
 The Next.js frontend lives in `frontend/`. Run it with `npm install` and
 `npm run dev` inside that folder (it proxies `/api` to the backend on port
