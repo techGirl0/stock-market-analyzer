@@ -83,7 +83,7 @@ The Next.js + React + TypeScript frontend is **planned** and is documented here 
 
 This document describes the layered backend architecture (FastAPI REST, service layer, connector abstractions, consolidated PostgreSQL persistence) and the planned Next.js frontend. Visual and conceptual breakdowns are provided for each view: logical, process, deployment, implementation, and data.
 
-The key architectural elements are the **Provider Adapter pattern** (all external data sources and LLM providers are swappable via Protocol interfaces), the **single persistence strategy** (SQLAlchemy 2.0 ORM models on PostgreSQL, versioned by Alembic migrations — the interim raw-SQLite layer for the financial domain is being retired by SCRUM-84, SCRUM-67 and SCRUM-68), and the **layered MVC decomposition** shared by both backend and planned frontend.
+The key architectural elements are the **Provider Adapter pattern** (all external data sources and LLM providers are swappable via Protocol interfaces), the **single persistence strategy** (SQLAlchemy 2.0 ORM models on PostgreSQL, versioned by Alembic migrations, for all 8 tables since SCRUM-67 and SCRUM-68 retired the interim raw-SQLite layer), and the **layered MVC decomposition** shared by both backend and planned frontend.
 
 ---
 
@@ -126,8 +126,8 @@ generated from it.
 | MVC role | Where it lives | Technology | Example (Watchlist CRUD) |
 |----------|----------------|------------|--------------------------|
 | **Controller** | `backend/app/controllers/` | FastAPI `APIRouter` | `controllers/watchlists.py`: `POST /watchlists`, `GET /watchlists/{id}`, `POST /watchlists/{id}/items`, ... Each endpoint receives the request, gets the current user and the service through dependency injection, and delegates the work. It contains no business logic and no SQL. |
-| **Model**: entities | `backend/app/models/` | SQLAlchemy 2.0 ORM on PostgreSQL (Alembic migrations) | `User`, `Watchlist`, `WatchlistItem`, `RefreshToken` |
-| **Model**: business logic | `backend/app/services/` | Plain Python classes; `WatchlistService` uses **FastCRUD** | `WatchlistService` enforces ownership, normalises symbols, validates tickers and rejects duplicate symbols; `AuthService` handles registration and login |
+| **Model**: entities | `backend/app/models/` | SQLAlchemy 2.0 ORM on PostgreSQL (Alembic migrations) | `User`, `RefreshToken`, `Watchlist`, `WatchlistItem`, `Portfolio`, `PortfolioHolding`, `PriceAlert`, `AlertDelivery` |
+| **Model**: business logic | `backend/app/services/` | Plain Python classes; `WatchlistService`, `PortfolioService` and `AlertService` use **FastCRUD** | `WatchlistService` enforces ownership, normalises symbols, validates tickers and rejects duplicate symbols; `AuthService` handles registration and login |
 | **Model**: external data | `backend/app/connectors/` | Adapter interface (`MarketDataConnector`) with yfinance and demo implementations | Used by `InstrumentService` to check that a ticker exists |
 | **View** | `backend/app/schemas/` + Next.js frontend | Pydantic schemas = the JSON contract; Next.js/React render it | `WatchlistCreate`, `WatchlistItemCreate` (input) and `Watchlist`, `WatchlistItem` (output). The Next.js watchlist screens (SCRUM-103) will show this data. |
 
@@ -189,8 +189,8 @@ The full technology stack is documented in [SRS Section 2.3](SoftwareRequirement
 | **Backend framework** | Python 3.13 · FastAPI · Uvicorn · Pydantic | REST API, request routing, data validation |
 | **ORM / migrations** | SQLAlchemy 2.0 (async) · Alembic | Persistence and schema versioning for all domains |
 | **Frontend (planned)** | Next.js · React · TypeScript | SPA client consuming the REST API |
-| **AI prototype** | Python · Streamlit | Standalone AI analysis and chat interface |
-| **Databases** | PostgreSQL (all environments) | Persistence for identity and financial data; the interim raw-SQLite layer is deprecated and being removed |
+| **AI prototype** | Python · Streamlit | Standalone AI analysis and chat interface (removed 2026-11-26, see section 5.2) |
+| **Databases** | PostgreSQL (Docker Compose, CI) · SQLite via `aiosqlite` (default `DATABASE_URL` for local runs without Docker) | Persistence for identity and financial data through the same SQLAlchemy models and Alembic migrations |
 | **Containerisation** | Docker · Docker Compose | Local development and production deployment |
 | **CI** | GitHub Actions | Automated lint, type-check, test, and audit |
 
@@ -201,7 +201,7 @@ The full technology stack is documented in [SRS Section 2.3](SoftwareRequirement
 - Ensure stateless REST API design with JWT authentication so the backend can scale horizontally.
 - Provide transparent, non-advisory financial analysis — all computed values carry explicit uncertainty metadata and disclaimers.
 - Deliver a full-stack product: a Next.js frontend consumes the FastAPI backend over REST and WebSocket.
-- Support incremental delivery: identity and watchlist features are fully persistent (PostgreSQL via ORM); the remaining financial features (portfolios, alerts) are being moved onto the same SQLAlchemy layer (SCRUM-67, SCRUM-68), after which the interim raw-SQLite layer is deleted (SCRUM-84) and PostgreSQL is the single persistence engine.
+- Support incremental delivery: identity, watchlist, portfolio and alert features all persist through one SQLAlchemy layer (SCRUM-84, SCRUM-67, SCRUM-68). The interim raw-SQLite `Database` class has been deleted.
 
 ### Constraints
 
@@ -254,7 +254,8 @@ backend/app/
 ├── controllers/    # HTTP layer — FastAPI routers
 ├── services/       # Business logic layer
 ├── connectors/     # Provider abstraction layer (Protocol interfaces + implementations)
-├── models/         # SQLAlchemy ORM models (identity domain today; financial-domain models arrive with SCRUM-67/68)
+├── models/         # SQLAlchemy ORM models (identity, watchlists, portfolios, alerts)
+├── workers/        # Background jobs (alert evaluation)
 ├── schemas/        # Pydantic request/response contracts
 ├── core/           # Cross-cutting: config, security, DB sessions, error handling, rate limiting
 ├── dependencies.py # FastAPI dependency injection wiring
@@ -267,33 +268,38 @@ backend/app/
 
 ![Class diagram with MVC regions](Media/class-diagram-mvc.png)
 
-*Figure 5.2: class diagram of the FastAPI backend for the Watchlist CRUD and
-Authentication use cases. It was generated from the source code with
+*Figure 5.2: class diagram of the FastAPI backend for the Watchlist, Portfolio,
+Alert and Authentication use cases. It was generated from the source code with
 pyreverse (pylint 4.1.4) and rendered with PlantUML; nothing was drawn by
 hand. Source: [`architecture/class-diagram-mvc.puml`](architecture/class-diagram-mvc.puml).
 Regeneration steps: [`architecture/README.md`](architecture/README.md).*
 
 **MVC regions (colours in the diagram):**
 
-- **Controller (orange)**: `watchlists router` and `auth router` in
-  `app/controllers`. They map HTTP endpoints to handlers, for example
+- **Controller (orange)**: `watchlists router`, `portfolio router`,
+  `alerts router` and `auth router` in `app/controllers`. They map HTTP
+  endpoints to handlers, for example
   `POST /watchlists/{watchlist_id}/items → add_watchlist_item()`, and delegate
   to the services.
 - **View (blue)**: the Pydantic schemas in `app/schemas` (`WatchlistCreate`,
-  `Watchlist`, `WatchlistItem`, `Credentials`, `AuthResponse`, ...). They form
-  the validated JSON contract that the Next.js frontend renders.
+  `Watchlist`, `WatchlistItem`, `PortfolioCreate`, `Portfolio`, `Holding`,
+  `AlertCreate`, `Alert`, `DeliveryRead`, `Credentials`, `AuthResponse`, ...).
+  They form the validated JSON contract that the Next.js frontend renders.
 - **Model (greens)**:
-  - the SQLAlchemy entities in `app/models` (`User`, `Watchlist`,
-    `WatchlistItem` and `RefreshToken`, all inheriting from `Base`);
-  - the services in `app/services`: `WatchlistService` (built on FastCRUD),
-    `AuthService` and `InstrumentService`;
+  - the SQLAlchemy entities in `app/models` (`User`, `RefreshToken`,
+    `Watchlist`, `WatchlistItem`, `Portfolio`, `PortfolioHolding`,
+    `PriceAlert` and `AlertDelivery`, all inheriting from `Base`);
+  - the services in `app/services`: `WatchlistService`, `PortfolioService`
+    and `AlertService` (built on FastCRUD), `AuthService` and
+    `InstrumentService`;
   - the market-data adapters in `app/connectors` (`MarketDataConnector` with
     `YFinanceMarketDataConnector` and `DemoMarketDataConnector`).
 
 **How to read it:** dashed arrows go from a router to the schemas and services
-it uses. `WatchlistService` aggregates `InstrumentService`, which aggregates a
-`MarketDataConnector`; this is how a ticker is checked before it is added to a
-watchlist. The links between entities are shown as typed attributes (for
+it uses. `WatchlistService`, `PortfolioService` and `AlertService` each
+aggregate `InstrumentService`, which aggregates a `MarketDataConnector`; this
+is how a ticker is checked before it is added to a watchlist, a portfolio or
+an alert. The links between entities are shown as typed attributes (for
 example `User.watchlists : Mapped[list['Watchlist']]`). The table relations
 themselves are in the EER model in section 9.
 
@@ -328,23 +334,26 @@ Owns configuration, security primitives, persistence bootstrapping, error catalo
 |---|---|
 | `config.py` | `Settings` (Pydantic `BaseSettings`); reads environment variables or `.env`. Single-instance via `@lru_cache`. |
 | `security.py` | Argon2 password hashing, JWT creation/validation (`HS256`), refresh token generation (UUID hex). |
-| `database.py` | SQLAlchemy async engine + `AsyncSession` factory; used by identity services via DI. |
-| `db.py` | `Database` class — raw `sqlite3` connection factory with thread safety (`threading.Lock`). Creates and owns all 8 SQLite tables via `initialize()`. **Deprecated:** transitional only; removed once auth, portfolio and alerts services move to the SQLAlchemy layer (SCRUM-84, SCRUM-67, SCRUM-68). |
+| `database.py` | SQLAlchemy async engine + `AsyncSession` factory; used by all persistent services and the alert worker via DI. (The former raw-`sqlite3` `Database` class in `db.py` was deleted in SCRUM-68.) |
 | `errors.py` | `BackendError` (single typed exception class with `code`, `message`, `status_code`, `details`); FastAPI exception handlers. |
 | `rate_limit.py` | `FixedWindowLimiter` — in-memory, per-IP rate limiting. Global API limiter (120 req/min), stricter auth limiter (30 req/min). |
 
 ---
 
-#### `models/` — SQLAlchemy ORM (Identity Domain)
+#### `models/` — SQLAlchemy ORM
 
-SQLAlchemy `DeclarativeBase` models covering the four identity-domain tables managed by Alembic migrations.
+SQLAlchemy `DeclarativeBase` models covering all 8 tables, managed by Alembic migrations `0001`–`0003`.
 
 | Model | Key Fields | Relationships |
 |---|---|---|
-| `User` | `id UUID PK`, `email UNIQUE`, `password_hash`, `created_at` | 1→N `RefreshToken`, 1→N `Watchlist` |
+| `User` | `id UUID PK`, `email UNIQUE`, `password_hash`, `created_at` | 1→N `RefreshToken`, 1→N `Watchlist`, 1→N `Portfolio`, 1→N `PriceAlert` |
 | `RefreshToken` | `token_id UUID PK`, `user_id FK`, `token_hash UNIQUE`, `expires_at`, `revoked` | N→1 `User` (CASCADE DELETE) |
 | `Watchlist` | `id UUID PK`, `user_id FK`, `name`, `created_at` | N→1 `User` (CASCADE), 1→N `WatchlistItem` |
 | `WatchlistItem` | `id UUID PK`, `watchlist_id FK`, `symbol`, `created_at`, UNIQUE(`watchlist_id`, `symbol`) | N→1 `Watchlist` (CASCADE) |
+| `Portfolio` | `id UUID PK`, `user_id FK`, `name`, `created_at` | N→1 `User` (CASCADE), 1→N `PortfolioHolding` |
+| `PortfolioHolding` | `id UUID PK`, `portfolio_id FK`, `symbol`, `quantity`, `created_at`, UNIQUE(`portfolio_id`, `symbol`) | N→1 `Portfolio` (CASCADE) |
+| `PriceAlert` | `id UUID PK`, `user_id FK`, `symbol`, `operator` (`above`/`below`), `threshold`, `active`, `created_at` | N→1 `User` (CASCADE), 1→N `AlertDelivery` |
+| `AlertDelivery` | `id UUID PK`, `alert_id FK`, `triggered_price`, `message`, `read`, `delivered_at`, UNIQUE(`alert_id`, `triggered_price`) | N→1 `PriceAlert` (CASCADE) |
 
 ---
 
@@ -396,14 +405,14 @@ Defines `brief(ticker, context)` and `chat(ticker, context, messages)`. Two impl
 
 #### `services/` — Business Logic Layer
 
-Each service class owns a single functional domain. Services accept injected dependencies (session, database, connectors) and return Pydantic schemas. No service imports another service.
+Each service class owns a single functional domain. Services accept injected dependencies (session, connectors, other services) and return Pydantic schemas. The only service-to-service dependency is on `InstrumentService`, which `WatchlistService`, `PortfolioService` and `AlertService` use to validate tickers and fetch prices. The shared FastCRUD helpers live in `services/crud.py`.
 
 | Service | Dependencies | Responsibility |
 |---|---|---|
 | `AuthService` | `AsyncSession`, `Settings` | User registration/login, JWT + refresh token lifecycle, account deletion. |
-| `WatchlistService` | `AsyncSession` | Watchlist CRUD; enforces per-user ownership; validates via ORM. |
-| `PortfolioService` | `Database`, `MarketDataConnector` | Portfolio and holding CRUD with live price enrichment. Still uses raw SQLite; migrating to the SQLAlchemy layer in SCRUM-67. |
-| `AlertService` | `Database`, `MarketDataConnector` | Price alert creation/deletion; idempotent evaluation via UNIQUE constraint on `(alert_id, observed_price)`. Still uses raw SQLite; migrating to the SQLAlchemy layer in SCRUM-68. |
+| `WatchlistService` | `AsyncSession`, `InstrumentService` | Watchlist CRUD (FastCRUD); enforces per-user ownership; validates tickers before adding them. |
+| `PortfolioService` | `AsyncSession`, `InstrumentService` | Portfolio and holding CRUD (FastCRUD) with live price enrichment. |
+| `AlertService` | `AsyncSession`, `InstrumentService` | Price alert creation/deletion and notifications (FastCRUD); idempotent evaluation via UNIQUE constraint on `(alert_id, triggered_price)`. Run periodically by `workers/alerts.py`. |
 | `InstrumentService` | `MarketDataConnector` | Search, quote, and history with provider caching and stale-data fallback. |
 | `AnalysisService` | `MarketDataConnector` | Annualized volatility (`risk-v1`), geometric Brownian motion scenario forecast (`forecast-v1`). All results carry `AnalysisMeta` with disclaimer and assumptions. |
 | `ResearchService` | `MarketDataConnector`, `LLMConnector` | Assembles market context and delegates to the LLM. Never surfaces personalized advice. |
@@ -421,7 +430,7 @@ FastAPI `APIRouter` modules. Each controller has a one-to-one correspondence wit
 | `instruments` | `/api/v1/instruments` | `GET /search`, `GET /{symbol}/quote`, `GET /{symbol}/history` |
 | `watchlists` | `/api/v1/watchlists` | CRUD for watchlists and watchlist items |
 | `portfolio` | `/api/v1/portfolios` | CRUD for portfolios and holdings |
-| `alerts` | `/api/v1/alerts` | CRUD for price alerts |
+| `alerts` | `/api/v1/alerts` | CRUD for price alerts, `GET /notifications`, `POST /notifications/{delivery_id}/read` |
 | `analysis` | `/api/v1/analysis` | `GET /{symbol}/risk`, `GET /{symbol}/forecast` |
 | `research` | `/api/v1/research` | `GET /{symbol}/brief`, `POST /{symbol}/chat` |
 
@@ -435,8 +444,8 @@ Key schema groups:
 
 - **`v1.py`** — Core shared types: `Quote`, `Candle`, `InstrumentMatch`, `NewsArticle`, `DataMeta`, `Availability`, `Page[T]`, `HistoryResponse`.
 - **`auth.py`** — `Credentials`, `AuthResponse`, `RefreshRequest`.
-- **`portfolio.py`** — `Portfolio`, `Holding`.
-- **`alerts.py`** — `Alert`.
+- **`portfolio.py`** — `PortfolioCreate`, `Portfolio`, `HoldingCreate`, `Holding`.
+- **`alerts.py`** — `AlertCreate`, `Alert`, `DeliveryRead`.
 - **`analysis.py`** — `RiskProfile`, `ForecastResponse`, `AnalysisMeta`.
 - **`research.py`** — `BriefResponse`, `ChatMessage`, `ChatResponse`.
 
@@ -465,14 +474,15 @@ Client Browser
       │  HTTP/HTTPS
       ▼
   Backend Container (port 8000)
-  FastAPI + Uvicorn
+  FastAPI + Uvicorn   (runs `alembic upgrade head` on start)
       │
-      └── SQLite database file (backend/data/app.db)   [transitional]
-              · 4 ORM-managed tables (users, tokens, watchlists, watchlist_items)
-              · 4 raw SQLite tables (portfolios, holdings, alerts, deliveries)
+      └── PostgreSQL Container (postgres service, health-checked)
+              · all 8 ORM-managed tables (users, refresh_tokens, watchlists,
+                watchlist_items, portfolios, portfolio_holdings,
+                price_alerts, alert_deliveries)
 ```
 
-The current setup requires no additional infrastructure: the backend runs as a single container and uses a local SQLite file. No Redis, no PostgreSQL, no worker containers. **This is a transitional state:** the target is the planned deployment below, with PostgreSQL as the single persistence engine; the SQLite file disappears once SCRUM-84, SCRUM-67 and SCRUM-68 land.
+Docker Compose starts two containers: `postgres` and `backend`. The backend waits for the PostgreSQL health check, applies the Alembic migrations, then starts Uvicorn. There is no Redis and no separate worker container. Without Docker, the default `DATABASE_URL` in `core/config.py` points the same SQLAlchemy models at a local SQLite file (`sqlite+aiosqlite`), which is convenient for quick local runs and tests.
 
 ### 7.2 Planned Production Deployment
 
@@ -488,16 +498,16 @@ Client Browser
                       └── PostgreSQL (port 5432)
 ```
 
-PostgreSQL replaces SQLite for all 8 tables. The SQLAlchemy ORM tables are migrated via Alembic; the raw SQLite tables are re-modelled as SQLAlchemy entities and Alembic migrations as part of SCRUM-67 and SCRUM-68. Nginx handles TLS termination and path-based routing.
+PostgreSQL holds all 8 tables, migrated via Alembic. Nginx handles TLS termination and path-based routing.
 
 ### 7.3 Components
 
 | Component | Technology | Status |
 |---|---|---|
 | Backend | Python 3.13 · FastAPI · Uvicorn | Implemented |
-| AI module | Python · Streamlit (standalone) | Implemented |
-| Frontend | Next.js · React · TypeScript | Planned |
-| Database (dev) | PostgreSQL 17+ via Docker Compose | Implemented (identity domain); full consolidation in progress (SCRUM-84, SCRUM-67, SCRUM-68) |
+| AI module | Python · Streamlit (standalone) | Removed 2026-11-26 (superseded by backend research services) |
+| Frontend | Next.js · React · TypeScript | In progress (search, stock dashboard and AI screens) |
+| Database (dev) | PostgreSQL 17+ via Docker Compose | Implemented (all 8 tables) |
 | Database (prod) | PostgreSQL 17+ | Planned |
 | Reverse proxy | Nginx | Planned |
 | Container runtime | Docker + Docker Compose | Implemented |
@@ -516,10 +526,6 @@ Alembic upgrade head   ← applies pending migrations
     │
     ▼
 uvicorn app.main:app   ← starts FastAPI on 0.0.0.0:8000
-    │
-    ▼
-Database.initialize()  ← [transitional] idempotently creates SQLite tables
-                          (financial domain); removed once SCRUM-67/68 land
 ```
 
 ### 7.5 Configuration (Environment-Driven)
@@ -528,8 +534,8 @@ Database.initialize()  ← [transitional] idempotently creates SQLite tables
 |---|---|---|
 | `MARKET_DATA_PROVIDER` | `demo` | Selects connector implementation (`demo` or `yfinance`) |
 | `LLM_PROVIDER` | `disabled` | Selects LLM connector (`disabled` or `groq`) |
-| `DATABASE_URL` | PostgreSQL URL (Docker Compose) | SQLAlchemy async engine target |
-| `DATABASE_PATH` | `backend/data/app.db` | Raw SQLite path for the transitional `Database` class (removed with SCRUM-84) |
+| `DATABASE_URL` | `sqlite+aiosqlite:///backend/data/app.db` (`core/config.py`); required PostgreSQL URL in Docker Compose | SQLAlchemy async engine target |
+| `DATABASE_PATH` | `backend/data/app.db` | **Unused.** It belonged to the deleted `Database` class. No backend code reads it anymore, but it is still listed in `.env.example` and `docker-compose.yml`. |
 | `JWT_SECRET` | *(dev placeholder)* | HS256 signing key — must be overridden in production |
 | `GROQ_API_KEY` | `None` | Required only when `LLM_PROVIDER=groq` |
 
@@ -543,23 +549,20 @@ Database.initialize()  ← [transitional] idempotently creates SQLite tables
 
 ## 9. Data View
 
-The backend is consolidating on a **single persistence engine** (PostgreSQL via the SQLAlchemy ORM, schema versioned by Alembic), which is the target state required by SRS SUP-8 (versioned migrations) and REL-6 (UTC timestamps):
+The backend uses a **single persistence layer**: the SQLAlchemy ORM on PostgreSQL, with the schema versioned by Alembic. This meets SRS SUP-8 (versioned migrations) and REL-6 (UTC timestamps). All 8 tables are SQLAlchemy models and are created by migrations `0001_initial_schema` (identity, watchlists), `0002_portfolios` and `0003_alerts`. The earlier raw-SQLite `Database` class was removed in SCRUM-84, SCRUM-67 and SCRUM-68.
 
-- **SQLAlchemy ORM** manages the identity domain (users, tokens, watchlists) today.
-- **Raw SQLite** via the `Database` class still manages the financial domain (portfolios, holdings, alerts, deliveries) — a transitional arrangement being removed: the financial-domain entities move to SQLAlchemy in SCRUM-67 and SCRUM-68, and the auth service and the `Database` class itself are retired in SCRUM-84.
-
-All foreign keys use `ON DELETE CASCADE`. All timestamps are stored in UTC.
+All foreign keys use `ON DELETE CASCADE`. All timestamps are timezone-aware (`TIMESTAMPTZ`) and stored in UTC.
 
 ### 9.1 Entity Relationship Diagram
 
-The ERD covers all 8 tables. Tables in the same color group are owned by the same persistence engine and functional domain.
+The ERD covers all 8 tables. Tables in the same colour group belong to the same functional domain.
 
-| Domain | Tables | Engine |
-|---|---|---|
-| Identity | `users`, `refresh_tokens` | SQLAlchemy ORM |
-| Watchlists | `watchlists`, `watchlist_items` | SQLAlchemy ORM |
-| Portfolios | `portfolios`, `portfolio_holdings` | Raw SQLite (`Database`) — migrating to SQLAlchemy (SCRUM-67) |
-| Alerts | `price_alerts`, `alert_deliveries` | Raw SQLite (`Database`) — migrating to SQLAlchemy (SCRUM-68) |
+| Domain | Tables | Engine | Migration |
+|---|---|---|---|
+| Identity | `users`, `refresh_tokens` | SQLAlchemy ORM | `0001` |
+| Watchlists | `watchlists`, `watchlist_items` | SQLAlchemy ORM | `0001` |
+| Portfolios | `portfolios`, `portfolio_holdings` | SQLAlchemy ORM | `0002` (SCRUM-67) |
+| Alerts | `price_alerts`, `alert_deliveries` | SQLAlchemy ORM | `0003` (SCRUM-68) |
 
 ### 9.2 DB Model Overview
 
@@ -573,7 +576,7 @@ The EER diagram showing all current tables, columns, data types, keys, and forei
 - `refresh_tokens.token_hash` stores a SHA-256 hash of the token; raw token values are never persisted.
 - `watchlist_items` enforces `UNIQUE(watchlist_id, symbol)` — a symbol can appear only once per watchlist.
 - `portfolio_holdings` enforces `UNIQUE(portfolio_id, symbol)` — position additions are updates, not inserts.
-- `alert_deliveries` enforces `UNIQUE(alert_id, observed_price)` — idempotency guard so the alert evaluation worker can be re-run without duplicate notifications.
+- `alert_deliveries` enforces `UNIQUE(alert_id, triggered_price)` — idempotency guard so the alert evaluation worker can be re-run without duplicate notifications.
 
 ---
 

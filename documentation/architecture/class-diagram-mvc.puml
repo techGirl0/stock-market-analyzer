@@ -7,8 +7,17 @@ skinparam classBackgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontSize 12
 hide empty members
-title WolfStreetSignal backend - class diagram (Watchlist CRUD + Auth) with MVC regions
+title WolfStreetSignal backend - class diagram (Watchlists, Portfolios, Alerts + Auth) with MVC regions
 package "CONTROLLER - FastAPI routers (app/controllers)" #FFE0B2 {
+  package "app.controllers.alerts" {
+    class "alerts router" as app.controllers.alerts.router <<APIRouter>> {
+      +GET /alerts : list_alerts()
+      +POST /alerts : create_alert()
+      +DELETE /alerts/{alert_id} : delete_alert()
+      +GET /alerts/notifications : list_notifications()
+      +POST /alerts/notifications/{delivery_id}/read : mark_notification_read()
+    }
+  }
   package "app.controllers.auth" {
     class "auth router" as app.controllers.auth.router <<APIRouter>> {
       +POST /auth/register : register()
@@ -16,6 +25,16 @@ package "CONTROLLER - FastAPI routers (app/controllers)" #FFE0B2 {
       +POST /auth/refresh : refresh()
       +POST /auth/logout : logout()
       +DELETE /auth/me : delete_account()
+    }
+  }
+  package "app.controllers.portfolio" {
+    class "portfolio router" as app.controllers.portfolio.router <<APIRouter>> {
+      +GET /portfolios : list_portfolios()
+      +POST /portfolios : create_portfolio()
+      +GET /portfolios/{portfolio_id} : get_portfolio()
+      +DELETE /portfolios/{portfolio_id} : delete_portfolio()
+      +POST /portfolios/{portfolio_id}/holdings : add_holding()
+      +DELETE /portfolios/{portfolio_id}/holdings/{holding_id} : remove_holding()
     }
   }
   package "app.controllers.watchlists" {
@@ -30,6 +49,54 @@ package "CONTROLLER - FastAPI routers (app/controllers)" #FFE0B2 {
   }
 }
 package "VIEW - Pydantic schemas = API contract rendered by Next.js (app/schemas)" #BBDEFB {
+  package "app.schemas.alerts" {
+    class "Alert" as app.schemas.alerts.Alert {
+      active : bool
+      created_at : datetime
+      id : UUID
+      operator : Literal['above', 'below']
+      symbol : str
+      threshold : float
+    }
+    class "AlertCreate" as app.schemas.alerts.AlertCreate {
+      operator : Literal['above', 'below']
+      symbol : str
+      threshold : float
+    }
+    class "AlertCreateRecord" as app.schemas.alerts.AlertCreateRecord {
+      active : bool
+      created_at : datetime
+      operator : str
+      symbol : str
+      threshold : float
+      user_id : UUID
+    }
+    class "AlertRead" as app.schemas.alerts.AlertRead {
+      active : bool
+      created_at : datetime
+      id : UUID
+      operator : Literal['above', 'below']
+      symbol : str
+      threshold : float
+      user_id : UUID
+    }
+    class "DeliveryCreateRecord" as app.schemas.alerts.DeliveryCreateRecord {
+      alert_id : UUID
+      delivered_at : datetime
+      message : str
+      read : bool
+      triggered_price : float
+    }
+    class "DeliveryRead" as app.schemas.alerts.DeliveryRead {
+      alert_id : UUID
+      delivered_at : datetime
+      id : UUID
+      message : str
+      model_config
+      read : bool
+      triggered_price : float
+    }
+  }
   package "app.schemas.auth" {
     class "AuthResponse" as app.schemas.auth.AuthResponse {
       access_token : str
@@ -44,6 +111,57 @@ package "VIEW - Pydantic schemas = API contract rendered by Next.js (app/schemas
       refresh_token : str
     }
   }
+  package "app.schemas.portfolio" {
+    class "Holding" as app.schemas.portfolio.Holding {
+      created_at : datetime
+      current_price : float | None
+      current_value : float | None
+      id : UUID
+      price_as_of : datetime | None
+      price_source : str | None
+      quantity : float
+      symbol : str
+    }
+    class "HoldingCreate" as app.schemas.portfolio.HoldingCreate {
+      quantity : float
+      symbol : str
+    }
+    class "HoldingCreateRecord" as app.schemas.portfolio.HoldingCreateRecord {
+      created_at : datetime
+      portfolio_id : UUID
+      quantity : float
+      symbol : str
+    }
+    class "HoldingRead" as app.schemas.portfolio.HoldingRead {
+      created_at : datetime
+      id : UUID
+      portfolio_id : UUID
+      quantity : float
+      symbol : str
+    }
+    class "Portfolio" as app.schemas.portfolio.Portfolio {
+      created_at : datetime
+      holdings : list[Holding]
+      id : UUID
+      name : str
+      total_value : float | None
+      value_as_of : datetime | None
+    }
+    class "PortfolioCreate" as app.schemas.portfolio.PortfolioCreate {
+      name : str
+    }
+    class "PortfolioCreateRecord" as app.schemas.portfolio.PortfolioCreateRecord {
+      created_at : datetime
+      name : str
+      user_id : UUID
+    }
+    class "PortfolioRead" as app.schemas.portfolio.PortfolioRead {
+      created_at : datetime
+      id : UUID
+      name : str
+      user_id : UUID
+    }
+  }
   package "app.schemas.watchlists" {
     class "Watchlist" as app.schemas.watchlists.Watchlist {
       created_at : datetime
@@ -54,6 +172,11 @@ package "VIEW - Pydantic schemas = API contract rendered by Next.js (app/schemas
     class "WatchlistCreate" as app.schemas.watchlists.WatchlistCreate {
       name : str
     }
+    class "WatchlistCreateRecord" as app.schemas.watchlists.WatchlistCreateRecord {
+      created_at : datetime
+      name : str
+      user_id : UUID
+    }
     class "WatchlistItem" as app.schemas.watchlists.WatchlistItem {
       created_at : datetime
       id : UUID
@@ -61,6 +184,11 @@ package "VIEW - Pydantic schemas = API contract rendered by Next.js (app/schemas
     }
     class "WatchlistItemCreate" as app.schemas.watchlists.WatchlistItemCreate {
       symbol : str
+    }
+    class "WatchlistItemCreateRecord" as app.schemas.watchlists.WatchlistItemCreateRecord {
+      created_at : datetime
+      symbol : str
+      watchlist_id : UUID
     }
     class "WatchlistItemRead" as app.schemas.watchlists.WatchlistItemRead {
       created_at : datetime
@@ -77,9 +205,49 @@ package "VIEW - Pydantic schemas = API contract rendered by Next.js (app/schemas
   }
 }
 package "MODEL - SQLAlchemy entities (app/models)" #C8E6C9 {
+  package "app.models.alert" {
+    class "AlertDelivery" as app.models.alert.AlertDelivery {
+      alert : Mapped['PriceAlert']
+      alert_id : Mapped[UUID]
+      delivered_at : Mapped[datetime]
+      id : Mapped[UUID]
+      message : Mapped[str]
+      read : Mapped[bool]
+      triggered_price : Mapped[float]
+    }
+    class "PriceAlert" as app.models.alert.PriceAlert {
+      active : Mapped[bool]
+      created_at : Mapped[datetime]
+      deliveries : Mapped[list['AlertDelivery']]
+      id : Mapped[UUID]
+      operator : Mapped[str]
+      symbol : Mapped[str]
+      threshold : Mapped[float]
+      user : Mapped['User']
+      user_id : Mapped[UUID]
+    }
+  }
   package "app.models.base" {
     class "Base" as app.models.base.Base {
       metadata
+    }
+  }
+  package "app.models.portfolio" {
+    class "Portfolio" as app.models.portfolio.Portfolio {
+      created_at : Mapped[datetime]
+      holdings : Mapped[list['PortfolioHolding']]
+      id : Mapped[UUID]
+      name : Mapped[str]
+      user : Mapped['User']
+      user_id : Mapped[UUID]
+    }
+    class "PortfolioHolding" as app.models.portfolio.PortfolioHolding {
+      created_at : Mapped[datetime]
+      id : Mapped[UUID]
+      portfolio : Mapped['Portfolio']
+      portfolio_id : Mapped[UUID]
+      quantity : Mapped[float]
+      symbol : Mapped[str]
     }
   }
   package "app.models.refresh_token" {
@@ -94,10 +262,12 @@ package "MODEL - SQLAlchemy entities (app/models)" #C8E6C9 {
   }
   package "app.models.user" {
     class "User" as app.models.user.User {
+      alerts : Mapped[list['PriceAlert']]
       created_at : Mapped[datetime]
       email : Mapped[str]
       id : Mapped[UUID]
       password_hash : Mapped[str]
+      portfolios : Mapped[list['Portfolio']]
       refresh_tokens : Mapped[list['RefreshToken']]
       watchlists : Mapped[list['Watchlist']]
     }
@@ -121,6 +291,20 @@ package "MODEL - SQLAlchemy entities (app/models)" #C8E6C9 {
   }
 }
 package "MODEL - business services using FastCRUD (app/services)" #DCEDC8 {
+  package "app.services.alerts" {
+    class "AlertService" as app.services.alerts.AlertService {
+      alerts : FastCRUD[Any, Any, Any, Any, Any, Any]
+      deliveries : FastCRUD[Any, Any, Any, Any, Any, Any]
+      instruments
+      session
+      create(user_id: UUID, symbol: str, operator: str, threshold: float) -> Alert
+      delete(user_id: UUID, alert_id: UUID) -> None
+      evaluate_active(clock: Callable[[], datetime] | None, max_attempts: int, backoff_base_seconds: float) -> int
+      list(user_id: UUID) -> list[Alert]
+      mark_read(user_id: UUID, delivery_id: UUID) -> DeliveryRead
+      notifications(user_id: UUID) -> List[DeliveryRead]
+    }
+  }
   package "app.services.auth" {
     class "AuthService" as app.services.auth.AuthService {
       session
@@ -137,24 +321,30 @@ package "MODEL - business services using FastCRUD (app/services)" #DCEDC8 {
       clock
       connector
       settings : NoneType
+      beta(symbol: str) -> float
       candles(symbol: str, start: datetime | None, end: datetime | None, interval: str, limit: int) -> Page[Candle]
       history(symbol: str, start: datetime | None, end: datetime | None, interval: str, limit: int) -> HistoryResponse
       news(symbol: str, limit: int) -> Page[NewsArticle]
       quote(symbol: str) -> Quote
       search(query: str, limit: int) -> Page[InstrumentMatch]
+      verify_symbol(symbol: str) -> str
+    }
+  }
+  package "app.services.portfolio" {
+    class "PortfolioService" as app.services.portfolio.PortfolioService {
+      holdings : FastCRUD[Any, Any, Any, Any, Any, Any]
+      instruments
+      portfolios : FastCRUD[Any, Any, Any, Any, Any, Any]
+      session
+      add(user_id: UUID, portfolio_id: UUID, symbol: str, quantity: float) -> Holding
+      create(user_id: UUID, name: str) -> Portfolio
+      delete(user_id: UUID, portfolio_id: UUID) -> None
+      get(user_id: UUID, portfolio_id: UUID) -> Portfolio
+      list(user_id: UUID) -> list[Portfolio]
+      remove(user_id: UUID, portfolio_id: UUID, holding_id: UUID) -> None
     }
   }
   package "app.services.watchlists" {
-    class "WatchlistCreateRecord" as app.services.watchlists.WatchlistCreateRecord {
-      created_at : datetime
-      name : str
-      user_id : UUID
-    }
-    class "WatchlistItemCreateRecord" as app.services.watchlists.WatchlistItemCreateRecord {
-      created_at : datetime
-      symbol : str
-      watchlist_id : UUID
-    }
     class "WatchlistService" as app.services.watchlists.WatchlistService {
       instruments
       items : FastCRUD[Any, Any, Any, Any, Any, Any]
@@ -174,6 +364,7 @@ package "MODEL - market data adapters (app/connectors)" #F0F4C3 {
     class "ConnectorUnavailable" as app.connectors.market.ConnectorUnavailable {
     }
     class "DemoMarketDataConnector" as app.connectors.market.DemoMarketDataConnector {
+      beta(symbol: str) -> float
       candles(symbol: str) -> list[Candle]
       news(symbol: str) -> list[NewsArticle]
       quote(symbol: str) -> Quote
@@ -181,6 +372,7 @@ package "MODEL - market data adapters (app/connectors)" #F0F4C3 {
       validate(symbol: str) -> bool
     }
     class "MarketDataConnector" as app.connectors.market.MarketDataConnector {
+      beta(symbol: str) -> float
       candles(symbol: str) -> list[Candle]
       news(symbol: str) -> list[NewsArticle]
       quote(symbol: str) -> Quote
@@ -188,6 +380,7 @@ package "MODEL - market data adapters (app/connectors)" #F0F4C3 {
       validate(symbol: str) -> bool
     }
     class "YFinanceMarketDataConnector" as app.connectors.market.YFinanceMarketDataConnector {
+      beta(symbol: str) -> float
       candles(symbol: str) -> list[Candle]
       news(symbol: str) -> list[NewsArticle]
       quote(symbol: str) -> Quote
@@ -196,17 +389,32 @@ package "MODEL - market data adapters (app/connectors)" #F0F4C3 {
     }
   }
 }
+app.models.alert.AlertDelivery --|> app.models.base.Base
+app.models.alert.PriceAlert --|> app.models.base.Base
+app.models.portfolio.Portfolio --|> app.models.base.Base
+app.models.portfolio.PortfolioHolding --|> app.models.base.Base
 app.models.refresh_token.RefreshToken --|> app.models.base.Base
 app.models.user.User --|> app.models.base.Base
 app.models.watchlist.Watchlist --|> app.models.base.Base
 app.models.watchlist.WatchlistItem --|> app.models.base.Base
 app.connectors.market.MarketDataConnector --o app.services.instruments.InstrumentService : connector
+app.services.instruments.InstrumentService --o app.services.alerts.AlertService : instruments
+app.services.instruments.InstrumentService --o app.services.portfolio.PortfolioService : instruments
 app.services.instruments.InstrumentService --o app.services.watchlists.WatchlistService : instruments
 app.controllers.watchlists.router ..> app.schemas.watchlists.Watchlist : returns / validates
 app.controllers.watchlists.router ..> app.schemas.watchlists.WatchlistCreate : returns / validates
 app.controllers.watchlists.router ..> app.schemas.watchlists.WatchlistItem : returns / validates
 app.controllers.watchlists.router ..> app.schemas.watchlists.WatchlistItemCreate : returns / validates
 app.controllers.watchlists.router ..> app.services.watchlists.WatchlistService : calls
+app.controllers.portfolio.router ..> app.schemas.portfolio.Holding : returns / validates
+app.controllers.portfolio.router ..> app.schemas.portfolio.HoldingCreate : returns / validates
+app.controllers.portfolio.router ..> app.schemas.portfolio.Portfolio : returns / validates
+app.controllers.portfolio.router ..> app.schemas.portfolio.PortfolioCreate : returns / validates
+app.controllers.portfolio.router ..> app.services.portfolio.PortfolioService : calls
+app.controllers.alerts.router ..> app.schemas.alerts.Alert : returns / validates
+app.controllers.alerts.router ..> app.schemas.alerts.AlertCreate : returns / validates
+app.controllers.alerts.router ..> app.schemas.alerts.DeliveryRead : returns / validates
+app.controllers.alerts.router ..> app.services.alerts.AlertService : calls
 app.controllers.auth.router ..> app.schemas.auth.AuthResponse : returns / validates
 app.controllers.auth.router ..> app.schemas.auth.Credentials : returns / validates
 app.controllers.auth.router ..> app.schemas.auth.RefreshRequest : returns / validates

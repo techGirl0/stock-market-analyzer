@@ -5,11 +5,19 @@ left to right direction
 set namespaceSeparator none
 package "app.connectors.market\n<<MODEL>>" as app.connectors.market #F0F4C3 {
 }
+package "app.controllers.alerts\n<<CONTROLLER>>" as app.controllers.alerts #FFE0B2 {
+}
 package "app.controllers.auth\n<<CONTROLLER>>" as app.controllers.auth #FFE0B2 {
+}
+package "app.controllers.portfolio\n<<CONTROLLER>>" as app.controllers.portfolio #FFE0B2 {
 }
 package "app.controllers.watchlists\n<<CONTROLLER>>" as app.controllers.watchlists #FFE0B2 {
 }
+package "app.models.alert\n<<MODEL>>" as app.models.alert #C8E6C9 {
+}
 package "app.models.base\n<<MODEL>>" as app.models.base #C8E6C9 {
+}
+package "app.models.portfolio\n<<MODEL>>" as app.models.portfolio #C8E6C9 {
 }
 package "app.models.refresh_token\n<<MODEL>>" as app.models.refresh_token #C8E6C9 {
 }
@@ -17,30 +25,54 @@ package "app.models.user\n<<MODEL>>" as app.models.user #C8E6C9 {
 }
 package "app.models.watchlist\n<<MODEL>>" as app.models.watchlist #C8E6C9 {
 }
+package "app.schemas.alerts\n<<VIEW>>" as app.schemas.alerts #BBDEFB {
+}
 package "app.schemas.auth\n<<VIEW>>" as app.schemas.auth #BBDEFB {
 }
+package "app.schemas.portfolio\n<<VIEW>>" as app.schemas.portfolio #BBDEFB {
+}
 package "app.schemas.watchlists\n<<VIEW>>" as app.schemas.watchlists #BBDEFB {
+}
+package "app.services.alerts\n<<MODEL>>" as app.services.alerts #DCEDC8 {
 }
 package "app.services.auth\n<<MODEL>>" as app.services.auth #DCEDC8 {
 }
 package "app.services.instruments\n<<MODEL>>" as app.services.instruments #DCEDC8 {
 }
+package "app.services.portfolio\n<<MODEL>>" as app.services.portfolio #DCEDC8 {
+}
 package "app.services.watchlists\n<<MODEL>>" as app.services.watchlists #DCEDC8 {
 }
+app.controllers.alerts --> app.schemas.alerts
+app.controllers.alerts --> app.services.alerts
 app.controllers.auth --> app.schemas.auth
 app.controllers.auth --> app.services.auth
+app.controllers.portfolio --> app.schemas.portfolio
+app.controllers.portfolio --> app.services.portfolio
 app.controllers.watchlists --> app.schemas.watchlists
 app.controllers.watchlists --> app.services.watchlists
+app.models.alert --> app.models.base
+app.models.portfolio --> app.models.base
 app.models.refresh_token --> app.models.base
 app.models.user --> app.models.base
 app.models.watchlist --> app.models.base
+app.services.alerts --> app.models.alert
+app.services.alerts --> app.schemas.alerts
+app.services.alerts --> app.services.instruments
 app.services.auth --> app.models.refresh_token
 app.services.auth --> app.models.user
 app.services.instruments --> app.connectors.market
+app.services.portfolio --> app.models.portfolio
+app.services.portfolio --> app.schemas.portfolio
+app.services.portfolio --> app.services.instruments
 app.services.watchlists --> app.models.watchlist
 app.services.watchlists --> app.schemas.watchlists
 app.services.watchlists --> app.services.instruments
+app.models.alert ..> app.models.user
+app.models.portfolio ..> app.models.user
 app.models.refresh_token ..> app.models.user
+app.models.user ..> app.models.alert
+app.models.user ..> app.models.portfolio
 app.models.user ..> app.models.refresh_token
 app.models.user ..> app.models.watchlist
 app.models.watchlist ..> app.models.user

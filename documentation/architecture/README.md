@@ -17,8 +17,8 @@ This folder holds the diagram sources and the script that generates them.
 ## How the class diagram is generated (no manual drawing)
 
 1. **pyreverse** (from pylint) reads the FastAPI backend modules of the
-   Watchlist CRUD and Authentication use cases and writes PlantUML files to
-   `generated/`.
+   Watchlist, Portfolio, Alert and Authentication use cases and writes
+   PlantUML files to `generated/`.
 2. `generate_class_diagram.py` puts each generated class into a coloured MVC
    region based on its package:
 
@@ -64,12 +64,13 @@ them in either of these ways:
 
 ## Scope and known limits
 
-- The diagram covers the code that exists for the first use case (Watchlist
-  CRUD) and the login it depends on. It also includes
-  `services/instruments.py` and `connectors/market.py`, because the watchlist
-  service checks tickers through them. Other modules (`alerts`, `portfolio`,
-  `research`, `analysis`) are left out to keep the diagram readable; to include
-  them, add them to `MODULES` in the script.
+- The diagram covers the persistent CRUD use cases (Watchlists, Portfolios,
+  Alerts) and the login they depend on. It also includes
+  `services/instruments.py` and `connectors/market.py`, because these
+  services check tickers and prices through them. The AI and analysis modules
+  (`research`, `analysis`, `connectors/llm.py`) and `workers/alerts.py` are
+  left out to keep the diagram readable; to include them, add them to
+  `MODULES` in the script (workers would also need an entry in `REGIONS`).
 - pyreverse does not draw SQLAlchemy `relationship()` links as associations.
   They appear as typed attributes instead (for example
   `User.watchlists : Mapped[list['Watchlist']]`). `package-diagram-mvc.png`

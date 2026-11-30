@@ -2,7 +2,7 @@
 
 Steps (all automatic, no manual drawing):
   1. Run pyreverse (part of pylint) on the FastAPI backend modules of the
-     Watchlist CRUD and authentication use cases -> raw PlantUML files.
+     Watchlist, Portfolio, Alerts and authentication use cases -> raw PlantUML files.
   2. Group the generated classes into coloured Model / View / Controller
      regions, based on the package each class lives in.
   3. FastAPI routers are plain functions, so pyreverse has no class to draw for
@@ -37,13 +37,21 @@ MODULES = [
     "app.models.user",
     "app.models.refresh_token",
     "app.models.watchlist",
+    "app.models.portfolio",
+    "app.models.alert",
     "app.schemas.watchlists",
+    "app.schemas.portfolio",
+    "app.schemas.alerts",
     "app.schemas.auth",
     "app.services.watchlists",
+    "app.services.portfolio",
+    "app.services.alerts",
     "app.services.auth",
     "app.services.instruments",
     "app.connectors.market",
     "app.controllers.watchlists",
+    "app.controllers.portfolio",
+    "app.controllers.alerts",
     "app.controllers.auth",
 ]
 
@@ -160,7 +168,7 @@ def build_class_diagram(blocks: dict[str, list[str]], relations: list[str]) -> s
         "skinparam shadowing false",
         "skinparam defaultFontSize 12",
         "hide empty members",
-        f"title {PROJECT} backend - class diagram (Watchlist CRUD + Auth) with MVC regions",
+        f"title {PROJECT} backend - class diagram (Watchlists, Portfolios, Alerts + Auth) with MVC regions",
     ]
     order = [r[1] for r in REGIONS]
     for (title, colour) in sorted(grouped, key=lambda r: order.index(r[0])):
