@@ -1,0 +1,81 @@
+"use client";
+
+import { useState } from "react";
+import styles from "./AddStockDialog.module.css";
+
+interface AddStockDialogProps {
+  onAdd: (symbol: string) => Promise<string | null>;
+  onClose: () => void;
+}
+
+export function AddStockDialog({ onAdd, onClose }: AddStockDialogProps) {
+  const [symbol, setSymbol] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = symbol.trim();
+    if (!trimmed) {
+      setError("Enter a ticker symbol");
+      return;
+    }
+    setError(null);
+    setLoading(true);
+    const err = await onAdd(trimmed);
+    setLoading(false);
+    if (err) {
+      setError(err);
+    } else {
+      onClose();
+    }
+  }
+
+  return (
+    <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Add stock">
+      <div className={styles.dialog}>
+        <h2 className={styles.heading}>Add stock</h2>
+        <form onSubmit={handleSubmit}>
+          <div className={styles.field}>
+            <label htmlFor="ticker" className={styles.label}>
+              Ticker symbol
+            </label>
+            <input
+              id="ticker"
+              type="text"
+              className={styles.input}
+              placeholder="e.g. AAPL"
+              value={symbol}
+              onChange={(e) => setSymbol(e.target.value.toUpperCase())}
+              autoFocus
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className={`${styles.button} ${styles.cancel}`}
+              onClick={onClose}
+              disabled={loading}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className={`${styles.button} ${styles.add}`}
+              disabled={loading || !symbol.trim()}
+            >
+              {loading ? "Adding…" : "Add"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
