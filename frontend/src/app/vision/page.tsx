@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { NoticeBar } from "@/components/ui/NoticeBar";
-import useCaseDiagram from "./images/use-case-diagram.png";
+import useCaseDiagram from "./images/use-case-diagram.jpg";
 import packageDiagram from "./images/package-diagram-mvc.png";
 import mockupSearch from "./images/mockup-search.png";
 import mockupBrief from "./images/mockup-brief.png";
@@ -41,9 +41,28 @@ const DOES = [
   "Search stocks by ticker symbol or company name",
   "Show current or most recent market data and price history, with source and age",
   "Generate a sourced research brief: snapshot, news, risk and scenarios",
-  "Keep personal watchlists and price alerts",
+  "Show a composite risk score, volatility ranges and long-term scenarios",
+  "Keep personal watchlists",
   "Track personal portfolios and their calculated value",
   "Answer questions through an AI research assistant",
+];
+
+const DONE_NOW = [
+  "Accounts: register, log in, log out and delete",
+  "Stock search with market data and price history",
+  "Research briefs with sources",
+  "Composite risk score, volatility forecasts and long-term scenarios",
+  "Watchlists and the AI research assistant",
+  "Portfolios (the portfolio screen is still being built)",
+];
+
+const NEXT_SEMESTER = [
+  "Price alerts with in-app notifications",
+  "An event-driven, impact-ranked news feed",
+  "Interactive candlestick charts",
+  "Backtesting with a visible forecast track record",
+  "Adaptive AI forecasting and sentiment models",
+  "Mobile-first layouts, motion and animations",
 ];
 
 const DOES_NOT = [
@@ -161,35 +180,49 @@ export default function VisionPage() {
               Built around what users need
             </h2>
             <p className={styles.body}>
-              Guests can search stocks, generate research briefs and chat with the AI assistant.
-              With an account, users also manage watchlists, alerts and portfolios.
+              Guests can search stocks, generate research briefs, view risk, volatility and
+              scenario analysis, and chat with the AI assistant. With an account, users also
+              manage watchlists and portfolios.
             </p>
             <ul className={styles.legend} aria-label="Diagram colour legend">
               <li>
-                <span className={`${styles.swatch} ${styles.swatchGreen}`} aria-hidden="true" />
-                Green: planned by the end of December
+                <span className={`${styles.swatch} ${styles.swatchYellow}`} aria-hidden="true" />
+                Yellow: done this semester
               </li>
               <li>
-                <span className={`${styles.swatch} ${styles.swatchYellow}`} aria-hidden="true" />
-                Yellow: planned by the end of June
+                <span className={`${styles.swatch} ${styles.swatchBlue}`} aria-hidden="true" />
+                Blue: planned for next semester
               </li>
               <li>
                 <span className={`${styles.swatch} ${styles.swatchGrey}`} aria-hidden="true" />
-                Grey: longer-term vision, not part of the project period
+                Grey: deferred (administration)
               </li>
             </ul>
           </div>
           <figure className={`${styles.figure} ${styles.figureTall}`}>
-            <div className={styles.figureFrame}>
-              <Image
-                src={useCaseDiagram}
-                alt="Use case diagram. A guest user can register, log in, search tickers, generate a structured research brief and chat with the AI bot. An authenticated user can also log out, delete the account and manage portfolios, watchlists and alerts. Grey, deferred use cases include volatility forecasts, long-term scenario analysis, the composite risk score, an event-driven news feed and administration."
-                sizes="(max-width: 860px) 100vw, 420px"
-                className={styles.image}
-              />
+            {/* The diagram is very tall, so it scrolls inside its frame and opens full size on click. */}
+            <div
+              className={`${styles.figureFrame} ${styles.scrollFrame}`}
+              tabIndex={0}
+              role="region"
+              aria-label="Use case diagram, scrollable"
+            >
+              <a href={useCaseDiagram.src} target="_blank" rel="noopener noreferrer">
+                <Image
+                  src={useCaseDiagram}
+                  alt="Use case diagram with three actors: Admin, Authenticated User and Guest User. Done this semester (yellow): register, log in, log out and delete account; search tickers; manage watchlists and portfolios; chat with the AI bot; generate a structured research brief; view volatility forecasts, the composite risk score and long-term scenario analysis. Planned for next semester (blue): manage price alerts, candlestick graph, event-driven news feed, AI learning and adaptive models, backtest evaluation, graphical UI and motion effects, and mobile support. Deferred (grey): managing the LLM and the stock data API."
+                  sizes="(max-width: 860px) 100vw, 420px"
+                  className={styles.image}
+                />
+              </a>
             </div>
             <figcaption className={styles.caption}>
-              Use case diagram from the requirements specification (SRS section 2.2).
+              Use case diagram from the requirements specification (SRS section 2.2). Scroll
+              inside the frame, or{" "}
+              <a href={useCaseDiagram.src} target="_blank" rel="noopener noreferrer">
+                open it full size
+              </a>
+              .
             </figcaption>
           </figure>
         </div>
@@ -252,27 +285,33 @@ export default function VisionPage() {
         </figure>
       </section>
 
-      {/* Now and later (SRS 1.2) */}
+      {/* Now and next (SRS 1.2 and 2.2.1) */}
       <section className={styles.section} aria-labelledby="roadmap-heading">
         <h2 id="roadmap-heading" className={styles.sectionTitle}>
-          Now, and later
+          Now, and next semester
         </h2>
         <div className={styles.twoColumns}>
           <div className={styles.card}>
-            <h3 className={styles.listTitle}>In the project period</h3>
-            <p className={styles.cardText}>
-              Accounts, stock search with market data and price history, research briefs,
-              watchlists and alerts, portfolios, and the AI research assistant.
-            </p>
+            <h3 className={styles.listTitle}>Done this semester</h3>
+            <ul className={`${styles.list} ${styles.listDoes}`}>
+              {DONE_NOW.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </div>
           <div className={styles.card}>
-            <h3 className={styles.listTitle}>Longer-term vision</h3>
-            <p className={styles.cardText}>
-              Richer news and sentiment analysis, an event-driven news feed, volatility forecasts,
-              long-term scenario analysis and a composite risk score.
-            </p>
+            <h3 className={styles.listTitle}>Next semester</h3>
+            <ul className={`${styles.list} ${styles.listNext}`}>
+              {NEXT_SEMESTER.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </div>
         </div>
+        <p className={`${styles.body} ${styles.footnote}`}>
+          Administration tools for managing the language model and the market data provider are
+          deferred.
+        </p>
       </section>
 
       <div className={styles.closing}>

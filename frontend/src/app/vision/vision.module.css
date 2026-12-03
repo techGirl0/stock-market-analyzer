@@ -243,17 +243,28 @@
   border: 1px solid rgb(255 255 255 / 0.15);
 }
 
-/* Colours as they appear in the diagram itself */
-.swatchGreen {
-  background: #6fd17a;
+/* Colours as they appear in the diagram itself (its legend) */
+.swatchYellow {
+  background: #fff59d;
 }
 
-.swatchYellow {
-  background: #f4f08a;
+.swatchBlue {
+  background: #bbdefb;
 }
 
 .swatchGrey {
-  background: #e4e4e4;
+  background: #f5f5f5;
+}
+
+.listNext li::before {
+  content: "→";
+  color: var(--primary-hover);
+}
+
+.footnote {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--ink-tertiary);
 }
 
 /* Figures */
@@ -281,6 +292,23 @@
 .figureTall .image {
   max-width: 420px;
   margin: 0 auto;
+}
+
+/* The use case diagram is about 3:10, so it scrolls inside a fixed-height frame */
+.scrollFrame {
+  max-height: 640px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline-tertiary) transparent;
+}
+
+.scrollFrame a {
+  display: block;
+  cursor: zoom-in;
+}
+
+.caption a {
+  color: var(--primary-hover);
 }
 
 .caption {
