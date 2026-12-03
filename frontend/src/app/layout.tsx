@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
+import { ChatWidget } from "@/components/ai/ChatWidget";
 import { AuthProvider } from "@/lib/auth/context";
 
 // Inter is the closest free substitute for Linear's typeface (DESIGN.md, "Note on Font Substitutes").
@@ -23,6 +24,8 @@ export default function RootLayout({
         <AuthProvider>
           <Header />
           <main className="main-content">{children}</main>
+          {/* SCRUM-132: always-available AI chat, bottom-left on every page */}
+          <ChatWidget />
         </AuthProvider>
       </body>
     </html>

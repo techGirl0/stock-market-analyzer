@@ -111,17 +111,50 @@ export async function sendChat(
         body: { messages, user_message: userMessage },
       }),
     "The research assistant could not answer right now.",
+    chatErrorMessage,
   );
+}
+
+/**
+ * Readable messages for the chat errors a user can actually run into (SCRUM-132).
+ * The backend's own text is fine for most errors, but some describe server
+ * configuration ("GROQ_API_KEY is not configured."), which means nothing to a user.
+ */
+export function chatErrorMessage(error: unknown, fallback: string): string {
+  const body = (error ?? {}) as {
+    error?: { code?: unknown; details?: { retry_after_seconds?: unknown } };
+  };
+  switch (body.error?.code) {
+    case "rate_limited": {
+      const seconds = Number(body.error.details?.retry_after_seconds);
+      const wait =
+        Number.isFinite(seconds) && seconds > 0
+          ? seconds < 90
+            ? `about ${Math.ceil(seconds)} seconds`
+            : `about ${Math.ceil(seconds / 60)} minutes`
+          : "a moment";
+      return `You have asked a lot of questions in a short time. Please wait ${wait} and try again.`;
+    }
+    case "llm_rate_limited":
+      return "The AI service is busy right now. Please try again in a moment.";
+    case "llm_unavailable":
+      return "The AI assistant is not available right now. Please try again later.";
+    case "authentication_required":
+      return "Please sign in to chat with the assistant.";
+    default:
+      return readableError(error, fallback);
+  }
 }
 
 /** Runs a real API call and turns any failure into a readable message. */
 async function call<T>(
   request: () => Promise<{ data?: T; error?: unknown }>,
   fallback: string,
+  toMessage: (error: unknown, fallback: string) => string = readableError,
 ): Promise<AiResult<T>> {
   try {
     const { data, error } = await request();
-    if (error || data === undefined) return { ok: false, message: readableError(error, fallback) };
+    if (error || data === undefined) return { ok: false, message: toMessage(error, fallback) };
     return { ok: true, data };
   } catch {
     return { ok: false, message: fallback };

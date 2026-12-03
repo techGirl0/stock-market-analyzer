@@ -96,11 +96,11 @@ select {
   outline-offset: 2px;
 }
 
-/* Layout */
+/* Layout. The bottom padding keeps the last content clear of the floating chat button. */
 .main-content {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 2.5rem 1.5rem 4rem;
+  padding: 2.5rem 1.5rem 6rem;
 }
 
 /* Typography helpers: display weights stay at 600 with negative tracking */
@@ -128,7 +128,7 @@ h3 {
 /* Responsive layout */
 @media (max-width: 768px) {
   .main-content {
-    padding: 1.5rem 1rem 3rem;
+    padding: 1.5rem 1rem 5.5rem;
   }
 
   h1 {
@@ -143,6 +143,6 @@ h3 {
 
 @media (max-width: 480px) {
   .main-content {
-    padding: 1.25rem 1rem 2.5rem;
+    padding: 1.25rem 1rem 5rem;
   }
 }
