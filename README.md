@@ -1,6 +1,4 @@
-# Stock Market Analyzer
-
-<img src="frontend/public/logo.jpg" alt="WolfStreet Signal" width="420">
+# <img src="frontend/public/logo-icon.png" alt="" width="40" align="middle"> Stock Market Analyzer
 
 An educational market-intelligence platform for retail investors and fintech
 learners. Users can search for a ticker and explore market data, related news,
