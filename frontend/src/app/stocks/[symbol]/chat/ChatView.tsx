@@ -1,73 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, type FormEvent, type KeyboardEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   AI_DATA_SOURCE,
   CHAT_MESSAGE_MAX_LENGTH,
   parseFixtureScenario,
-  sendChat,
   type ChatMessage,
 } from "@/lib/api/ai";
 import { formatDateTime } from "@/lib/format";
+import { starterQuestions, useChat } from "@/lib/hooks/useChat";
 import { SafeMarkdown } from "@/components/ai/SafeMarkdown";
 import styles from "./chat.module.css";
 
-/** Starter questions, so a first-time user sees what the assistant can answer. */
-function starterQuestions(symbol: string): string[] {
-  return [
-    `How risky is ${symbol} compared to the market?`,
-    `Explain the forecast scenarios for ${symbol}.`,
-    "What does annualized volatility mean?",
-  ];
-}
-
+/**
+ * The full-page chat: the "expanded view" of the floating chat widget (SCRUM-132).
+ * Both use the same conversation logic from useChat.
+ */
 export function ChatView({ symbol }: { symbol: string }) {
   // With fixtures, ?fixture=error shows the error state.
   const searchParams = useSearchParams();
   const scenario = parseFixtureScenario(searchParams.get("fixture"));
 
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [pending, setPending] = useState<string | null>(null); // question waiting for a reply
-  const [input, setInput] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [disclaimer, setDisclaimer] = useState<string | null>(null);
-  const [answeredAt, setAnsweredAt] = useState<string | null>(null);
+  const { messages, pending, input, setInput, error, disclaimer, answeredAt, ask, reset } =
+    useChat(symbol, scenario);
   const endRef = useRef<HTMLDivElement>(null);
 
   // Keep the newest message in view.
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: "end" });
   }, [messages, pending]);
-
-  async function ask(question: string) {
-    const text = question.trim();
-    if (!text || pending !== null) return;
-
-    setError(null);
-    setPending(text);
-    setInput("");
-
-    const result = await sendChat(symbol, messages, text, scenario);
-    setPending(null);
-
-    if (!result.ok) {
-      // Give the question back, so the user can send it again without retyping.
-      setInput(text);
-      setError(result.message);
-      return;
-    }
-    // Append locally instead of using result.data.messages: the backend may trim
-    // old messages from its copy, but the user should still see the whole chat.
-    setMessages((prev) => [
-      ...prev,
-      { role: "user", content: text },
-      { role: "assistant", content: result.data.reply },
-    ]);
-    setDisclaimer(result.data.disclaimer);
-    setAnsweredAt(result.data.generated_at);
-  }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -82,12 +45,7 @@ export function ChatView({ symbol }: { symbol: string }) {
     }
   }
 
-  function startOver() {
-    setMessages([]);
-    setError(null);
-    setDisclaimer(null);
-    setAnsweredAt(null);
-  }
+  const startOver = reset;
 
   const isEmpty = messages.length === 0 && pending === null;
 
