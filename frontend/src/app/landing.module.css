@@ -1,0 +1,477 @@
+/* Landing page (SCRUM-131), Linear style: same tokens and rhythm as the Vision page. */
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--primary-hover);
+}
+
+/* Hero: text and search on the left, a brief illustration on the right */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 3.5rem;
+  align-items: center;
+  padding: 2rem 0 1rem;
+}
+
+.heroTitle {
+  max-width: 16ch;
+  font-size: 3.5rem;
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -1.8px;
+}
+
+.lead {
+  max-width: 36rem;
+  margin-top: 1.25rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.searchForm {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 34rem;
+  margin-top: 2rem;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 0.875rem;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  background: var(--surface-1);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--edge-highlight);
+  transition: border-color 0.15s ease;
+}
+
+.searchInput::placeholder {
+  color: var(--ink-tertiary);
+}
+
+.searchInput:focus-visible {
+  border-color: var(--primary-focus);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 0;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1.125rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.primaryButton {
+  color: var(--on-primary);
+  background: var(--primary);
+  border: 1px solid transparent;
+}
+
+.primaryButton:hover {
+  color: var(--on-primary);
+  background: var(--primary-hover);
+}
+
+.secondaryButton {
+  color: var(--ink);
+  background: var(--surface-1);
+  border: 1px solid var(--hairline-strong);
+}
+
+.secondaryButton:hover {
+  color: var(--ink);
+  background: var(--surface-3);
+}
+
+/* Fixed height so the hero does not jump when the session finishes loading */
+.accountLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  min-height: 44px;
+  margin-top: 0.75rem;
+}
+
+.textLink {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--primary-hover);
+  text-decoration: none;
+}
+
+.textLink:hover {
+  text-decoration: underline;
+}
+
+/* The no-advice note sits inside the hero, so it is visible without scrolling */
+.disclaimer {
+  display: flex;
+  gap: 0.75rem;
+  max-width: 34rem;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-subtle);
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+}
+
+.disclaimer strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.disclaimerMark {
+  flex-shrink: 0;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+}
+
+/* Brief illustration: structure only, no numbers */
+
+.preview {
+  margin: 0;
+  padding: 1.25rem;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    var(--edge-highlight),
+    0 24px 64px rgb(0 0 0 / 0.5),
+    0 0 0 1px rgb(94 106 210 / 0.08);
+}
+
+.previewHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.previewTicker {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.previewTag {
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--primary-hover);
+  background: var(--primary-soft);
+  border-radius: var(--radius-pill);
+}
+
+.previewList {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  list-style: none;
+}
+
+.previewRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem 0.875rem;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+}
+
+.previewLabel {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.previewSource {
+  grid-column: 2;
+  grid-row: 1;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--primary-hover);
+}
+
+.previewLines {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.375rem;
+}
+
+.previewLines span {
+  display: block;
+  height: 6px;
+  background: var(--surface-4);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.previewCaption {
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  color: var(--ink-subtle);
+}
+
+/* Sections */
+
+.section {
+  padding-top: 5rem;
+}
+
+.sectionTitle {
+  margin-bottom: 1.5rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+
+.capabilities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  list-style: none;
+}
+
+.twoColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  position: relative;
+  padding: 1.5rem;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--edge-highlight);
+  transition: border-color 0.15s ease;
+}
+
+.card:has(.cardLink):hover {
+  border-color: var(--hairline-strong);
+}
+
+.cardMuted {
+  background: transparent;
+  border-style: dashed;
+}
+
+.cardTitle {
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+}
+
+/* The whole card is clickable through the title link's stretched hit area */
+.cardLink {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.cardLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.cardLink:focus-visible {
+  outline: none;
+}
+
+.cardLink:focus-visible::after {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.cardText {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--ink-subtle);
+}
+
+.badge {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: var(--radius-pill);
+}
+
+.badgeLive {
+  color: var(--gain);
+  background: var(--gain-soft);
+}
+
+.badgeNext {
+  color: var(--ink-subtle);
+  background: var(--surface-3);
+}
+
+/* Steps */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  list-style: none;
+}
+
+.step {
+  padding: 1.5rem 0 0;
+  border-top: 1px solid var(--hairline-strong);
+}
+
+.stepIndex {
+  display: block;
+  margin-bottom: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--ink-tertiary);
+}
+
+/* Closing call to action */
+
+.closing {
+  margin-top: 5rem;
+  padding: 3rem 2rem;
+  text-align: center;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--edge-highlight);
+}
+
+.closingTitle {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+
+.closingActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Responsive */
+
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .capabilities {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .heroTitle {
+    font-size: 2.5rem;
+    letter-spacing: -1.2px;
+  }
+
+  .capabilities,
+  .twoColumns,
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding-top: 3.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    padding-top: 0.5rem;
+  }
+
+  .heroTitle {
+    font-size: 2rem;
+    letter-spacing: -0.8px;
+  }
+
+  .lead {
+    font-size: 1rem;
+  }
+
+  .searchForm {
+    flex-direction: column;
+  }
+
+  /* In a column, flex: 1 would shrink the input's height, so it keeps its own size */
+  .searchInput {
+    flex: none;
+  }
+
+  .sectionTitle,
+  .closingTitle {
+    font-size: 1.375rem;
+  }
+
+  .card {
+    padding: 1.25rem;
+  }
+
+  .closing {
+    padding: 2rem 1.25rem;
+  }
+}
