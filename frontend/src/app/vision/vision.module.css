@@ -1,0 +1,361 @@
+/* Vision page (SCRUM-130), Linear style. Diagrams sit in light "inverse" frames for legibility. */
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--primary-hover);
+}
+
+/* Hero */
+
+.hero {
+  padding: 2.5rem 0 2rem;
+}
+
+.heroTitle {
+  max-width: 18ch;
+  font-size: 3.5rem;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -1.8px;
+}
+
+.lead {
+  max-width: 40rem;
+  margin-top: 1.25rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.primaryButton {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+.primaryButton:hover {
+  background: var(--primary-hover);
+}
+
+.secondaryButton {
+  color: var(--ink);
+  background: var(--surface-1);
+  border: 1px solid var(--hairline-strong);
+}
+
+.secondaryButton:hover {
+  background: var(--surface-3);
+}
+
+/* No-advice stance: kept prominent right under the hero */
+
+.stance {
+  display: flex;
+  gap: 0.875rem;
+  padding: 1rem 1.25rem;
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--edge-highlight);
+}
+
+.stance strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.stanceMark {
+  flex-shrink: 0;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+}
+
+/* Sections */
+
+.section {
+  padding-top: 5rem;
+}
+
+.sectionTitle {
+  margin-bottom: 1.25rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+
+.sectionIntro {
+  max-width: 44rem;
+  margin: -0.5rem 0 1.5rem;
+}
+
+.body {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink-subtle);
+}
+
+/* Cards */
+
+.principles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.twoColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  padding: 1.5rem;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--edge-highlight);
+}
+
+.cardIndex {
+  display: block;
+  margin-bottom: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--ink-tertiary);
+}
+
+.cardTitle {
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.4px;
+}
+
+.cardText {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--ink-subtle);
+}
+
+.listTitle {
+  margin-bottom: 0.875rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.list {
+  display: grid;
+  gap: 0.625rem;
+  list-style: none;
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
+}
+
+.list li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.list li::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 600;
+}
+
+.listDoes li::before {
+  content: "✓";
+  color: var(--gain);
+}
+
+.listDoesNot li::before {
+  content: "✕";
+  color: var(--ink-tertiary);
+}
+
+/* Text + figure split (use case diagram) */
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  gap: 3rem;
+  align-items: start;
+}
+
+.splitText {
+  position: sticky;
+  top: 5.5rem;
+}
+
+.legend {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--ink-subtle);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.15);
+}
+
+/* Colours as they appear in the diagram itself */
+.swatchGreen {
+  background: #6fd17a;
+}
+
+.swatchYellow {
+  background: #f4f08a;
+}
+
+.swatchGrey {
+  background: #e4e4e4;
+}
+
+/* Figures */
+
+.figure {
+  margin: 0;
+}
+
+.figureFrame {
+  padding: 0.75rem;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--edge-highlight);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  background: #f5f6f6;
+}
+
+.figureTall .image {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.caption {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-subtle);
+}
+
+.caption strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
+}
+
+.closing {
+  padding-top: 4rem;
+}
+
+/* Responsive */
+
+@media (max-width: 860px) {
+  .heroTitle {
+    font-size: 2.5rem;
+    letter-spacing: -1.2px;
+  }
+
+  .principles,
+  .twoColumns,
+  .gallery,
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .split {
+    gap: 1.5rem;
+  }
+
+  .splitText {
+    position: static;
+  }
+
+  .section {
+    padding-top: 3.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    padding: 1rem 0 1.5rem;
+  }
+
+  .heroTitle {
+    font-size: 2rem;
+    letter-spacing: -0.8px;
+  }
+
+  .lead {
+    font-size: 1rem;
+  }
+
+  .sectionTitle {
+    font-size: 1.375rem;
+  }
+
+  .card {
+    padding: 1.25rem;
+  }
+
+  .figureFrame {
+    padding: 0.5rem;
+  }
+}

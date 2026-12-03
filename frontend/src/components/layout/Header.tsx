@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { label: "Portfolio", href: "/portfolio" },
   { label: "AI Chat", href: "/ai-chat" },
   { label: "Account", href: "/account" },
+  { label: "Vision", href: "/vision" },
 ] as const;
 
 export function Header() {
