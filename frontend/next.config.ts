@@ -1,10 +1,9 @@
-import path from "path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  // Silence the "multiple lockfiles" warning when frontend lives inside a monorepo root.
-  outputFileTracingRoot: path.join(__dirname, ".."),
+  // Keep standalone output rooted at frontend/ inside Docker.
+  outputFileTracingRoot: __dirname,
   async rewrites() {
     return [
       {
