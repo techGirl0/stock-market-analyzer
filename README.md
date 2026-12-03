@@ -9,6 +9,11 @@ uncertainty.
 > provide personalized investment advice. Forecasts describe possible
 > scenarios, not guaranteed outcomes.
 
+## Live deployment
+
+- **Web App:** https://frontend-production-65a4088f.up.railway.app
+- **Backend API Docs (Swagger):** https://backend-production-c2361b07.up.railway.app/docs
+
 ## Product goals
 
 WolfStreet Signal is being developed as a research copilot for retail
