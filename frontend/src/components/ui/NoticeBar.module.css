@@ -2,12 +2,12 @@
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
-  border-radius: 6px;
+  background: var(--primary-soft);
+  border: 1px solid rgb(94 106 210 / 0.3);
+  border-radius: var(--radius-md);
   padding: 0.75rem 1rem;
   font-size: 0.875rem;
-  color: #0c4a6e;
+  color: var(--ink-muted);
   line-height: 1.5;
 }
 

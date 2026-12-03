@@ -20,7 +20,7 @@
   padding: 0 1.25rem;
   font-size: 0.9375rem;
   font-weight: 500;
-  background: #111;
+  background: var(--primary);
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -30,16 +30,16 @@
 }
 
 .addBtn:hover {
-  background: #333;
+  background: var(--primary-hover);
 }
 
 .banner {
   padding: 0.75rem 1rem;
-  background: #dcfce7;
-  border: 1px solid #86efac;
+  background: var(--gain-soft);
+  border: 1px solid rgb(76 183 130 / 0.3);
   border-radius: 6px;
   font-size: 0.9375rem;
-  color: #166534;
+  color: var(--gain);
 }
 
 .center {
@@ -50,5 +50,5 @@
 
 .errorText {
   font-size: 0.9375rem;
-  color: #dc2626;
+  color: var(--loss);
 }

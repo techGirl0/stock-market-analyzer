@@ -5,8 +5,8 @@
 .spinner {
   display: inline-block;
   border-radius: 50%;
-  border: 2px solid #d1d5db;
-  border-top-color: #111;
+  border: 2px solid var(--hairline-strong);
+  border-top-color: var(--primary-hover);
   animation: spin 0.65s linear infinite;
   flex-shrink: 0;
 }

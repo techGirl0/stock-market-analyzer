@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgb(0 0 0 / 0.65);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -10,7 +10,8 @@
 }
 
 .dialog {
-  background: #fff;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline-strong);
   border-radius: 10px;
   padding: 1.75rem;
   width: 100%;
@@ -26,7 +27,7 @@
 
 .body {
   font-size: 0.9375rem;
-  color: #374151;
+  color: var(--ink-muted);
 }
 
 .actions {
@@ -48,19 +49,19 @@
 }
 
 .no {
-  background: #f3f4f6;
-  color: #111;
+  background: var(--surface-3);
+  color: var(--ink);
 }
 
 .no:hover {
-  background: #e5e7eb;
+  background: var(--surface-4);
 }
 
 .yes {
-  background: #dc2626;
+  background: var(--loss);
   color: #fff;
 }
 
 .yes:hover {
-  background: #b91c1c;
+  background: #d64545;
 }

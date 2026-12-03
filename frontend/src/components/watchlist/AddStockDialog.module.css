@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgb(0 0 0 / 0.65);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -10,7 +10,8 @@
 }
 
 .dialog {
-  background: #fff;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline-strong);
   border-radius: 10px;
   padding: 1.75rem;
   width: 100%;
@@ -41,19 +42,19 @@
   font-size: 1rem;
   font-family: monospace;
   letter-spacing: 0.05em;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--hairline-strong);
   border-radius: 6px;
   outline: none;
   transition: border-color 0.15s ease;
 }
 
 .input:focus {
-  border-color: #111;
+  border-color: var(--primary-focus);
 }
 
 .error {
   font-size: 0.875rem;
-  color: #dc2626;
+  color: var(--loss);
 }
 
 .actions {
@@ -80,19 +81,19 @@
 }
 
 .cancel {
-  background: #f3f4f6;
-  color: #111;
+  background: var(--surface-3);
+  color: var(--ink);
 }
 
 .cancel:hover:not(:disabled) {
-  background: #e5e7eb;
+  background: var(--surface-4);
 }
 
 .add {
-  background: #111;
+  background: var(--primary);
   color: #fff;
 }
 
 .add:hover:not(:disabled) {
-  background: #333;
+  background: var(--primary-hover);
 }

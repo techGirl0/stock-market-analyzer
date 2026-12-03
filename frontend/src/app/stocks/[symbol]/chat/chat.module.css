@@ -1,4 +1,4 @@
-/* AI chat for one stock, in the same greyscale style as the research brief */
+/* AI chat for one stock (and the /ai-chat ticker picker), Linear style */
 
 .page {
   max-width: 48rem;
@@ -6,15 +6,16 @@
 
 .backLink {
   display: inline-block;
-  margin-bottom: 1.25rem;
-  font-weight: 600;
-  color: #555;
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-subtle);
   text-decoration: none;
+  transition: color 0.15s ease;
 }
 
 .backLink:hover {
-  color: #111;
-  text-decoration: underline;
+  color: var(--ink);
 }
 
 .titleRow {
@@ -30,13 +31,20 @@
 }
 
 .subtitle {
-  margin: 0.25rem 0 1.25rem;
-  color: #555;
+  margin: 0.5rem 0 1.5rem;
+  font-size: 0.875rem;
+  color: var(--ink-subtle);
 }
 
 .fixtureNote {
-  font-weight: 600;
-  color: #6b4a00;
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-radius: var(--radius-pill);
 }
 
 .conversation {
@@ -45,16 +53,23 @@
   margin-bottom: 1rem;
 }
 
+/* Starter questions */
+
 .starters {
   padding: 1.25rem;
-  background: #f2f2f2;
-  border: 2px dashed #333;
-  border-radius: 6px;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--edge-highlight);
 }
 
 .startersTitle {
-  font-weight: 700;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
 }
 
 .starters ul {
@@ -65,43 +80,58 @@
 
 .starterButton {
   width: 100%;
-  padding: 0.625rem 0.875rem;
-  font: inherit;
+  padding: 0.75rem 0.875rem;
+  font-size: 0.9375rem;
   text-align: left;
-  background: #fff;
-  border: 1px solid #999;
-  border-radius: 6px;
+  color: var(--ink-muted);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
   cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
-.starterButton:hover,
-.starterButton:focus-visible {
-  border-color: #1a1a1a;
+.starterButton:hover {
+  color: var(--ink);
+  background: var(--surface-3);
+  border-color: var(--hairline-strong);
 }
+
+/* Messages */
 
 .message {
   padding: 0.875rem 1rem;
-  border-radius: 6px;
+  border-radius: var(--radius-lg);
   overflow-wrap: anywhere;
 }
 
 .user {
   margin-left: 15%;
-  background: #e8e8e8;
-  border: 1px solid #bbb;
+  background: var(--surface-3);
+  border: 1px solid var(--hairline-strong);
 }
 
 .assistant {
   margin-right: 15%;
-  background: #fff;
-  border: 2px solid #999;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--edge-highlight);
 }
 
 .author {
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: #555;
   margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+}
+
+.assistant .author {
+  color: var(--primary-hover);
 }
 
 .userText {
@@ -109,8 +139,17 @@
 }
 
 .thinking {
-  color: #555;
   font-style: italic;
+  color: var(--ink-subtle);
+}
+
+.markdown {
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+
+.markdown strong {
+  color: var(--ink);
 }
 
 .markdown ul {
@@ -123,36 +162,47 @@
 
 .error {
   margin-bottom: 1rem;
-  padding: 0.875rem 1.25rem;
-  font-weight: 600;
-  color: #a40000;
-  background: #fff4f4;
-  border: 2px solid #a40000;
-  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--loss);
+  background: var(--loss-soft);
+  border: 1px solid rgb(235 87 87 / 0.3);
+  border-radius: var(--radius-md);
 }
+
+/* Composer */
 
 .form {
   display: grid;
-  gap: 0.375rem;
+  gap: 0.5rem;
 }
 
 .label {
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-muted);
 }
 
 .input {
   width: 100%;
   padding: 0.75rem;
-  font: inherit;
-  border: 2px solid #999;
-  border-radius: 6px;
+  color: var(--ink);
+  background: var(--surface-1);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
   resize: vertical;
+  transition: border-color 0.15s ease;
+}
+
+.input::placeholder {
+  color: var(--ink-tertiary);
 }
 
 .input:focus-visible {
-  border-color: #1a1a1a;
-  outline: 2px solid #1a1a1a;
-  outline-offset: 1px;
+  border-color: var(--primary-focus);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 0;
 }
 
 .formFooter {
@@ -164,44 +214,58 @@
 }
 
 .hint {
-  font-size: 0.875rem;
-  color: #666;
+  font-size: 0.8125rem;
+  color: var(--ink-tertiary);
 }
 
 .sendButton,
 .secondaryButton {
-  padding: 0.625rem 1.5rem;
-  font: inherit;
-  font-weight: 600;
-  border-radius: 6px;
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: var(--radius-md);
   cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .sendButton {
-  color: #fff;
-  background: #1a1a1a;
-  border: 2px solid #1a1a1a;
+  color: var(--on-primary);
+  background: var(--primary);
+  border: 1px solid transparent;
+}
+
+.sendButton:hover:not(:disabled) {
+  background: var(--primary-hover);
 }
 
 .sendButton:disabled {
-  background: #888;
-  border-color: #888;
+  color: var(--ink-tertiary);
+  background: var(--surface-3);
+  border-color: var(--hairline);
   cursor: not-allowed;
 }
 
 .secondaryButton {
-  color: #1a1a1a;
-  background: #fff;
-  border: 2px solid #1a1a1a;
+  color: var(--ink);
+  background: var(--surface-1);
+  border: 1px solid var(--hairline-strong);
+}
+
+.secondaryButton:hover {
+  background: var(--surface-3);
 }
 
 .disclaimer {
   margin-top: 1.25rem;
   padding: 1rem 1.25rem;
-  font-weight: 600;
-  background: #f2f2f2;
-  border: 1px solid #999;
-  border-radius: 6px;
+  font-size: 0.8125rem;
+  color: var(--ink-subtle);
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
 }
 
 @media (max-width: 600px) {

@@ -3,7 +3,7 @@
   padding: 0 1.25rem;
   font-size: 0.9375rem;
   font-weight: 500;
-  background: #111;
+  background: var(--primary);
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -12,5 +12,5 @@
 }
 
 .button:hover {
-  background: #333;
+  background: var(--primary-hover);
 }

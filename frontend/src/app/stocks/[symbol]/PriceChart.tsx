@@ -164,17 +164,27 @@ function ChartCanvas({
       if (disposed) return;
       chart = createChart(container, {
         autoSize: true,
-        layout: { background: { color: "#ffffff" }, textColor: "#333333", attributionLogo: true },
-        grid: { vertLines: { color: "#eeeeee" }, horzLines: { color: "#eeeeee" } },
-        timeScale: { timeVisible: intraday, borderColor: "#cccccc" },
-        rightPriceScale: { borderColor: "#cccccc" },
+        // Colours follow the Linear theme in globals.css (surface-1, ink-subtle, hairline, primary).
+        layout: {
+          background: { color: "transparent" },
+          textColor: "#8a8f98",
+          fontFamily: "Inter, -apple-system, Segoe UI, Roboto, sans-serif",
+          attributionLogo: true,
+        },
+        grid: { vertLines: { visible: false }, horzLines: { color: "#1c1d20" } },
+        crosshair: {
+          vertLine: { color: "#3e3e44", labelBackgroundColor: "#18191a" },
+          horzLine: { color: "#3e3e44", labelBackgroundColor: "#18191a" },
+        },
+        timeScale: { timeVisible: intraday, borderColor: "#23252a" },
+        rightPriceScale: { borderColor: "#23252a" },
         localization: { priceFormatter: (price: number) => formatPrice(String(price), currency) },
       });
       const series = chart.addSeries(AreaSeries, {
-        lineColor: "#1a1a1a",
+        lineColor: "#828fff",
         lineWidth: 2,
-        topColor: "rgba(26, 26, 26, 0.25)",
-        bottomColor: "rgba(26, 26, 26, 0.02)",
+        topColor: "rgba(94, 106, 210, 0.28)",
+        bottomColor: "rgba(94, 106, 210, 0.02)",
       });
       series.setData(
         candles.map((c) => ({

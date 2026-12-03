@@ -15,9 +15,9 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #6b7280;
+  color: var(--ink-subtle);
   padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--hairline);
 }
 
 .th.right {
@@ -25,13 +25,13 @@
 }
 
 .row:hover {
-  background: #f9fafb;
+  background: var(--surface-2);
 }
 
 .td {
   padding: 0.875rem 0.75rem;
   font-size: 0.9375rem;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--hairline);
   vertical-align: middle;
 }
 
@@ -46,27 +46,27 @@
 }
 
 .positive {
-  color: #16a34a;
+  color: var(--gain);
   font-weight: 500;
 }
 
 .negative {
-  color: #dc2626;
+  color: var(--loss);
   font-weight: 500;
 }
 
 .removeBtn {
   background: none;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--hairline);
   border-radius: 4px;
   padding: 0.25rem 0.625rem;
   font-size: 0.8125rem;
-  color: #6b7280;
+  color: var(--ink-subtle);
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .removeBtn:hover {
-  border-color: #dc2626;
-  color: #dc2626;
+  border-color: var(--loss);
+  color: var(--loss);
 }
