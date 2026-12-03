@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./Header.module.css";
@@ -20,6 +21,14 @@ export function Header() {
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link href="/" className={styles.brand}>
+          <Image
+            src="/logo-icon.png"
+            alt=""
+            width={28}
+            height={28}
+            className={styles.brandLogo}
+            priority
+          />
           WolfStreet Signal
         </Link>
         <nav className={styles.nav} aria-label="Main navigation">
