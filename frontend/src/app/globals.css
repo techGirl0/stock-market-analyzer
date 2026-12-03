@@ -39,6 +39,19 @@
   --warning: #f2c94c;
   --warning-soft: rgb(242 201 76 / 0.1);
 
+  /* Tinted borders and hovers that go with the colours above */
+  --primary-border: rgb(94 106 210 / 0.35);
+  --gain-border: rgb(76 183 130 / 0.3);
+  --loss-border: rgb(235 87 87 / 0.3);
+  --loss-hover: #d64545;
+  --warning-border: rgb(242 201 76 / 0.25);
+  --overlay: rgb(0 0 0 / 0.65);
+
+  /* Controls: one height and one transition everywhere */
+  --control-height: 44px;
+  --control-height-sm: 36px;
+  --transition-fast: 0.15s ease;
+
   /* Shape */
   --radius-xs: 4px;
   --radius-sm: 6px;
@@ -94,6 +107,18 @@ select {
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+/* One switch for every screen: people who ask for less motion get no animations or transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Layout. The bottom padding keeps the last content clear of the floating chat button. */

@@ -1,22 +1,26 @@
+/* Watchlist table, Linear style (SCRUM-133). Sits in a surface card like the other data tables. */
+
 .wrapper {
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--edge-highlight);
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 500px;
 }
 
 .th {
+  padding: 0.75rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.4px;
   text-align: left;
-  font-size: 0.8125rem;
-  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--ink-subtle);
-  padding: 0.5rem 0.75rem;
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -24,49 +28,76 @@
   text-align: right;
 }
 
+.row {
+  transition: background var(--transition-fast);
+}
+
 .row:hover {
   background: var(--surface-2);
 }
 
+.row:last-child .td {
+  border-bottom: none;
+}
+
 .td {
-  padding: 0.875rem 0.75rem;
+  padding: 0.875rem 1rem;
   font-size: 0.9375rem;
-  border-bottom: 1px solid var(--hairline);
   vertical-align: middle;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .ticker {
-  font-weight: 700;
-  font-family: monospace;
-  letter-spacing: 0.03em;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .right {
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .positive {
-  color: var(--gain);
   font-weight: 500;
+  color: var(--gain);
 }
 
 .negative {
-  color: var(--loss);
   font-weight: 500;
+  color: var(--loss);
 }
 
 .removeBtn {
-  background: none;
-  border: 1px solid var(--hairline);
-  border-radius: 4px;
   padding: 0.25rem 0.625rem;
   font-size: 0.8125rem;
   color: var(--ink-subtle);
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    background var(--transition-fast);
 }
 
 .removeBtn:hover {
-  border-color: var(--loss);
   color: var(--loss);
+  background: var(--loss-soft);
+  border-color: var(--loss-border);
+}
+
+/* Phones: drop the company name so price and change fit without sideways scrolling */
+@media (max-width: 560px) {
+  .company {
+    display: none;
+  }
+
+  .th,
+  .td {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
 }

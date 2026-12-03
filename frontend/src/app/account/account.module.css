@@ -1,12 +1,14 @@
+/* Account page, Linear style (SCRUM-133). */
+
 .page {
-  max-width: 560px;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.25rem;
+  max-width: 560px;
 }
 
 .heading {
-  margin-bottom: 0;
+  margin-bottom: 0.25rem;
 }
 
 .section {
@@ -14,48 +16,60 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 1.5rem;
+  background: var(--surface-1);
   border: 1px solid var(--hairline);
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--edge-highlight);
 }
 
 .dangerSection {
-  border-color: rgb(235 87 87 / 0.4);
-  background: var(--loss-soft);
+  background: linear-gradient(var(--loss-soft), var(--loss-soft)), var(--surface-1);
+  border-color: var(--loss-border);
 }
 
 .sectionHeading {
-  margin-bottom: 0.25rem;
+  font-size: 1.125rem;
 }
 
-.dangerText {
+.text {
   font-size: 0.9375rem;
   color: var(--ink-subtle);
 }
 
 .button {
+  display: inline-flex;
   align-self: flex-start;
-  height: 40px;
-  padding: 0 1.25rem;
-  font-size: 0.9375rem;
+  align-items: center;
+  height: var(--control-height-sm);
+  padding: 0 1rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  background: var(--primary);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .button:hover {
-  background: var(--primary-hover);
+  background: var(--surface-3);
+}
+
+.button:active {
+  transform: scale(0.98);
 }
 
 .dangerButton {
+  color: var(--on-primary);
   background: var(--loss);
+  border-color: transparent;
 }
 
 .dangerButton:hover {
-  background: #d64545;
+  background: var(--loss-hover);
 }
 
 .confirm {
@@ -72,6 +86,11 @@
 
 .confirmButtons {
   display: flex;
-  gap: 0.75rem;
   flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.errorText {
+  font-size: 0.875rem;
+  color: var(--loss);
 }

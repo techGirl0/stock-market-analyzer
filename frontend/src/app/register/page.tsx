@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/context";
-import styles from "./register.module.css";
+import styles from "@/components/auth/AuthForm.module.css";
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -43,7 +43,10 @@ export default function RegisterPage() {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        <h1 className={styles.heading}>Create account</h1>
+        <div className={styles.intro}>
+          <h1 className={styles.heading}>Create account</h1>
+          <p className={styles.subtitle}>Free. You need one for your watchlist and the AI chat.</p>
+        </div>
         <form onSubmit={handleSubmit} noValidate>
           <div className={styles.field}>
             <label htmlFor="email" className={styles.label}>

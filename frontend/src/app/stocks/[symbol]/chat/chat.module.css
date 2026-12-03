@@ -11,7 +11,7 @@
   font-weight: 500;
   color: var(--ink-subtle);
   text-decoration: none;
-  transition: color 0.15s ease;
+  transition: color var(--transition-fast);
 }
 
 .backLink:hover {
@@ -89,9 +89,9 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .starterButton:hover {
@@ -167,7 +167,7 @@
   font-weight: 500;
   color: var(--loss);
   background: var(--loss-soft);
-  border: 1px solid rgb(235 87 87 / 0.3);
+  border: 1px solid var(--loss-border);
   border-radius: var(--radius-md);
 }
 
@@ -192,7 +192,7 @@
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-md);
   resize: vertical;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--transition-fast);
 }
 
 .input::placeholder {
@@ -227,8 +227,8 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
+    background var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .sendButton {

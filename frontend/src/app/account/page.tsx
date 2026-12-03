@@ -23,14 +23,15 @@ function AccountContent() {
 
       <section className={styles.section}>
         <h2 className={styles.sectionHeading}>Session</h2>
-        <button onClick={() => void logout()} className={styles.button}>
+        <p className={styles.text}>Sign out of WolfStreet Signal on this device.</p>
+        <button type="button" onClick={() => void logout()} className={styles.button}>
           Sign out
         </button>
       </section>
 
       <section className={`${styles.section} ${styles.dangerSection}`}>
         <h2 className={styles.sectionHeading}>Danger zone</h2>
-        <p className={styles.dangerText}>
+        <p className={styles.text}>
           Permanently delete your account and all associated data.
         </p>
         {!confirmDelete ? (
@@ -62,7 +63,7 @@ function AccountContent() {
           </div>
         )}
         {deleteError && (
-          <p className={styles.dangerText} role="alert">
+          <p className={styles.errorText} role="alert">
             {deleteError}
           </p>
         )}

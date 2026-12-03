@@ -3,8 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/context";
-import { Spinner } from "@/components/ui/Spinner";
-import styles from "./AuthGuard.module.css";
+import { LoadingState } from "@/components/feedback/LoadingState";
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
@@ -17,11 +16,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   }, [isAuthenticated, isLoading, router]);
 
   if (isLoading) {
-    return (
-      <div className={styles.center}>
-        <Spinner size="lg" />
-      </div>
-    );
+    return <LoadingState label="Checking your session…" />;
   }
 
   if (!isAuthenticated) return null;

@@ -58,7 +58,7 @@
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--edge-highlight);
-  transition: border-color 0.15s ease;
+  transition: border-color var(--transition-fast);
 }
 
 .searchInput::placeholder {
@@ -85,8 +85,8 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
+    background var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .primaryButton {
@@ -283,7 +283,7 @@
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
   box-shadow: var(--edge-highlight);
-  transition: border-color 0.15s ease;
+  transition: border-color var(--transition-fast);
 }
 
 .card:has(.cardLink):hover {

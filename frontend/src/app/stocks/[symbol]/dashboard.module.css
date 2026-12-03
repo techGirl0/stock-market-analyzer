@@ -11,7 +11,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  transition: color 0.15s ease;
+  transition: color var(--transition-fast);
 }
 
 .backLink:hover {
@@ -101,7 +101,7 @@
   font-weight: 500;
   color: var(--warning);
   background: var(--warning-soft);
-  border: 1px solid rgb(242 201 76 / 0.25);
+  border: 1px solid var(--warning-border);
   border-radius: var(--radius-pill);
 }
 
@@ -157,8 +157,8 @@
   border-radius: var(--radius-pill);
   cursor: pointer;
   transition:
-    color 0.15s ease,
-    background 0.15s ease;
+    color var(--transition-fast),
+    background var(--transition-fast);
 }
 
 .rangeButton:hover {
@@ -307,8 +307,8 @@
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-md);
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
+    background var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .watchlistButton:hover {

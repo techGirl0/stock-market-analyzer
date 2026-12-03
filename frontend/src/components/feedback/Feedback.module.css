@@ -42,7 +42,7 @@
 
 .boxError {
   background: linear-gradient(var(--loss-soft), var(--loss-soft)), var(--surface-1);
-  border-color: rgb(235 87 87 / 0.3);
+  border-color: var(--loss-border);
 }
 
 .title {
@@ -80,8 +80,8 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
+    background var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .button {

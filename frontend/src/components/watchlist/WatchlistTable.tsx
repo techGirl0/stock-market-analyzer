@@ -16,7 +16,7 @@ export function WatchlistTable({ items, onRemove }: WatchlistTableProps) {
         <thead>
           <tr>
             <th className={styles.th}>Ticker</th>
-            <th className={styles.th}>Company</th>
+            <th className={`${styles.th} ${styles.company}`}>Company</th>
             <th className={`${styles.th} ${styles.right}`}>Price</th>
             <th className={`${styles.th} ${styles.right}`}>Change</th>
             <th className={styles.th} aria-label="Actions" />
@@ -28,7 +28,7 @@ export function WatchlistTable({ items, onRemove }: WatchlistTableProps) {
             return (
               <tr key={item.id} className={styles.row}>
                 <td className={`${styles.td} ${styles.ticker}`}>{item.symbol}</td>
-                <td className={styles.td}>{item.name}</td>
+                <td className={`${styles.td} ${styles.company}`}>{item.name}</td>
                 <td className={`${styles.td} ${styles.right}`}>
                   {formatPrice(item.price)}
                 </td>

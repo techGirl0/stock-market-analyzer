@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/context";
-import styles from "./login.module.css";
+import styles from "@/components/auth/AuthForm.module.css";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -34,7 +34,10 @@ export default function LoginPage() {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        <h1 className={styles.heading}>Sign in</h1>
+        <div className={styles.intro}>
+          <h1 className={styles.heading}>Sign in</h1>
+          <p className={styles.subtitle}>Welcome back to WolfStreet Signal.</p>
+        </div>
         <form onSubmit={handleSubmit} noValidate>
           <div className={styles.field}>
             <label htmlFor="email" className={styles.label}>

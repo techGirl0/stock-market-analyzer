@@ -7,12 +7,13 @@ import { WatchlistTable } from "@/components/watchlist/WatchlistTable";
 import { AddStockDialog } from "@/components/watchlist/AddStockDialog";
 import { RemoveConfirmDialog } from "@/components/watchlist/RemoveConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Spinner } from "@/components/ui/Spinner";
+import { LoadingState } from "@/components/feedback/LoadingState";
+import { MessageBox } from "@/components/feedback/MessageBox";
 import { useWatchlist, type EnrichedItem } from "@/lib/hooks/useWatchlist";
 import styles from "./watchlist.module.css";
 
 function WatchlistContent() {
-  const { items, isLoading, error, addItem, removeItem } = useWatchlist();
+  const { items, isLoading, error, addItem, removeItem, refresh } = useWatchlist();
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [pendingRemove, setPendingRemove] = useState<EnrichedItem | null>(null);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
@@ -45,18 +46,18 @@ function WatchlistContent() {
   }
 
   if (isLoading) {
-    return (
-      <div className={styles.center}>
-        <Spinner size="lg" />
-      </div>
-    );
+    return <LoadingState label="Loading your watchlist…" />;
   }
 
   if (error) {
     return (
-      <div className={styles.center}>
-        <p className={styles.errorText}>{error}</p>
-      </div>
+      <MessageBox
+        variant="error"
+        title="Your watchlist could not be loaded"
+        message={error}
+        actionLabel="Try again"
+        onAction={refresh}
+      />
     );
   }
 
@@ -118,7 +119,7 @@ export default function WatchlistPage() {
   return (
     <AuthGuard>
       {/* useSearchParams needs a Suspense boundary during static rendering. */}
-      <Suspense fallback={<Spinner size="lg" />}>
+      <Suspense fallback={<LoadingState label="Loading your watchlist…" />}>
         <WatchlistContent />
       </Suspense>
     </AuthGuard>

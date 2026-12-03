@@ -23,11 +23,11 @@
   border-radius: var(--radius-pill);
   box-shadow:
     0 8px 24px rgb(0 0 0 / 0.5),
-    0 0 0 1px rgb(94 106 210 / 0.35);
+    0 0 0 1px var(--primary-border);
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    transform 0.15s ease;
+    background var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .launcher:hover {
@@ -164,8 +164,8 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   transition:
-    color 0.15s ease,
-    background 0.15s ease;
+    color var(--transition-fast),
+    background var(--transition-fast);
 }
 
 .iconButton:hover {
@@ -212,9 +212,9 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .starter:hover {
@@ -236,7 +236,7 @@
   align-self: flex-end;
   color: var(--ink);
   background: var(--primary-soft);
-  border: 1px solid rgb(94 106 210 / 0.35);
+  border: 1px solid var(--primary-border);
   border-bottom-right-radius: var(--radius-xs);
 }
 
@@ -312,7 +312,7 @@
   font-size: 0.8125rem;
   color: var(--loss);
   background: var(--loss-soft);
-  border: 1px solid rgb(235 87 87 / 0.3);
+  border: 1px solid var(--loss-border);
   border-radius: var(--radius-md);
 }
 
@@ -327,7 +327,7 @@
   background: var(--canvas);
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-lg);
-  transition: border-color 0.15s ease;
+  transition: border-color var(--transition-fast);
 }
 
 .composer:focus-within {
@@ -368,7 +368,7 @@
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background var(--transition-fast);
 }
 
 .sendButton:hover:not(:disabled) {
@@ -427,7 +427,7 @@
   text-decoration: none;
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background var(--transition-fast);
 }
 
 .primaryButton {

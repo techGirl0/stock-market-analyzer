@@ -134,8 +134,8 @@
   border-radius: var(--radius-pill);
   cursor: pointer;
   transition:
-    color 0.15s ease,
-    background 0.15s ease;
+    color var(--transition-fast),
+    background var(--transition-fast);
 }
 
 .horizonButton:hover {

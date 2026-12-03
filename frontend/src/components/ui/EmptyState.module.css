@@ -1,3 +1,5 @@
+/* Shared empty state: same card family as MessageBox, with a dashed edge for "nothing here yet". */
+
 .root {
   display: flex;
   flex-direction: column;
@@ -5,20 +7,25 @@
   gap: 0.5rem;
   padding: 3rem 1.5rem;
   text-align: center;
+  background: var(--surface-1);
+  border: 1px dashed var(--hairline-strong);
+  border-radius: var(--radius-lg);
 }
 
 .title {
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: -0.2px;
   color: var(--ink);
 }
 
 .description {
-  font-size: 0.9375rem;
+  max-width: 44ch;
+  font-size: 0.875rem;
+  line-height: 1.55;
   color: var(--ink-subtle);
-  max-width: 32ch;
 }
 
 .action {
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
 }

@@ -3,7 +3,7 @@
   align-items: flex-start;
   gap: 0.5rem;
   background: var(--primary-soft);
-  border: 1px solid rgb(94 106 210 / 0.3);
+  border: 1px solid var(--primary-border);
   border-radius: var(--radius-md);
   padding: 0.75rem 1rem;
   font-size: 0.875rem;
