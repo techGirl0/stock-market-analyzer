@@ -32,14 +32,13 @@
   white-space: nowrap;
 }
 
-/* Brand mark: the one permanent use of the lavender accent */
-.brand::before {
-  content: "";
-  width: 18px;
-  height: 18px;
+/* Brand mark: replaced by the actual logo image */
+.brandLogo {
+  display: block;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-xs);
-  background: linear-gradient(135deg, var(--primary-hover), var(--primary));
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08) inset;
+  flex-shrink: 0;
 }
 
 .brand:hover {
