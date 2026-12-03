@@ -18,7 +18,8 @@
 }
 
 .form:focus-within {
-  border-color: var(--hairline-strong);
+  border-color: var(--primary-border);
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 .input {
