@@ -19,7 +19,7 @@ export function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link href="/search" className={styles.brand}>
+        <Link href="/" className={styles.brand}>
           WolfStreet Signal
         </Link>
         <nav className={styles.nav} aria-label="Main navigation">
