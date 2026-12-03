@@ -57,7 +57,7 @@ The stock market analysis application (*WolfStreet Signal*) supports the explora
 | **Portfolios** | Create/view personal portfolio + live value (`FUNC-22`, `FUNC-25`) | **Next Semester (Backend API done; UI Next Semester):** `/api/v1/portfolios` CRUD, `yfinance` valuation, `pytest` & Behave BDD shipped; `/portfolio` frontend UI moved to Next Semester (`SCRUM-105`). |
 | **Research Brief, Risk & Forecasts** | Structured brief (`FUNC-15`–`FUNC-19`); risk & forecasts originally deferred | **Exceeded MVP:** Structured brief (`POST /api/v1/instruments/{symbol}/brief`), **PDF export** (`/brief/pdf`), **composite risk score** (`risk-v2`), **volatility & 1y/3y/5y lognormal scenario forecasts** (`forecast-v2`), and plain-English AI explainers shipped on backend + `/stocks/[symbol]/brief`. |
 | **AI Research Chat** | Optional Q&A without advice (`FUNC-20`) | **Delivered:** Grounded Q&A with advice-refusal guardrails and untrusted-data framing (`GroqLLMConnector` + `DisabledLLMConnector`) on backend + `/ai-chat` and `/stocks/[symbol]/chat`. |
-| **Sprint 9 User-Facing Surfaces** | Not in original MVP (`SCRUM-130`–`133`) | **Partial:** Vision page (`/vision`, `SCRUM-130`) shipped; dedicated Landing page (`/`, `SCRUM-131/132`) and always-available floating AI chat widget (`SCRUM-133`) are planned for Sprint 9 completion. |
+| **Sprint 9 User-Facing Surfaces** | Not in original MVP (`SCRUM-130`–`133`) | **Delivered:** Vision page (`/vision`, `SCRUM-130`), dedicated Landing page (`/`, `SCRUM-131`) and always-available floating AI chat widget (`SCRUM-132`) all shipped in Sprint 9, plus a UI polish pass across screens (`SCRUM-133`). |
 | **Frontend Web App & Cloud Hosting** | Planned Next.js UI + Docker | **Delivered:** Full Next.js 15 Linear-themed dark UI with typed `openapi-fetch` client, runtime `/api/*` proxy middleware, PostgreSQL 18, and live Railway deployment. |
 
 The next-semester roadmap covers remaining UI/pipeline work (`Manage portfolios` UI, `Manage price alerts` UI, `View event-driven news feed`) and five newly planned enhancements: **AI learning** (`FUNC-29`), **backtest implementation** (`FUNC-28`), **candlestick graph** (`FUNC-27`), **mobile support** (`USE-10`), and **graphical UI with motions/animations** (`USE-11`). Administration use cases (`Manage LLM`, `Manage API for Stocks`) remain deferred.
@@ -133,8 +133,8 @@ The use-case diagram provides a high-level view of user goals. Section 3.1 and S
 | View volatility forecasts | Done (Yellow) | Calculate and display statistical expected price-movement ranges (`forecast-v2`) with assumptions and non-prediction disclaimers. | FUNC-18, FUNC-19 |
 | Run long-term scenario analysis | Done (Yellow) | Present illustrative bear/base/bull lognormal scenarios across 1y, 3y, and 5y horizons with stated assumptions. | FUNC-18, FUNC-19 |
 | Vision page (`SCRUM-130`) | Scope addition — Shipped | Dedicated `/vision` page presenting product mission, architecture diagrams, UI mockups, and roadmap. | FUNC-30 |
-| Landing page (`SCRUM-131/132`) | Scope addition — Sprint 9 planned | Entry landing page at `/` introducing the platform (currently `/` redirects to `/search`). | FUNC-31 |
-| Always-available AI chat widget (`SCRUM-133`) | Scope addition — Sprint 9 planned | Persistent floating chat launcher across application pages (currently `/ai-chat` & `/stocks/[symbol]/chat` pages exist). | FUNC-32 |
+| Landing page (`SCRUM-131`) | Scope addition — Shipped | Entry landing page at `/` introducing the platform and guiding users to search, vision, and authentication. | FUNC-31 |
+| Always-available AI chat widget (`SCRUM-132`) | Scope addition — Shipped | Persistent floating chat launcher on every page (bottom-left), reusing the chat endpoint, guardrails and SafeMarkdown rendering. | FUNC-32 |
 | Manage portfolios | Next Semester (Blue — Backend shipped, UI Next Semester) | Backend CRUD (`/api/v1/portfolios`), live `yfinance` valuation, `pytest`, and Behave BDD are shipped; `/portfolio` frontend UI is moved to Next Semester (`SCRUM-105`). | FUNC-22, FUNC-25, REL-1 |
 | Manage price alerts | Next Semester (Blue — Backend shipped, UI pending) | Backend `/api/v1/alerts` CRUD & idempotent worker (`workers/alerts.py`) are implemented; frontend UI & scheduled notifications are planned for next semester. | FUNC-23–FUNC-25 |
 | View event-driven news feed | Next Semester (Blue) | Dedicated event-driven and impact-ranked news feed across watchlisted instruments. | FUNC-10–FUNC-14 |
@@ -224,8 +224,8 @@ The system shall provide the following functional capabilities.
 | ID | Requirement | Status / Trace |
 | --- | --- | --- |
 | FUNC-30 | The system shall provide a public Vision page explaining the platform's mission, architecture, mockups, and semester roadmap (`SCRUM-130`). | **Shipped** — `/vision` (`frontend/src/app/vision/page.tsx`) |
-| FUNC-31 | The system shall provide a dedicated landing page at `/` introducing WolfStreet Signal and guiding users to search, vision, and authentication (`SCRUM-131` / `SCRUM-132`). | **Planned (Sprint 9)** — `/` currently redirects to `/search` (`frontend/src/app/page.tsx`) |
-| FUNC-32 | The system shall provide an always-available AI chat widget accessible across application views (`SCRUM-133`). | **Planned (Sprint 9)** — Dedicated `/ai-chat` and `/stocks/[symbol]/chat` pages are shipped; persistent global widget is in Sprint 9 scope |
+| FUNC-31 | The system shall provide a dedicated landing page at `/` introducing WolfStreet Signal and guiding users to search, vision, and authentication (`SCRUM-131`). | **Shipped** — landing page at `/` (`frontend/src/app/page.tsx`) |
+| FUNC-32 | The system shall provide an always-available AI chat widget accessible across application views (`SCRUM-132`). | **Shipped** — floating widget on every page (bottom-left); the dedicated `/ai-chat` and `/stocks/[symbol]/chat` pages also remain |
 
 ### 3.2 Usability
 
