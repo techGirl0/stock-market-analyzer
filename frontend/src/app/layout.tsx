@@ -21,10 +21,15 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body>
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <AuthProvider>
           <Header />
-          <main className="main-content">{children}</main>
-          {/* SCRUM-132: always-available AI chat, bottom-left on every page */}
+          <main id="main-content" className="main-content">{children}</main>
+          <footer className="site-footer">
+            <p>WolfStreet Signal — market data for educational purposes only. Not investment advice.</p>
+          </footer>
           <ChatWidget />
         </AuthProvider>
       </body>

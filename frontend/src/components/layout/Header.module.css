@@ -46,6 +46,12 @@
   color: var(--ink);
 }
 
+.brand:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 .nav {
   display: flex;
   align-items: center;
@@ -65,6 +71,13 @@
 }
 
 .navLink:hover {
+  color: var(--ink);
+}
+
+.navLink:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 4px;
   color: var(--ink);
 }
 

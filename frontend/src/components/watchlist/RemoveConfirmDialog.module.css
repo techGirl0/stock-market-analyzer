@@ -65,6 +65,11 @@
   background: var(--surface-3);
 }
 
+.no:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
 .yes {
   color: var(--on-primary);
   background: var(--loss);
@@ -73,4 +78,9 @@
 
 .yes:hover {
   background: var(--loss-hover);
+}
+
+.yes:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }

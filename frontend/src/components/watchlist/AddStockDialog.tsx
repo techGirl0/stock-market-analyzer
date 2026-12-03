@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./AddStockDialog.module.css";
 
 interface AddStockDialogProps {
@@ -10,10 +10,42 @@ interface AddStockDialogProps {
   initialSymbol?: string;
 }
 
+const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
+
 export function AddStockDialog({ onAdd, onClose, initialSymbol }: AddStockDialogProps) {
   const [symbol, setSymbol] = useState(initialSymbol ?? "");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // Restore focus to whatever triggered the dialog when it closes.
+  useEffect(() => {
+    const trigger = document.activeElement as HTMLElement | null;
+    return () => { trigger?.focus(); };
+  }, []);
+
+  // Trap focus inside the dialog and handle Escape.
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (!el) return;
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") { onClose(); return; }
+      if (e.key !== "Tab") return;
+      const nodes = Array.from(el!.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (!nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+      } else {
+        if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -34,9 +66,15 @@ export function AddStockDialog({ onAdd, onClose, initialSymbol }: AddStockDialog
   }
 
   return (
-    <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Add stock">
+    <div
+      className={styles.overlay}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-stock-title"
+      ref={dialogRef}
+    >
       <div className={styles.dialog}>
-        <h2 className={styles.heading}>Add stock</h2>
+        <h2 id="add-stock-title" className={styles.heading}>Add stock</h2>
         <form onSubmit={handleSubmit}>
           <div className={styles.field}>
             <label htmlFor="ticker" className={styles.label}>
