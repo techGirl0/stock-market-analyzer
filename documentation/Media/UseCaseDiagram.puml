@@ -25,7 +25,7 @@ package "Administration" {
 }
 
 package "Market & Watchlists" {
-  usecase "Manage portfolios\n" as UC_Portfolios #FFF59D
+  usecase "Manage portfolios\n" as UC_Portfolios #BBDEFB
   usecase "Manage watchlists" as UC_Watchlists #FFF59D
   usecase "Manage price alerts\n" as UC_Alerts #BBDEFB
   usecase "Search tickers" as UC_Search #FFF59D

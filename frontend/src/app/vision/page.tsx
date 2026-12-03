@@ -53,10 +53,10 @@ const DONE_NOW = [
   "Research briefs with sources",
   "Composite risk score, volatility forecasts and long-term scenarios",
   "Watchlists and the AI research assistant",
-  "Portfolios (the portfolio screen is still being built)",
 ];
 
 const NEXT_SEMESTER = [
+  "Portfolios (backend API ready; portfolio UI planned for next semester)",
   "Price alerts with in-app notifications",
   "An event-driven, impact-ranked news feed",
   "Interactive candlestick charts",
@@ -182,7 +182,7 @@ export default function VisionPage() {
             <p className={styles.body}>
               Guests can search stocks, generate research briefs, view risk, volatility and
               scenario analysis, and chat with the AI assistant. With an account, users also
-              manage watchlists and portfolios.
+              manage watchlists (and personal portfolios are planned for next semester).
             </p>
             <ul className={styles.legend} aria-label="Diagram colour legend">
               <li>
@@ -210,7 +210,7 @@ export default function VisionPage() {
               <a href={useCaseDiagram.src} target="_blank" rel="noopener noreferrer">
                 <Image
                   src={useCaseDiagram}
-                  alt="Use case diagram with three actors: Admin, Authenticated User and Guest User. Done this semester (yellow): register, log in, log out and delete account; search tickers; manage watchlists and portfolios; chat with the AI bot; generate a structured research brief; view volatility forecasts, the composite risk score and long-term scenario analysis. Planned for next semester (blue): manage price alerts, candlestick graph, event-driven news feed, AI learning and adaptive models, backtest evaluation, graphical UI and motion effects, and mobile support. Deferred (grey): managing the LLM and the stock data API."
+                  alt="Use case diagram with three actors: Admin, Authenticated User and Guest User. Done this semester (yellow): register, log in, log out and delete account; search tickers; manage watchlists; chat with the AI bot; generate a structured research brief; view volatility forecasts, the composite risk score and long-term scenario analysis. Planned for next semester (blue): manage portfolios, manage price alerts, candlestick graph, event-driven news feed, AI learning and adaptive models, backtest evaluation, graphical UI and motion effects, and mobile support. Deferred (grey): managing the LLM and the stock data API."
                   sizes="(max-width: 860px) 100vw, 420px"
                   className={styles.image}
                 />
@@ -237,7 +237,7 @@ export default function VisionPage() {
         <p className={`${styles.body} ${styles.sectionIntro}`}>
           These are the original wireframes the screens were designed from. The live app has since
           moved to the dark design you are looking at now, but the structure stayed the same. The
-          portfolio screen is still being built.
+          portfolio screen is planned for next semester.
         </p>
         <div className={styles.gallery}>
           {MOCKUPS.map((m) => (

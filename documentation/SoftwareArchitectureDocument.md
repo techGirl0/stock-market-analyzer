@@ -46,9 +46,9 @@ It defines the architectural design, framework choices, logical structure, deplo
 
 ### 1.2 Scope
 
-This document describes the current implementation: a FastAPI REST backend and a Next.js frontend. The backend implements authentication, instruments, watchlists, portfolios, alerts, research briefs, chat, and analysis; the frontend provides search, stock dashboard and research brief screens (with risk and forecast panels); the watchlist, portfolio and AI chat pages are still placeholders.
+This document describes the current implementation on `main`: a FastAPI REST backend and a Next.js 15 frontend deployed on Railway (`https://frontend-production-65a4088f.up.railway.app`). The backend implements authentication (including account deletion), instruments, watchlists, portfolios, alerts, research briefs (including PDF export), chat, and analysis (`risk-v2`, `forecast-v2`); the frontend provides Linear-themed dark UI screens for search, stock dashboard, research brief (with `RiskPanel`, `ForecastPanel`, and GFM tables), AI chat (`/ai-chat`, `/stocks/[symbol]/chat`), watchlist CRUD (`/watchlist`), authentication (`/login`, `/register`, `/account`), and Vision (`/vision`, `SCRUM-130`).
 
-The frontend is in progress and consumes the backend through a generated typed API client. Features from the longer-term vision (news intelligence pipeline, Redis Streams, TimescaleDB, and pgvector) are outside the current scope and not covered in this document.
+The `/portfolio` page (`SCRUM-105`) and alerts UI are moved to the Next Semester roadmap alongside the Sprint 9 landing page (`/`) and floating chat widget (`SCRUM-133`). Features from the next-semester roadmap (portfolio UI, price alerts UI, candlestick graph, backtest evaluation, AI learning, event-driven news feed, Redis Streams, TimescaleDB, and pgvector) are outside the current scope unless noted otherwise.
 
 ### 1.3 Definitions, Acronyms and Abbreviations
 
@@ -71,7 +71,8 @@ The frontend is in progress and consumes the backend through a generated typed A
 
 | Title | Date | Publishing organization |
 |---|:---:|---|
-| [Stock Market Analyzer SRS](SoftwareRequirementsSpecification.md) | 2026-11-22 | WolfStreet Signal Team |
+| [Stock Market Analyzer SRS](SoftwareRequirementsSpecification.md) | 2026-12-03 | WolfStreet Signal Team |
+| [Live Deployment (Railway)](https://frontend-production-65a4088f.up.railway.app) | Live | WolfStreet Signal Team |
 | [WolfStreet Signal Blog](https://wolfstreeetsignalblog.wordpress.com/) | Ongoing | WolfStreet Signal Team |
 | [FastAPI Documentation](https://fastapi.tiangolo.com/) | Ongoing | Tiangolo / FastAPI community |
 | [SQLAlchemy Documentation](https://docs.sqlalchemy.org/) | Ongoing | SQLAlchemy community |
@@ -130,7 +131,7 @@ generated from it.
 | **Model**: entities | `backend/app/models/` | SQLAlchemy 2.0 ORM (Alembic migrations; PostgreSQL in Compose/CI, SQLite by default locally) | `User`, `RefreshToken`, `Watchlist`, `WatchlistItem`, `Portfolio`, `PortfolioHolding`, `PriceAlert`, `AlertDelivery` |
 | **Model**: business logic | `backend/app/services/` | Plain Python classes; `WatchlistService`, `PortfolioService` and `AlertService` use **FastCRUD** | `WatchlistService` enforces ownership, normalises symbols, validates tickers and rejects duplicate symbols; `AuthService` handles registration and login |
 | **Model**: external data | `backend/app/connectors/` | Adapter interface (`MarketDataConnector`) with yfinance and demo implementations | Used by `InstrumentService` to check that a ticker exists |
-| **View** | `backend/app/schemas/` + Next.js frontend | Pydantic schemas define the JSON contract; Next.js/React render it | `WatchlistCreate`, `WatchlistItemCreate` (input) and `Watchlist`, `WatchlistItem` (output). The Next.js watchlist screen (SCRUM-103) is still a placeholder. |
+| **View** | `backend/app/schemas/` + Next.js frontend | Pydantic schemas define the JSON contract; Next.js/React render it | `WatchlistCreate`, `WatchlistItemCreate` (input) and `Watchlist`, `WatchlistItem` (output), rendered by the `/watchlist` UI. (Only `/portfolio` remains a placeholder.) |
 
 **Which MVC type, and why:**
 
@@ -166,11 +167,15 @@ through the backend service and connector layers.
 
 ### 2.4 Frontend MVC (Next.js)
 
-The Next.js + React + TypeScript frontend consumes the FastAPI backend over
-REST. Its implemented screens are search, the stock dashboard and the research
-brief (with risk and forecast panels). The watchlist (SCRUM-103), portfolio
-(SCRUM-105) and AI chat pages exist only as placeholders so far. The client uses the generated OpenAPI types and
-`openapi-fetch` for typed API requests.
+The Next.js 15 + React 19 + TypeScript frontend consumes the FastAPI backend over
+REST using generated OpenAPI types and `openapi-fetch`, with `frontend/src/middleware.ts`
+proxying `/api/*` at runtime to `BACKEND_INTERNAL_URL`. Shipped screens cover
+search (`/search`), stock dashboard (`/stocks/[symbol]`), research brief with
+risk and forecast panels (`/stocks/[symbol]/brief`), AI chat (`/ai-chat` and
+`/stocks/[symbol]/chat`), watchlist CRUD (`/watchlist`), accounts (`/login`,
+`/register`, `/account`), and Vision (`/vision`, `SCRUM-130`). Portfolio UI (`/portfolio`,
+`SCRUM-105`) and price alerts UI are scheduled for next semester (backend APIs are already implemented); Sprint 9 adds the landing page
+(`/`) and persistent floating chat widget (`SCRUM-133`).
 
 | MVC Concern | Frontend Role |
 |---|---|
@@ -193,11 +198,11 @@ The full technology stack is documented in [SRS Section 2.3](SoftwareRequirement
 |---|---|---|
 | **Backend framework** | Python 3.13 · FastAPI · Uvicorn · Pydantic | REST API, request routing, data validation |
 | **ORM / migrations** | SQLAlchemy 2.0 (async) · Alembic | Persistence and schema versioning for all domains |
-| **Frontend (in progress)** | Next.js · React · TypeScript | SPA client consuming the REST API |
+| **Frontend** | Next.js 15 · React 19 · TypeScript | SPA client consuming the REST API (`openapi-fetch` + runtime `/api/*` middleware proxy) |
 | **AI prototype** | Python · Streamlit | Standalone AI analysis and chat interface (removed 2026-11-26, see section 5.2) |
-| **Databases** | PostgreSQL (Docker Compose, CI) · SQLite via `aiosqlite` (default `DATABASE_URL` for local runs without Docker) | Persistence for identity and financial data through the same SQLAlchemy models and Alembic migrations |
-| **Containerisation** | Docker · Docker Compose | Local development and production deployment |
-| **CI** | GitHub Actions | Automated lint, type-check, test, and audit |
+| **Databases** | PostgreSQL 17/18 (Docker Compose, CI, Railway) · SQLite via `aiosqlite` (default `DATABASE_URL` for local runs without Docker) | Persistence for identity and financial data through the same SQLAlchemy models and Alembic migrations |
+| **Containerisation & Hosting** | Docker · Docker Compose · Railway | Local multi-container dev (`postgres`, `backend`, `frontend`) and live cloud deployment |
+| **CI** | GitHub Actions | `ruff`, `mypy`, `pytest` (with Postgres 17.5), OpenAPI diff, `behave` BDD, `pip-audit`, `gitleaks`, and frontend `lint`/`type-check`/`build` |
 
 ### Goals
 
@@ -213,7 +218,7 @@ The full technology stack is documented in [SRS Section 2.3](SoftwareRequirement
 - Python 3.13 with FastAPI (backend); Next.js + React + TypeScript (frontend).
 - SQLAlchemy is the persistence layer. The default local `DATABASE_URL` uses SQLite; Docker Compose and CI use PostgreSQL. Alembic manages versioned schema migrations (SRS SUP-8).
 - No real-money trading, personalized investment recommendations, or financial advice output — enforced at both the LLM connector level and the application layer.
-- Target environments: local development with Docker Compose; production deployment with Docker + Nginx.
+- Target environments: local development (no-Docker or Docker Compose with `postgres` + `backend` + `frontend`); live cloud deployment on Railway (with `docker-compose.yml` also supporting VPS + Nginx).
 - Team size is small; frameworks and tooling are chosen to minimize operational overhead.
 
 ---
@@ -228,13 +233,14 @@ This view illustrates the actors and use cases of the Stock Market Analyzer, sho
 
 | Domain | Use Cases | Status |
 |---|---|---|
-| **Authentication** | Register · Login · Logout · Refresh Token · Delete Account | Implemented |
-| **Instruments** | Search for a Stock · View Quote · View Price History | Implemented |
-| **Watchlists** | Add Stock · Remove Stock · List Stocks | Implemented |
-| **Portfolios** | Create Portfolio · Add Holding · View Portfolio | Implemented |
-| **Alerts** | Create Alert · Delete Alert · List Alerts · Evaluate Alerts | Implemented |
-| **Research** | Research Brief · Chat with AI | Implemented |
-| **Analysis** | Risk Score · Volatility Forecast | Implemented |
+| **Authentication** | Register · Login · Logout · Refresh Token · Delete Account | Implemented (Backend + Frontend + BDD) |
+| **Instruments** | Search for a Stock · View Quote · View Price History · View News | Implemented (Backend + Frontend + BDD) |
+| **Watchlists** | Add Stock · Remove Stock · List Stocks | Implemented (Backend + Frontend + BDD) |
+| **Portfolios** | Create Portfolio · Add Holding · View Portfolio | Implemented in Backend + BDD (`/portfolio` UI moved to Next Semester) |
+| **Alerts** | Create Alert · Delete Alert · List Alerts · Evaluate Alerts | Implemented in Backend (`alerts.py` + `workers/alerts.py`; UI Next Semester) |
+| **Research** | Research Brief (+ PDF Export) · Chat with AI | Implemented (Backend + Frontend + BDD) |
+| **Analysis** | Risk Score (`risk-v2`) · Volatility Forecast & Scenario Analysis (`forecast-v2`) | Implemented (Backend + Brief Panels + BDD) |
+| **Sprint 9 Surfaces** | Vision Page (`SCRUM-130`) · Landing Page (`SCRUM-131/132`) · Global Chat Widget (`SCRUM-133`) | Vision Implemented; Landing & Widget Planned (Sprint 9) |
 
 ---
 
@@ -367,7 +373,7 @@ Owns configuration, security primitives, persistence bootstrapping, error catalo
 | `security.py` | Argon2 password hashing, JWT creation/validation (`HS256`), refresh token generation (UUID hex). |
 | `database.py` | SQLAlchemy async engine + `AsyncSession` factory; used by all persistent services and the alert worker via DI. (The former raw-`sqlite3` `Database` class in `db.py` was deleted in SCRUM-68.) |
 | `errors.py` | `BackendError` (single typed exception class with `code`, `message`, `status_code`, `details`); FastAPI exception handlers. |
-| `rate_limit.py` | `FixedWindowLimiter` — in-memory, per-IP rate limiting. Global API limiter (120 req/min), stricter auth limiter (30 req/min). |
+| `rate_limit.py` | `FixedWindowLimiter` — in-memory, per-process fixed-window limiters: global API (`120 req/60s` per IP via `API_RATE_LIMIT`), `auth_limiter` (`30 req/60s` per IP), and `research_limiter` (`10 req/60s` per user for brief/chat/explain). |
 
 ---
 
@@ -394,14 +400,14 @@ The Connector pattern is the most significant architectural element in the codeb
 
 **`MarketDataConnector` (Protocol)**
 
-Defines five async methods: `search`, `validate`, `quote`, `candles`, `news`. Two implementations are provided:
+Defines six async methods: `search`, `validate`, `quote`, `candles`, `news`, `beta`. Two implementations are provided:
 
 | Implementation | Description |
 |---|---|
-| `DemoMarketDataConnector` | Deterministic local connector. Returns hard-coded data for 5 tickers (AAPL, MSFT, TSLA, AMZN, GOOGL). Active when `MARKET_DATA_PROVIDER=demo`. |
+| `DemoMarketDataConnector` | Deterministic local connector. Returns hard-coded data for 6 tickers (`AAPL`, `MSFT`, `TSLA`, `AMZN`, `GOOGL`, `NVDA`). Active when `MARKET_DATA_PROVIDER=demo` (rejected in `ENVIRONMENT=production`). |
 | `YFinanceMarketDataConnector` | Wraps the `yfinance` library. Provides live Yahoo Finance data. Active when `MARKET_DATA_PROVIDER=yfinance`. |
 
-**Provider terms and operational limits (SCRUM-119):**
+**Provider terms, caching, budget, and operational limits (SCRUM-119):**
 
 - `YFinanceMarketDataConnector` uses Yahoo Finance's public, keyless endpoints
   (instrument search via `query2.finance.yahoo.com`, quotes/history/news via the
@@ -410,14 +416,15 @@ Defines five async methods: `search`, `validate`, `quote`, `candles`, `news`. Tw
 - Quotes are **delayed** (Yahoo serves delayed data for many exchanges). Every
   response carries `DataMeta` with `source: "yfinance"` and `delayed: true`,
   so the API surfaces the delayed/real-time status to clients on every payload.
-- The endpoints are unofficial and undocumented; Yahoo publishes no rate limits,
-  so the backend throttles with its own per-IP API limiter and the per-user
-  research budget (`core/rate_limit.py`) rather than provider quotas.
+- The endpoints are unofficial and undocumented; Yahoo publishes no formal rate limits,
+  so `InstrumentService` caches quotes, candles, and beta for `PROVIDER_CACHE_SECONDS` (`60s` default),
+  serves cached entries marked `availability: "stale"` on provider errors within `PROVIDER_MAX_STALE_SECONDS` (`300s` default),
+  and enforces a per-window `PROVIDER_REQUEST_BUDGET` (`60` requests per `60s` window, returning `429 provider_rate_limited`), alongside `core/rate_limit.py`.
 - Missing or invalid provider data is **rejected or flagged, never silently
   defaulted**: an unknown instrument raises `ConnectorUnavailable` (mapped by
-  `InstrumentService` to a clear 503 or stale-cache response), a quote without
+  `InstrumentService` to a `503 provider_unavailable` or stale-cache response), a quote without
   a price is flagged `availability: "partial"`, and news items lacking a title,
-  URL or date are skipped. The single fallback — beta defaulting to 1.0 — is a
+  URL or date are skipped. The single fallback — beta defaulting to `1.0` — is a
   disclosed modelling assumption, listed in the analysis `assumptions` output.
 - The connector contract is pinned by recorded-response contract tests
   (`backend/tests/test_yfinance_connector.py`), which replay captured Yahoo
@@ -425,12 +432,12 @@ Defines five async methods: `search`, `validate`, `quote`, `candles`, `news`. Tw
 
 **`LLMConnector` (Protocol)**
 
-Defines `brief(ticker, context)` and `chat(ticker, context, messages)`. Two implementations:
+Defines seven async methods: `brief`, `chat`, `sentiment_score`, `news_feed`, `explain_risk`, `explain_volatility`, `explain_scenarios`. Two implementations:
 
 | Implementation | Description |
 |---|---|
 | `DisabledLLMConnector` | Safe local no-op; returns canned text. Active when `LLM_PROVIDER=disabled`. |
-| `GroqLLMConnector` | Wraps the Groq SDK. Never generates buy/sell/hold advice — validated in `_complete()`. Active when `LLM_PROVIDER=groq`. |
+| `GroqLLMConnector` | Wraps the Groq SDK with up to `2` retries (`1s`, `2s` backoff), `30s` timeout, and `24,000`-char prompt truncation. Never generates buy/sell/hold advice — enforced via `core/guardrails.py`. Active when `LLM_PROVIDER=groq`. |
 
 ---
 
@@ -444,26 +451,27 @@ Each service class owns a single functional domain. Services accept injected dep
 | `WatchlistService` | `AsyncSession`, `InstrumentService` | Watchlist CRUD (FastCRUD); enforces per-user ownership; validates tickers before adding them. |
 | `PortfolioService` | `AsyncSession`, `InstrumentService` | Portfolio and holding CRUD (FastCRUD) with live price enrichment. |
 | `AlertService` | `AsyncSession`, `InstrumentService` | Price alert creation/deletion and notifications (FastCRUD); idempotent evaluation via UNIQUE constraint on `(alert_id, triggered_price)`. Run periodically by `workers/alerts.py`. |
-| `InstrumentService` | `MarketDataConnector` | Search, quote, and history with provider caching and stale-data fallback. |
-| `AnalysisService` | `MarketDataConnector` | Annualized volatility (`risk-v1`), geometric Brownian motion scenario forecast (`forecast-v1`). All results carry `AnalysisMeta` with disclaimer and assumptions. |
-| `ResearchService` | `MarketDataConnector`, `LLMConnector` | Assembles market context and delegates to the LLM. Never surfaces personalized advice. |
+| `InstrumentService` | `MarketDataConnector`, `Settings` | Search, quote, history/candles, and news with `60s` caching, `300s` stale fallback, and `60 req/60s` provider budget. |
+| `NewsService` | `InstrumentService`, `LLMConnector` | Fetches symbol news and classifies headlines (`GOOD`/`BAD`/`NEUTRAL` + reason) via `LLMConnector.news_feed`. |
+| `AnalysisService` | `InstrumentService`, `LLMConnector` | Composite risk score (`risk-v2`), maximum drawdown, avg dollar liquidity, and lognormal scenario forecast (`forecast-v2`). All results carry `AnalysisMeta` with disclaimer and assumptions. |
+| `ResearchService` | `InstrumentService`, `LLMConnector` | Assembles `MarketSnapshot` and delegates brief, chat, and plain-English explainers to `LLMConnector` with figure-grounding and advice guardrails. |
 
 ---
 
 #### `controllers/` — HTTP Layer
 
-FastAPI `APIRouter` modules. Each controller has a one-to-one correspondence with a service. Controllers are thin: they validate parameters via Pydantic, call one service method, and return the result.
+FastAPI `APIRouter` modules. Controllers are thin: they validate parameters via Pydantic, call one service method, and return the result.
 
 | Router | Prefix | Endpoints |
 |---|---|---|
 | `health` | `/api/v1/health` | `GET /live`, `GET /ready` |
 | `auth` | `/api/v1/auth` | `POST /register`, `POST /login`, `POST /refresh`, `POST /logout`, `DELETE /me` |
-| `instruments` | `/api/v1/instruments` | `GET /search`, `GET /{symbol}/quote`, `GET /{symbol}/history` |
+| `instruments` | `/api/v1/instruments` | `GET /search`, `GET /{symbol}/quote`, `GET /{symbol}/history`, `GET /{symbol}/news` |
 | `watchlists` | `/api/v1/watchlists` | CRUD for watchlists and watchlist items |
 | `portfolio` | `/api/v1/portfolios` | CRUD for portfolios and holdings |
 | `alerts` | `/api/v1/alerts` | CRUD for price alerts, `GET /notifications`, `POST /notifications/{delivery_id}/read` |
-| `analysis` | `/api/v1/analysis` | `GET /{symbol}/risk`, `GET /{symbol}/forecast` |
-| `research` | `/api/v1/research` | `GET /{symbol}/brief`, `POST /{symbol}/chat` |
+| `analysis` | `/api/v1/instruments` | `GET /{symbol}/risk`, `GET /{symbol}/forecast` |
+| `research` | `/api/v1/instruments` | `POST /{symbol}/brief`, `GET /{symbol}/brief/pdf`, `POST /{symbol}/chat`, `POST /{symbol}/explain/risk`, `POST /{symbol}/explain/volatility`, `POST /{symbol}/explain/scenarios` |
 
 ---
 
@@ -473,12 +481,14 @@ Pydantic `BaseModel` schemas act as the data contract layer between all tiers. T
 
 Key schema groups:
 
-- **`v1.py`** — Core shared types: `Quote`, `Candle`, `InstrumentMatch`, `NewsArticle`, `DataMeta`, `Availability`, `Page[T]`, `HistoryResponse`.
+- **`v1.py`** — Core shared types: `Quote`, `Candle`, `InstrumentMatch`, `NewsArticle`, `NewsItem`, `DataMeta`, `Availability`, `Page[T]`, `HistoryResponse`.
 - **`auth.py`** — `Credentials`, `AuthResponse`, `RefreshRequest`.
+- **`watchlists.py`** — `WatchlistCreate`, `Watchlist`, `WatchlistItemCreate`, `WatchlistItem`.
 - **`portfolio.py`** — `PortfolioCreate`, `Portfolio`, `HoldingCreate`, `Holding`.
 - **`alerts.py`** — `AlertCreate`, `Alert`, `DeliveryRead`.
-- **`analysis.py`** — `RiskProfile`, `ForecastResponse`, `AnalysisMeta`.
-- **`research.py`** — `BriefResponse`, `ChatMessage`, `ChatResponse`.
+- **`analysis.py`** — `RiskProfile`, `ForecastResponse`, `Scenario`, `AnalysisMeta`.
+- **`ai.py`** — `AiBriefResponse`, `BriefSource`.
+- **`research.py`** — `ChatRequest`, `ChatMessage`, `ChatResponse`, `ExplainResponse`.
 
 ---
 
@@ -496,32 +506,26 @@ A self-contained Python module (`ai_engine.py`, `stock_data.py`, `app.py`) devel
 
 ## 7. Deployment View
 
-The Stock Market Analyzer uses a containerized single-host architecture managed with Docker Compose.
+The Stock Market Analyzer uses containerized services managed locally with **Docker Compose** and hosted publicly on **Railway**.
 
 ### 7.1 Current Deployment
 
-```
-Client Browser
-      │  HTTP/HTTPS
-      ▼
-  Backend Container (port 8000)
-  FastAPI + Uvicorn   (runs `alembic upgrade head` on start)
-      │
-      └── PostgreSQL Container (postgres service, health-checked)
-              · all 8 ORM-managed tables (users, refresh_tokens, watchlists,
-                watchlist_items, portfolios, portfolio_holdings,
-                price_alerts, alert_deliveries)
-```
+1. **Live Cloud Deployment (Railway — `production` environment):**
+   - **`frontend` service** (`https://frontend-production-65a4088f.up.railway.app`, Next.js 15 standalone on port `3000`) — handles browser traffic and proxies `/api/*` at runtime via `frontend/src/middleware.ts` to the backend.
+   - **`backend` service** (`https://backend-production-c2361b07.up.railway.app`, FastAPI + Uvicorn on port `8000`) — runs `alembic upgrade head` on startup and enforces `validate_production()`.
+   - **`Postgres` service** (`postgres-ssl:18` + `postgres-volume`) — persists all 8 ORM-managed tables (`users`, `refresh_tokens`, `watchlists`, `watchlist_items`, `portfolios`, `portfolio_holdings`, `price_alerts`, `alert_deliveries`).
 
-Docker Compose starts two containers: `postgres` and `backend`. The backend waits for the PostgreSQL health check, applies the Alembic migrations, then starts Uvicorn. There is no Redis and no separate worker container. Without Docker, the default `DATABASE_URL` in `core/config.py` points the same SQLAlchemy models at a local SQLite file (`sqlite+aiosqlite`), which is convenient for quick local runs and tests.
+2. **Local Docker Compose (`docker-compose.yml`):**
+   - Runs all three containers (`postgres` 17.5, `backend` on `:8000`, and `frontend` on `:3000` with `BACKEND_INTERNAL_URL=http://backend:8000`).
+   - Without Docker, the default `DATABASE_URL` in `core/config.py` points the same SQLAlchemy models at a local SQLite file (`sqlite+aiosqlite:///backend/data/app.db`).
 
-### 7.2 Planned Production Deployment
+### 7.2 Optional VPS Reverse-Proxy Deployment
 
 ```
 Client Browser
       │  HTTPS
       ▼
-  Nginx (reverse proxy, port 443)
+  Nginx / Caddy (reverse proxy, port 443)
       │
       ├── / → Next.js Frontend container (port 3000)
       └── /api → Backend Container (port 8000)
@@ -529,25 +533,25 @@ Client Browser
                       └── PostgreSQL (port 5432)
 ```
 
-PostgreSQL holds all 8 tables, migrated via Alembic. Nginx handles TLS termination and path-based routing.
+PostgreSQL holds all 8 tables, migrated via Alembic. When self-hosting Docker Compose on a VPS, Nginx or Caddy handles TLS termination and path-based routing.
 
 ### 7.3 Components
 
 | Component | Technology | Status |
 |---|---|---|
-| Backend | Python 3.13 · FastAPI · Uvicorn | Implemented |
+| Backend | Python 3.13 · FastAPI · Uvicorn | Implemented & Live (Railway) |
 | AI module | Python · Streamlit (standalone) | Removed 2026-11-26 (superseded by backend research services) |
-| Frontend | Next.js · React · TypeScript | In progress (search, stock dashboard and research brief screens; watchlist, portfolio and AI chat are placeholders) |
-| Database (dev) | PostgreSQL 17+ via Docker Compose | Implemented (all 8 tables) |
-| Database (prod) | PostgreSQL 17+ | Planned |
-| Reverse proxy | Nginx | Planned |
+| Frontend | Next.js 15 · React 19 · TypeScript | Implemented & Live (Railway) — search, dashboard, brief, AI chat, watchlist, auth, and vision screens shipped (`/portfolio` & alerts UI moved to Next Semester) |
+| Database (dev) | PostgreSQL 17.5 via Docker Compose · SQLite locally | Implemented (all 8 tables) |
+| Database (prod) | PostgreSQL 18 (`postgres-ssl:18` on Railway) | Live (Railway) |
+| Reverse proxy / Edge | Railway edge TLS + Next.js runtime middleware proxy (`middleware.ts`); Nginx optional for VPS | Live (Railway) |
 | Container runtime | Docker + Docker Compose | Implemented |
-| CI environment | GitHub Actions + PostgreSQL service | Implemented |
+| CI environment | GitHub Actions + PostgreSQL 17.5 service | Implemented |
 
-### 7.4 Startup Sequence (Docker Compose)
+### 7.4 Startup Sequence (Docker Compose / Railway Container)
 
 ```
-docker compose up --build
+Container start
     │
     ▼
 PostgreSQL starts   ← health check before API starts
@@ -556,19 +560,29 @@ PostgreSQL starts   ← health check before API starts
 Alembic upgrade head   ← applies pending migrations
     │
     ▼
-uvicorn app.main:app   ← starts FastAPI on 0.0.0.0:8000
+uvicorn app.main:app   ← starts FastAPI on 0.0.0.0:${PORT:-8000}
 ```
 
 ### 7.5 Configuration (Environment-Driven)
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `MARKET_DATA_PROVIDER` | `demo` | Selects connector implementation (`demo` or `yfinance`) |
+| `ENVIRONMENT` | `development` | Enables `validate_production()` checks when set to `production` |
+| `MARKET_DATA_PROVIDER` | `demo` | Selects connector implementation (`demo` or `yfinance`; `demo` rejected in production) |
 | `LLM_PROVIDER` | `disabled` | Selects LLM connector (`disabled` or `groq`) |
-| `DATABASE_URL` | `sqlite+aiosqlite:///backend/data/app.db` (`core/config.py`); required PostgreSQL URL in Docker Compose | SQLAlchemy async engine target |
+| `DATABASE_URL` | `sqlite+aiosqlite:///backend/data/app.db` (`core/config.py`); required PostgreSQL URL in Docker Compose / Railway | SQLAlchemy async engine target |
 | `DATABASE_PATH` | `backend/data/app.db` | **Removed.** It belonged to the deleted `Database` class; no backend code read it, and it was dropped from `docker-compose.yml` (2026-11-30). |
 | `JWT_SECRET` | *(dev placeholder)* | HS256 signing key — must be overridden in production |
 | `GROQ_API_KEY` | `None` | Required only when `LLM_PROVIDER=groq` |
+| `GROQ_MODEL` | `qwen/qwen3.8-27b` | Groq model identifier |
+| `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated CORS allowlist |
+| `API_RATE_LIMIT` | `120` | Global per-IP API requests allowed per 60s window |
+| `PROVIDER_CACHE_SECONDS` | `60` | Freshness TTL for cached market quotes, candles, and beta |
+| `PROVIDER_MAX_STALE_SECONDS` | `300` | Max age to serve stale cached market data on provider errors |
+| `PROVIDER_REQUEST_BUDGET` | `60` | Max external market-provider calls per budget window |
+| `PROVIDER_BUDGET_WINDOW_SECONDS` | `60` | Budget window duration in seconds |
+| `BACKEND_INTERNAL_URL` | `http://localhost:8000` | Server-side target used by Next.js `middleware.ts` to proxy `/api/*` |
+| `NEXT_PUBLIC_AI_DATA_SOURCE` | `fixtures` | Build-time frontend flag (`fixtures` or `api`) selecting live backend AI calls vs. local examples |
 
 ---
 
