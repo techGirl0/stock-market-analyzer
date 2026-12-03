@@ -43,21 +43,29 @@ The intended audience includes developers, project stakeholders, course instruct
 
 ### 1.2 Scope
 
-The stock market analysis application is designed to support the analysis and exploration of financial market information. It aims to provide users with relevant market data and analytical insights through a centralized platform. The system scope is divided into features planned for the project period and features reserved for the longer-term vision.
+The stock market analysis application is designed to support the analysis and exploration of financial market information. It aims to provide users with relevant market data and analytical insights through a centralized platform. The system scope is divided into features completed in the current semester and features planned for the next semester (plus deferred administration).
 
-The planned project-period functionality includes:
+The completed current-semester functionality includes:
 
-- Registering an account and securely logging in and out.
-- Searching for stocks by ticker symbol or company name.
-- Displaying available current or most recently available market data and historical price data.
-- Generating a structured research brief from available data and sources.
-- Managing personal watchlists and price alerts.
-- Creating and viewing personal portfolios.
-- Providing an AI research assistant, where implemented within the agreed project scope.
+- Registering an account, logging in and out securely, and deleting an account.
+- Searching for stocks by ticker symbol or company name and displaying current and historical market data.
+- Managing personal watchlists and personal portfolios with strict per-user data isolation.
+- Generating structured, sourced research briefs, composite risk scores, volatility forecasts, and long-term scenario analysis.
+- Providing an AI research assistant (chat) grounded in retrieved market data and compliance guardrails.
 
-The longer-term vision may include expanded financial-news presentation and sentiment analysis, advanced risk indicators, volatility forecasts, long-term scenario analysis, a composite risk score, and an event-driven news feed. Features marked as deferred in Section 2.2 and Section 4.2 are not project-period deliverables. Requirements describing these features define intended behavior if the relevant feature is implemented; they do not override the agreed delivery scope.
+The next-semester roadmap covers the remaining features and newly added enhancements:
 
-The system focuses on presenting and analyzing financial information. It is not intended to execute financial transactions or provide personalized investment recommendations. Analytical results and forecasts may contain uncertainty and do not guarantee future market performance. The final availability of individual features is subject to the scope agreed upon by the project team and the implementation constraints of the course project.
+- **Remaining features:** Price alerts & notifications UI (`Manage price alerts`) and an event-driven news feed (`View event-driven news feed`).
+- **New next-semester scope:**
+  - **AI learning:** trainable/adaptive ML forecasting and NLP sentiment models (`AI Learning & Adaptive Models`).
+  - **Backtest implementation:** historical backtesting evaluating forecast interval coverage and accuracy/error metrics (`Run Backtest Evaluation`).
+  - **Candle graph:** interactive OHLC candlestick charts (`View Candlestick Graph`).
+  - **Mobile support:** enhanced mobile-first responsiveness and touch-friendly navigation/charts (`Mobile Support`).
+  - **Graphical UI (motions & animations):** polished visual design, smooth transitions, and micro-interactions respecting `prefers-reduced-motion` (`Graphical UI & Motion Effects`).
+
+Administration use cases (`Manage LLM`, `Manage API for Stocks`) remain deferred.
+
+The system focuses on presenting and analyzing financial information. It is not intended to execute financial transactions or provide personalized investment recommendations. Analytical results and forecasts may contain uncertainty and do not guarantee future market performance.
 
 
 
@@ -104,36 +112,40 @@ WolfStreet Signal serves as a knowledgeable resource for retail investors and fi
 
 ![Use Case Diagram](Media/UseCaseDiagram.jpg)
 
-- Green: Planned till end of december
-- Yellow: Planned till end of june
+PlantUML source: [UseCaseDiagram.puml](Media/UseCaseDiagram.puml)
+
+- **Yellow (`#FFF59D`):** Done (Current Semester)
+- **Blue (`#BBDEFB`):** Next Semester (Remaining & New)
+- **Grey (`#F5F5F5`):** Deferred (Administration)
 
 #### 2.2.1 Use-case scope and requirements mapping
 
-The use-case diagram provides a high-level view of user goals. Section 3.1
-decomposes those goals into testable functional requirements. The following
-scope definition makes the June use cases explicit:
+The use-case diagram provides a high-level view of user goals. Section 3.1 and Section 3.2 decompose those goals into testable functional and usability requirements. The current implementation status and next-semester roadmap map as follows:
 
-| Use case | Included scope | Related requirements |
-| --- | --- | --- |
-| Register Account | Register with a valid email address and password, including validation and secure password storage. | FUNC-1, FUNC-3, FUNC-4 |
-| Log in / Log out | Securely authenticate a registered user and allow the user to end the session. | FUNC-2, FUNC-3 |
-| Search tickers | Search by ticker or company name and view the selected instrument's available market data. | FUNC-5–FUNC-9 |
-| Manage watchlists & alerts | Add and remove watchlist instruments, create and remove price alerts, and receive in-application notifications when conditions are met. | FUNC-21, FUNC-23–FUNC-25 |
-| **Manage portfolios** | **For an authenticated user, create a personal portfolio, add selected instruments with quantities, and view the holdings and current calculated value. Portfolio data is isolated per account and persists across normal restarts.** | **FUNC-22, FUNC-25, REL-1** |
-| Generate structured research brief | Generate a sourced brief containing a market snapshot, recent news and sentiment, risk indicators, forecast scenarios, and limitations. | FUNC-15–FUNC-19 |
-| Chat with AI Bot | Answer questions and provide general suggestions using available application data and documented analysis, without personalized investment advice. | FUNC-20 |
+| Use case | Status | Included scope | Related requirements |
+| --- | --- | --- | --- |
+| Register Account | Done (Yellow) | Register with a valid email address and password, including validation and secure password storage. | FUNC-1, FUNC-3, FUNC-4 |
+| Log in | Done (Yellow) | Securely authenticate a registered user and issue access and refresh tokens. | FUNC-2, FUNC-3 |
+| Log out | Done (Yellow) | Allow an authenticated user to end the session and revoke refresh tokens. | FUNC-2, FUNC-3 |
+| Delete Account | Done (Yellow) | Allow an authenticated user to delete their account and cascade-remove personal watchlists, portfolios, and alerts. | FUNC-26 |
+| Search tickers | Done (Yellow) | Search by ticker or company name and view the selected instrument's available market data and historical price chart. | FUNC-5–FUNC-9 |
+| Manage watchlists | Done (Yellow) | Add and remove watchlist instruments with confirmation and per-user data isolation. | FUNC-21, FUNC-25 |
+| Manage portfolios | Done (Yellow) | Create personal portfolios, add selected instruments with quantities, and view holdings with calculated value, isolated per account and persisted across restarts. | FUNC-22, FUNC-25, REL-1 |
+| Generate structured research brief | Done (Yellow) | Generate a sourced brief containing a market snapshot, recent news and sentiment, risk indicators, forecast scenarios, and limitations. | FUNC-15–FUNC-19 |
+| Chat with AI Bot | Done (Yellow) | Answer questions and provide general suggestions using available application data and documented analysis, without personalized investment advice. | FUNC-20 |
+| View composite risk score | Done (Yellow) | Calculate and display a 1–10 composite risk score with component breakdown and plain-English explanations. | FUNC-17 |
+| View volatility forecasts | Done (Yellow) | Calculate and display statistical expected price-movement ranges with assumptions and non-prediction disclaimers. | FUNC-18, FUNC-19 |
+| Run long-term scenario analysis | Done (Yellow) | Present illustrative bear/base/bull lognormal scenarios across 1y, 3y, and 5y horizons with stated assumptions. | FUNC-18, FUNC-19 |
+| Manage price alerts | Next Semester (Blue) | Create and remove price alerts and receive in-application notifications when conditions are met (backend API implemented; UI planned for next semester). | FUNC-23–FUNC-25 |
+| View event-driven news feed | Next Semester (Blue) | Dedicated event-driven and impact-ranked news feed across watchlisted instruments. | FUNC-10–FUNC-14 |
+| View Candlestick Graph | Next Semester (Blue — New) | Interactive OHLC candlestick chart (candle graph) with volume overlay on stock detail views. | FUNC-27 |
+| Run Backtest Evaluation | Next Semester (Blue — New) | Historical backtest implementation measuring empirical coverage and forecast error metrics (MAE, MAPE) with a visible track record. | FUNC-28 |
+| AI Learning & Adaptive Models | Next Semester (Blue — New) | Trainable/adaptive ML forecasting and NLP sentiment models with versioned evaluation and retraining pipeline. | FUNC-29 |
+| Mobile Support | Next Semester (Blue — New) | Enhanced mobile-first layouts, touch-friendly charts, and responsive navigation/dialogs across all screens. | USE-5, USE-10 |
+| Graphical UI & Motion Effects | Next Semester (Blue — New) | Polished graphical UI with smooth transitions, chart/state animations, and accessible reduced-motion support. | USE-11 |
+| Manage LLM / Manage API for Stocks | Deferred (Grey) | Administration tooling remains deferred outside the active student delivery periods. | — |
 
-“Manage Portfolios” does not include deleting portfolios, buying or selling
-securities, broker integration, transaction execution, historical performance
-accounting, or advanced portfolio optimisation. Those capabilities are outside
-the planned scope. Editing a holding quantity is also not part of the first
-release.
-
-The uncoloured use cases in the diagram are deferred and are not part of the
-project-period deliverables. This includes the event-driven news feed,
-volatility forecasts, long-term scenario analysis, composite risk score, and
-administration use cases. Their related requirements describe intended future
-behavior only and do not make these features part of the current delivery scope.
+“Manage Portfolios” does not include buying or selling securities, broker integration, transaction execution, historical performance accounting, or advanced portfolio optimisation. Those capabilities remain outside the scope.
 
 ### 2.3 Technology Stack
 
@@ -172,6 +184,7 @@ The system shall provide the following functional capabilities.
 | FUNC-7 | The system shall display historical price data for a selected time range and interval when data is available. |
 | FUNC-8 | The system shall display the source and whether market data is real-time or delayed. |
 | FUNC-9 | The system shall show a clear unavailable-data message when a provider cannot return market data. |
+| FUNC-27 | *(Next Semester)* The system shall provide an interactive OHLC candlestick chart (candle graph) with optional volume overlay for selected instruments and time intervals. |
 
 #### 3.1.3 News and sentiment
 
@@ -193,6 +206,8 @@ The system shall provide the following functional capabilities.
 | FUNC-18 | The system shall present forecast scenarios for documented time horizons (at least one week, one month, and three months), each with a range of outcomes, stated assumptions, an uncertainty range, and a model or data timestamp. |
 | FUNC-19 | The system shall not present forecasts as guarantees, personalized advice, or a single mandatory price target. |
 | FUNC-20 | When the research assistant is implemented, it shall answer questions and provide general suggestions using available application data and documented analysis, clearly identify the evidence and assumptions behind its responses, and state when the requested information is unavailable or insufficient to support a conclusion. It shall not tell a user to buy, sell, or hold a specific instrument or give personalized investment advice. |
+| FUNC-28 | *(Next Semester)* The system shall include a historical backtest implementation that evaluates forecast models across rolling historical windows, reporting empirical interval coverage and error metrics (such as MAE and MAPE) as a visible model track record. |
+| FUNC-29 | *(Next Semester)* The system shall support AI learning pipelines (trainable/adaptive ML forecasting and NLP sentiment models) with versioned evaluation metrics, explicit uncertainty bounds, and no personalized buy/sell advice. |
 
 #### 3.1.5 Watchlists, portfolios, and alerts
 
@@ -217,6 +232,8 @@ The system shall provide the following functional capabilities.
 | USE-7 | The system shall use neutral language such as "insight", "scenario", and "risk" and shall avoid wording that instructs a user to buy or sell. |
 | USE-8 | Risk, sentiment, and forecast results shall provide concise contextual explanations through labels, tooltips, or linked help content. |
 | USE-9 | Users shall be able to identify the age, source, and limitations of data shown on an analysis page. |
+| USE-10 | *(Next Semester)* All application views—including candlestick charts, watchlists, portfolios, alerts, and AI chat—shall provide full mobile support with touch-friendly controls and responsive mobile navigation. |
+| USE-11 | *(Next Semester)* The graphical user interface shall incorporate purposeful motion, smooth state transitions, and interactive visual feedback while respecting the user's `prefers-reduced-motion` accessibility setting. |
 
 ### 3.3 Reliability
 
@@ -316,8 +333,9 @@ Any purchase would require team approval and a check of the license terms (see 3
 
 - The system shall provide a web-based user interface built with Next.js, React and TypeScript.
 - The interface shall be usable in current versions of common desktop browsers (Chrome, Firefox, Edge, Safari).
-- The interface shall provide registration, login and logout.
-- The interface shall present ticker search, the structured research brief, watchlists and alerts, portfolios, and a chat with the AI bot. Further views such as the event-driven news feed, volatility forecasts, scenario analysis and the composite risk score are not planned within the project period.
+- The interface shall provide registration, login, logout, and account deletion.
+- The current-semester interface covers ticker search, stock details, watchlists, portfolios, structured research briefs, composite risk scores, volatility forecasts, scenario analysis, and AI chat.
+- Planned next-semester interface additions include price alerts & notifications UI, event-driven news feed, OHLC candlestick chart, backtest evaluation views, enhanced mobile support, and graphical UI motion/animations.
 - Alerts shall be described as price alerts and shall not suggest buying or selling.
 - The interface shall use neutral wording such as "insights", "scenarios" and "risk", and shall avoid wording such as "you should buy".
 
@@ -391,7 +409,7 @@ The following are explicitly not part of the planned system:
 - Social features between users.
 - Complex role-based access control.
 
-Use cases without a colour in the use case diagram (section 2.2) are not planned within the project period. This applies to the event-driven news feed, volatility forecasts, long-term scenario analysis, the composite risk score, and the administration use cases. They belong to the longer-term vision described in Section 1.2.
+The administration use cases (`Manage LLM` and `Manage API for Stocks`) remain grey/deferred in Section 2.2. Remaining and newly added enhancements (`Manage price alerts`, `View event-driven news feed`, `View Candlestick Graph`, `Run Backtest Evaluation`, `AI Learning & Adaptive Models`, `Mobile Support`, and `Graphical UI & Motion Effects`) are tracked in Blue for the next semester.
 
 ### 4.3 Assumptions and Open Issues
 
@@ -400,8 +418,8 @@ Use cases without a colour in the use case diagram (section 2.2) are not planned
 | A-1 | Free or delayed data is sufficient for the first release. | Assumption |
 | A-2 | Final choice of market data and news providers. | Open |
 | A-3 | Choice of project license. | Resolved (MIT) |
-| A-4 | Legend of the use case diagram (section 2.2): green = planned until the end of December, yellow = planned until the end of June. | Agreed |
-| A-5 | Accounts are limited to register, log in and log out, with no complex role-based access. | Assumption |
+| A-4 | Legend of the use case diagram (section 2.2): yellow = done (current semester), blue = next semester (remaining & new), grey = deferred (administration). | Agreed |
+| A-5 | Accounts are limited to register, log in, log out, and delete account, with no complex role-based access. | Assumption |
 
 ### 4.4 Related Documents
 

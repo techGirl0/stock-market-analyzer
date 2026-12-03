@@ -1,0 +1,94 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName SansSerif
+skinparam packageStyle rectangle
+skinparam ArrowColor #444444
+skinparam ActorBorderColor #333333
+skinparam UsecaseBorderColor #444444
+skinparam LegendBackgroundColor #FFFFFF
+skinparam LegendBorderColor #444444
+
+title WolfStreet Signal — Use Case Diagram (Current Status & Next Semester Roadmap)
+
+actor "Guest User" as Guest
+actor "Authenticated User" as AuthUser
+actor "Admin" as Admin
+
+note "Authenticated Users can also\nperform all Guest User actions" as AuthNote
+AuthUser .. AuthNote
+
+package "Administration" {
+  usecase "Manage LLM" as UC_AdminLLM #F5F5F5
+  usecase "Manage API for Stocks" as UC_AdminAPI #F5F5F5
+}
+
+package "Market & Watchlists" {
+  usecase "Manage portfolios\n" as UC_Portfolios #FFF59D
+  usecase "Manage watchlists" as UC_Watchlists #FFF59D
+  usecase "Manage price alerts\n" as UC_Alerts #BBDEFB
+  usecase "Search tickers" as UC_Search #FFF59D
+  usecase "View Candlestick Graph" as UC_Candle #BBDEFB
+}
+
+package "Accounts" {
+  usecase "Delete Account" as UC_Delete #FFF59D
+  usecase "Log out" as UC_Logout #FFF59D
+  usecase "Log in" as UC_Login #FFF59D
+  usecase "Register Account" as UC_Register #FFF59D
+}
+
+package "Research & Intelligence" {
+  usecase "Chat with AI Bot" as UC_Chat #FFF59D
+  usecase "Generate structured\nresearch brief" as UC_Brief #FFF59D
+  usecase "View event-driven\nnews feed" as UC_NewsFeed #BBDEFB
+}
+
+package "Forecasting, Risk & AI" {
+  usecase "View composite risk score" as UC_Risk #FFF59D
+  usecase "View volatility forecasts\n" as UC_Vol #FFF59D
+  usecase "Run long-term scenario\nanalysis" as UC_Scenario #FFF59D
+  usecase "Run Backtest Evaluation" as UC_Backtest #BBDEFB
+  usecase "AI Learning &\nAdaptive Models" as UC_AILearn #BBDEFB
+}
+
+package "UX & Platform (Next Semester)" {
+  usecase "Mobile Support" as UC_Mobile #BBDEFB
+  usecase "Graphical UI &\nMotion Effects" as UC_Motion #BBDEFB
+}
+
+' Admin interactions
+Admin -- UC_AdminLLM
+Admin -- UC_AdminAPI
+
+' Authenticated User interactions
+AuthUser -- UC_Portfolios
+AuthUser -- UC_Watchlists
+AuthUser -- UC_Alerts
+AuthUser -- UC_Delete
+AuthUser -- UC_Logout
+AuthUser -- UC_Chat
+AuthUser -- UC_AILearn
+
+' Guest User interactions
+Guest -- UC_Search
+Guest -- UC_Candle
+Guest -- UC_Login
+Guest -- UC_Register
+Guest -- UC_Brief
+Guest -- UC_NewsFeed
+Guest -- UC_Risk
+Guest -- UC_Vol
+Guest -- UC_Scenario
+Guest -- UC_Backtest
+Guest -- UC_Mobile
+Guest -- UC_Motion
+
+legend right
+  **Legend**
+  Yellow (#FFF59D): Done (Current Semester)
+  Blue (#BBDEFB): Next Semester (Remaining & New)
+  Grey (#F5F5F5): Deferred (Administration)
+endlegend
+@enduml
