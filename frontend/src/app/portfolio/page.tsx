@@ -31,8 +31,8 @@ export default function PortfolioPage() {
       </div>
 
       <NoticeBar>
-        This page is a placeholder. There is nothing until next semester, go away.
-        If you are still there, press{" "}
+        Portfolio tracking arrives next semester — the backend API is already
+        live and tested. Until then, track tickers in your watchlist, or press{" "}
         <button
           type="button"
           className={styles.memeButton}
