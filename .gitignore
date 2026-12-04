@@ -13,6 +13,11 @@ __pycache__/
 # Local secrets (root env file holds live API keys)
 /env
 
+# Local presentation prep (not shared via git)
+/presentation.md
+/team-overview.md
+.coverage
+
 # IntelliJ IDEA
 .idea/shelf/
 .idea/workspace.xml
