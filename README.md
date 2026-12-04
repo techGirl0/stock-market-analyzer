@@ -1,4 +1,4 @@
-# <img src="frontend/public/logo-emblem.png" alt="" width="32" align="middle"> Stock Market Analyzer
+# <img src="frontend/public/logo-emblem.png" alt="" width="60" align="middle"> Stock Market Analyzer
 
 An educational market-intelligence platform for retail investors and fintech
 learners. Users can search for a ticker and explore market data, related news,
