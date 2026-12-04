@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useEffect, useRef, type FormEvent, type KeyboardEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import {
-  AI_DATA_SOURCE,
   CHAT_MESSAGE_MAX_LENGTH,
   parseFixtureScenario,
   type ChatMessage,
 } from "@/lib/api/ai";
 import { formatDateTime } from "@/lib/format";
 import { starterQuestions, useChat } from "@/lib/hooks/useChat";
+import { FixturesNote } from "@/components/ai/FixturesNote";
 import { SafeMarkdown } from "@/components/ai/SafeMarkdown";
 import styles from "./chat.module.css";
 
@@ -66,9 +66,7 @@ export function ChatView({ symbol }: { symbol: string }) {
       <p className={styles.subtitle}>
         Ask about {symbol}&apos;s price, risk, volatility or forecast scenarios. The assistant
         explains the data; it does not give buy, sell or hold advice.
-        {AI_DATA_SOURCE === "fixtures" && (
-          <span className={styles.fixtureNote}> Example data (fixtures), not live answers.</span>
-        )}
+        <FixturesNote className={styles.fixtureNote} />
       </p>
 
       <section className={styles.conversation} aria-label="Conversation" aria-live="polite">

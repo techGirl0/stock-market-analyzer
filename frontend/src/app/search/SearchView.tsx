@@ -103,7 +103,7 @@ export function SearchView() {
       <h1 className={styles.heading}>Search for a stock</h1>
 
       <form className={styles.form} onSubmit={handleSubmit} role="search" noValidate>
-        <label htmlFor="stock-search" className={styles.visuallyHidden}>
+        <label htmlFor="stock-search" className="visually-hidden">
           Ticker symbol or company name
         </label>
         <input

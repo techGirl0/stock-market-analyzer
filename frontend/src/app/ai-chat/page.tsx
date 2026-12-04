@@ -2,10 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import styles from "../stocks/[symbol]/chat/chat.module.css";
-
-/** Tickers like AAPL, BRK.B or RDS-A. */
-const TICKER_PATTERN = /^[A-Z][A-Z0-9.-]{0,9}$/;
+import { TICKER_ERROR, TICKER_PATTERN } from "@/lib/ticker";
+import styles from "./ai-chat.module.css";
 
 /**
  * The assistant always answers about one stock, so this page only asks which
@@ -20,7 +18,7 @@ export default function AiChatPage() {
     event.preventDefault();
     const symbol = ticker.trim().toUpperCase();
     if (!TICKER_PATTERN.test(symbol)) {
-      setError("Enter a ticker symbol, for example AAPL or MSFT.");
+      setError(TICKER_ERROR);
       return;
     }
     router.push(`/stocks/${encodeURIComponent(symbol)}/chat`);

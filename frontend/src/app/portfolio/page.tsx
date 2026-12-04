@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { NoticeBar } from "@/components/ui/NoticeBar";
+import { useFocusTrap } from "@/lib/hooks/useFocusTrap";
 import styles from "./portfolio.module.css";
 
 const MEME_GIF_URL =
@@ -11,17 +12,9 @@ const MEME_GIF_URL =
 
 export default function PortfolioPage() {
   const [showMeme, setShowMeme] = useState(false);
+  const memeDialogRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!showMeme) return;
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setShowMeme(false);
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [showMeme]);
+  useFocusTrap(memeDialogRef, () => setShowMeme(false));
 
   return (
     <div className={styles.page}>
@@ -67,6 +60,7 @@ export default function PortfolioPage() {
         >
           <div
             className={styles.modal}
+            ref={memeDialogRef}
             onClick={(event) => event.stopPropagation()}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}

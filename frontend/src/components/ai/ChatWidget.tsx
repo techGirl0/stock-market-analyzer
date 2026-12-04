@@ -13,6 +13,9 @@ import {
 import { AI_DATA_SOURCE, CHAT_MESSAGE_MAX_LENGTH, type ChatMessage } from "@/lib/api/ai";
 import { useAuth } from "@/lib/auth/context";
 import { starterQuestions, useChat } from "@/lib/hooks/useChat";
+import { isChatRoute, symbolFromPath } from "@/lib/routes";
+import { TICKER_ERROR, TICKER_PATTERN } from "@/lib/ticker";
+import { FixturesNote } from "./FixturesNote";
 import { SafeMarkdown } from "./SafeMarkdown";
 import styles from "./ChatWidget.module.css";
 
@@ -28,24 +31,12 @@ import styles from "./ChatWidget.module.css";
  *   the chat pages, so there are never two chats on screen.
  */
 
-/** Tickers like AAPL, BRK.B or RDS-A (same rule as the /ai-chat page). */
-const TICKER_PATTERN = /^[A-Z][A-Z0-9.-]{0,9}$/;
 const SUGGESTED_TICKERS = ["AAPL", "MSFT", "NVDA"];
-
-/** The stock in the URL, e.g. "AAPL" on /stocks/AAPL or /stocks/AAPL/brief. */
-function symbolFromPath(pathname: string): string | null {
-  const match = /^\/stocks\/([^/]+)/.exec(pathname);
-  return match ? decodeURIComponent(match[1]).toUpperCase() : null;
-}
-
-function isChatPage(pathname: string): boolean {
-  return pathname === "/ai-chat" || /^\/stocks\/[^/]+\/chat\/?$/.test(pathname);
-}
 
 export function ChatWidget() {
   const pathname = usePathname() ?? "/";
   const routeSymbol = symbolFromPath(pathname);
-  const hidden = isChatPage(pathname);
+  const hidden = isChatRoute(pathname);
 
   const [open, setOpen] = useState(false);
   const [chosenSymbol, setChosenSymbol] = useState<string | null>(null);
@@ -210,7 +201,7 @@ function SymbolPicker({ onChoose }: { onChoose: (symbol: string) => void }) {
     event.preventDefault();
     const ticker = value.trim().toUpperCase();
     if (!TICKER_PATTERN.test(ticker)) {
-      setError("Enter a ticker symbol, for example AAPL or MSFT.");
+      setError(TICKER_ERROR);
       return;
     }
     onChoose(ticker);
@@ -223,7 +214,7 @@ function SymbolPicker({ onChoose }: { onChoose: (symbol: string) => void }) {
         follows along, or choose one here.
       </p>
       <form className={styles.pickerForm} onSubmit={handleSubmit} noValidate>
-        <label htmlFor={inputId} className={styles.visuallyHidden}>
+        <label htmlFor={inputId} className="visually-hidden">
           Ticker symbol
         </label>
         <input
@@ -262,7 +253,7 @@ function SymbolPicker({ onChoose }: { onChoose: (symbol: string) => void }) {
 }
 
 function Conversation({ symbol }: { symbol: string }) {
-  const { messages, pending, input, setInput, error, ask } = useChat(symbol);
+  const { messages, pending, input, setInput, error, disclaimer, ask } = useChat(symbol);
   const listRef = useRef<HTMLDivElement>(null);
   const inputId = useId();
 
@@ -314,7 +305,7 @@ function Conversation({ symbol }: { symbol: string }) {
                 <span />
                 <span />
               </span>
-              <span className={styles.visuallyHidden}>Looking at the data for {symbol}…</span>
+              <span className="visually-hidden">Looking at the data for {symbol}…</span>
             </div>
           </>
         )}
@@ -327,7 +318,7 @@ function Conversation({ symbol }: { symbol: string }) {
       </div>
 
       <form className={styles.composer} onSubmit={handleSubmit}>
-        <label htmlFor={inputId} className={styles.visuallyHidden}>
+        <label htmlFor={inputId} className="visually-hidden">
           Your question about {symbol}
         </label>
         <textarea
@@ -352,7 +343,8 @@ function Conversation({ symbol }: { symbol: string }) {
       </form>
       <p className={styles.footnote}>
         Educational information only, not investment advice.
-        {AI_DATA_SOURCE === "fixtures" && " Example data (fixtures)."}
+        {disclaimer && <> {disclaimer}</>}
+        <FixturesNote />
       </p>
     </>
   );
@@ -362,7 +354,7 @@ function Bubble({ message }: { message: ChatMessage }) {
   const isUser = message.role === "user";
   return (
     <div className={`${styles.bubble} ${isUser ? styles.user : styles.assistant}`}>
-      <span className={styles.visuallyHidden}>{isUser ? "You:" : "Assistant:"}</span>
+      <span className="visually-hidden">{isUser ? "You:" : "Assistant:"}</span>
       {isUser ? (
         <p className={styles.userText}>{message.content}</p>
       ) : (

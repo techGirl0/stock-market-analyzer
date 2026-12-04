@@ -24,7 +24,7 @@
   font-weight: 500;
   color: var(--primary-hover);
   background: var(--primary-soft);
-  border: 1px solid rgb(94 106 210 / 0.35);
+  border: 1px solid var(--primary-border);
   border-radius: var(--radius-pill);
 }
 
@@ -41,7 +41,7 @@
   border: none;
   border-radius: var(--radius-xs);
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background var(--transition-fast);
 }
 
 .memeButton:hover {
@@ -64,10 +64,10 @@
   font-weight: 500;
   background: var(--primary);
   color: var(--on-primary);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.15s ease;
+  transition: background var(--transition-fast);
 }
 
 .primaryLink:hover {
@@ -86,11 +86,11 @@
   background: var(--surface-2);
   color: var(--ink);
   border: 1px solid var(--hairline);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 
 .secondaryLink:hover,

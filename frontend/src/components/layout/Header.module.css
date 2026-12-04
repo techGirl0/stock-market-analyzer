@@ -46,7 +46,7 @@
 }
 
 .brand:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -74,7 +74,7 @@
 }
 
 .navLink:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
   border-radius: 4px;
   color: var(--ink);
