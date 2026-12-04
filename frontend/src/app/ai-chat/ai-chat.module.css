@@ -1,0 +1,90 @@
+/* The /ai-chat ticker picker. Owns its styles; values match the chat page's
+   form classes, but the two pages no longer share a stylesheet. */
+
+.page {
+  max-width: 48rem;
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  margin: 0.5rem 0 1.5rem;
+  font-size: 0.875rem;
+  color: var(--ink-subtle);
+}
+
+.error {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--loss);
+  background: var(--loss-soft);
+  border: 1px solid var(--loss-border);
+  border-radius: var(--radius-md);
+}
+
+.form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.input {
+  width: 100%;
+  padding: 0.75rem;
+  color: var(--ink);
+  background: var(--surface-1);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast);
+}
+
+.input::placeholder {
+  color: var(--ink-tertiary);
+}
+
+.input:focus-visible {
+  border-color: var(--primary-focus);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 0;
+}
+
+.formFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.hint {
+  font-size: 0.8125rem;
+  color: var(--ink-tertiary);
+}
+
+.sendButton {
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--on-primary);
+  background: var(--primary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.sendButton:hover:not(:disabled) {
+  background: var(--primary-hover);
+}

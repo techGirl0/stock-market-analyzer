@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isChatRoute } from "@/lib/routes";
 import styles from "./Header.module.css";
 
 const NAV_LINKS = [
@@ -33,7 +34,7 @@ export function Header() {
         </Link>
         <nav className={styles.nav} aria-label="Main navigation">
           {NAV_LINKS.map(({ label, href }) => {
-            const isStockChat = pathname.startsWith("/stocks/") && pathname.endsWith("/chat");
+            const isStockChat = isChatRoute(pathname);
             const isActive =
               href === "/search"
                 ? pathname === "/search" || (pathname.startsWith("/stocks/") && !isStockChat)

@@ -27,7 +27,7 @@ export function ResultsTable({ results, quotes }: ResultsTableProps) {
             <th scope="col">Price</th>
             <th scope="col">Change</th>
             <th scope="col">
-              <span className={styles.visuallyHidden}>Action</span>
+              <span className="visually-hidden">Action</span>
             </th>
           </tr>
         </thead>
@@ -86,7 +86,7 @@ function PriceCells({
         {change ? (
           <span className={styles[change.direction]}>
             <span aria-hidden="true">{ARROWS[change.direction]} </span>
-            <span className={styles.visuallyHidden}>{ARROW_LABELS[change.direction]} </span>
+            <span className="visually-hidden">{ARROW_LABELS[change.direction]} </span>
             {change.text}
           </span>
         ) : (

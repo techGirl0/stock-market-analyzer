@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
-  AI_DATA_SOURCE,
   getBrief,
   getForecast,
   getRisk,
@@ -18,6 +17,7 @@ import { formatDateTime } from "@/lib/format";
 import { MessageBox } from "@/components/feedback/MessageBox";
 import { RiskPanel } from "@/components/ai/RiskPanel";
 import { ForecastPanel, FORECAST_HORIZONS } from "@/components/ai/ForecastPanel";
+import { FixturesNote } from "@/components/ai/FixturesNote";
 import { SafeMarkdown } from "@/components/ai/SafeMarkdown";
 import styles from "./brief.module.css";
 
@@ -127,9 +127,7 @@ export function BriefView({ symbol }: { symbol: string }) {
       <p className={styles.subtitle}>
         Generated {formatDateTime(data.generated_at)}, using market data from{" "}
         {formatDateTime(data.as_of)}. Figures cite their source in brackets.
-        {AI_DATA_SOURCE === "fixtures" && (
-          <span className={styles.fixtureNote}> Example data (fixtures), not live results.</span>
-        )}
+        <FixturesNote className={styles.fixtureNote} />
       </p>
 
       <div className={styles.grid}>

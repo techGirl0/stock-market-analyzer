@@ -153,47 +153,55 @@ function ChartCanvas({
   currency: string | null | undefined;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     let chart: IChartApi | null = null;
     let disposed = false;
+    // Each range switch is a fresh attempt; a failed chunk load is not permanent.
+    setLoadFailed(false);
 
-    import("lightweight-charts").then(({ createChart, AreaSeries }) => {
-      if (disposed) return;
-      chart = createChart(container, {
-        autoSize: true,
-        // Colours follow the Linear theme in globals.css (surface-1, ink-subtle, hairline, primary).
-        layout: {
-          background: { color: "transparent" },
-          textColor: "#8a8f98",
-          fontFamily: "Inter, -apple-system, Segoe UI, Roboto, sans-serif",
-          attributionLogo: true,
-        },
-        grid: { vertLines: { visible: false }, horzLines: { color: "#1c1d20" } },
-        crosshair: {
-          vertLine: { color: "#3e3e44", labelBackgroundColor: "#18191a" },
-          horzLine: { color: "#3e3e44", labelBackgroundColor: "#18191a" },
-        },
-        timeScale: { timeVisible: intraday, borderColor: "#23252a" },
-        rightPriceScale: { borderColor: "#23252a" },
-        localization: { priceFormatter: (price: number) => formatPrice(String(price), currency) },
+    import("lightweight-charts")
+      .then(({ createChart, AreaSeries }) => {
+        if (disposed) return;
+        chart = createChart(container, {
+          autoSize: true,
+          // Colours follow the Linear theme in globals.css (surface-1, ink-subtle, hairline, primary).
+          layout: {
+            background: { color: "transparent" },
+            textColor: "#8a8f98",
+            fontFamily: "Inter, -apple-system, Segoe UI, Roboto, sans-serif",
+            attributionLogo: true,
+          },
+          grid: { vertLines: { visible: false }, horzLines: { color: "#1c1d20" } },
+          crosshair: {
+            vertLine: { color: "#3e3e44", labelBackgroundColor: "#18191a" },
+            horzLine: { color: "#3e3e44", labelBackgroundColor: "#18191a" },
+          },
+          timeScale: { timeVisible: intraday, borderColor: "#23252a" },
+          rightPriceScale: { borderColor: "#23252a" },
+          localization: { priceFormatter: (price: number) => formatPrice(String(price), currency) },
+        });
+        const series = chart.addSeries(AreaSeries, {
+          lineColor: "#828fff",
+          lineWidth: 2,
+          topColor: "rgba(94, 106, 210, 0.28)",
+          bottomColor: "rgba(94, 106, 210, 0.02)",
+        });
+        series.setData(
+          candles.map((c) => ({
+            time: Math.floor(Date.parse(c.timestamp) / 1000) as UTCTimestamp,
+            value: Number(c.close),
+          })),
+        );
+        chart.timeScale().fitContent();
+      })
+      .catch(() => {
+        // The chart library failed to load; say so instead of leaving a blank box.
+        if (!disposed) setLoadFailed(true);
       });
-      const series = chart.addSeries(AreaSeries, {
-        lineColor: "#828fff",
-        lineWidth: 2,
-        topColor: "rgba(94, 106, 210, 0.28)",
-        bottomColor: "rgba(94, 106, 210, 0.02)",
-      });
-      series.setData(
-        candles.map((c) => ({
-          time: Math.floor(Date.parse(c.timestamp) / 1000) as UTCTimestamp,
-          value: Number(c.close),
-        })),
-      );
-      chart.timeScale().fitContent();
-    });
 
     return () => {
       disposed = true;
@@ -201,8 +209,23 @@ function ChartCanvas({
     };
   }, [candles, intraday, currency]);
 
-  // The chart itself is hidden from screen readers; the text summary below describes it.
-  return <div ref={containerRef} className={styles.chartCanvas} aria-hidden="true" />;
+  // The chart div stays mounted (hidden) while failed, so a range switch can retry.
+  return (
+    <>
+      {loadFailed && (
+        <p className={styles.sourceWarning} role="status">
+          The chart could not be loaded.
+        </p>
+      )}
+      {/* The chart itself is hidden from screen readers; the text summary below describes it. */}
+      <div
+        ref={containerRef}
+        className={styles.chartCanvas}
+        style={loadFailed ? { display: "none" } : undefined}
+        aria-hidden="true"
+      />
+    </>
+  );
 }
 
 /** The chart library needs strictly increasing times, so sort and drop duplicates. */

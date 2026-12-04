@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useFocusTrap } from "@/lib/hooks/useFocusTrap";
 import styles from "./AddStockDialog.module.css";
 
 interface AddStockDialogProps {
@@ -10,42 +11,13 @@ interface AddStockDialogProps {
   initialSymbol?: string;
 }
 
-const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
-
 export function AddStockDialog({ onAdd, onClose, initialSymbol }: AddStockDialogProps) {
   const [symbol, setSymbol] = useState(initialSymbol ?? "");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  // Restore focus to whatever triggered the dialog when it closes.
-  useEffect(() => {
-    const trigger = document.activeElement as HTMLElement | null;
-    return () => { trigger?.focus(); };
-  }, []);
-
-  // Trap focus inside the dialog and handle Escape.
-  useEffect(() => {
-    const el = dialogRef.current;
-    if (!el) return;
-
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") { onClose(); return; }
-      if (e.key !== "Tab") return;
-      const nodes = Array.from(el!.querySelectorAll<HTMLElement>(FOCUSABLE));
-      if (!nodes.length) return;
-      const first = nodes[0];
-      const last = nodes[nodes.length - 1];
-      if (e.shiftKey) {
-        if (document.activeElement === first) { e.preventDefault(); last.focus(); }
-      } else {
-        if (document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  useFocusTrap(dialogRef, onClose);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

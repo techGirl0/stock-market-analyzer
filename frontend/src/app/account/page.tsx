@@ -12,9 +12,11 @@ function AccountContent() {
 
   function handleDelete() {
     setDeleteError(null);
-    void deleteAccount().then((message) => {
-      if (message) setDeleteError(message);
-    });
+    void deleteAccount()
+      .then((message) => {
+        if (message) setDeleteError(message);
+      })
+      .catch(() => setDeleteError("Account deletion failed. Please try again."));
   }
 
   return (

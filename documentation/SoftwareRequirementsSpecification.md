@@ -213,7 +213,7 @@ The system shall provide the following functional capabilities.
 
 | ID | Requirement | Status / Trace |
 | --- | --- | --- |
-| FUNC-21 | The system shall allow an authenticated user to add and remove stocks from a personal watchlist. | **Shipped** — `/api/v1/watchlists`, `/watchlist` UI, `AddToWatchlistButton.tsx`, `manage_watchlist.feature` |
+| FUNC-21 | The system shall allow an authenticated user to add and remove stocks from a personal watchlist. | **Shipped** — `/api/v1/watchlists`, `/watchlist` UI (dashboard add-link + add dialog), `manage_watchlist.feature` |
 | FUNC-22 | The system shall allow an authenticated user to create and view a personal portfolio containing selected instruments and quantities, with its current value calculated from the latest available prices. | **Partial (Backend shipped; UI Next Semester)** — `/api/v1/portfolios` CRUD + valuation (`test_portfolios.py`, `manage_portfolio.feature`); `/portfolio` frontend UI moved to Next Semester (`SCRUM-105`). |
 | FUNC-23 | The system shall allow an authenticated user to create and remove price alerts for selected instruments. | **Partial (Backend shipped; UI Next Semester)** — `/api/v1/alerts` (`test_alerts.py`); frontend UI planned for next semester. |
 | FUNC-24 | The system shall notify the user in the application when a configured price-alert condition is met, subject to provider availability. The notification shall state the condition that was met and shall not suggest buying or selling. | **Partial (Backend shipped; UI Next Semester)** — `workers/alerts.py` + `GET /api/v1/alerts/notifications` + idempotent `AlertDelivery`; in-app notification UI & scheduler planned for next semester. |

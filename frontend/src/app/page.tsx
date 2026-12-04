@@ -109,7 +109,7 @@ export default function LandingPage() {
           </p>
 
           <form action="/search" method="get" role="search" className={styles.searchForm}>
-            <label htmlFor="landing-search" className={styles.visuallyHidden}>
+            <label htmlFor="landing-search" className="visually-hidden">
               Ticker symbol or company name
             </label>
             <input
