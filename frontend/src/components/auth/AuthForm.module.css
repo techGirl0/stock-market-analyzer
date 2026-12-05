@@ -1,48 +1,39 @@
-/* Sign-in and create-account forms (SCRUM-133). One file for both, Linear style. */
+/* Sign-in and create-account forms. One file for both. */
 
 .page {
   display: flex;
   justify-content: center;
-  padding-top: 2.5rem;
+  padding-top: 3rem;
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.75rem;
   width: 100%;
-  max-width: 400px;
-  padding: 2rem;
+  max-width: 440px;
+  padding: 2.5rem;
   background: var(--surface-1);
   border: 1px solid var(--hairline);
+  border-top: 2px solid var(--primary);
   border-radius: var(--radius-xl);
   box-shadow: var(--edge-highlight);
 }
 
 .intro {
-  text-align: center;
-}
-
-/* Small brand mark, the same as in the header */
-.intro::before {
-  content: "";
-  display: block;
-  width: 28px;
-  height: 28px;
-  margin: 0 auto 1rem;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, var(--primary-hover), var(--primary));
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08) inset;
+  text-align: left;
 }
 
 .heading {
-  font-size: 1.5rem;
-  letter-spacing: -0.5px;
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+  line-height: 1.1;
 }
 
 .subtitle {
-  margin-top: 0.375rem;
-  font-size: 0.9375rem;
+  margin-top: 0.5rem;
+  font-size: 1rem;
   color: var(--ink-subtle);
 }
 
@@ -54,7 +45,7 @@
 }
 
 .label {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   color: var(--ink-muted);
 }
@@ -119,7 +110,6 @@
 .footer {
   padding-top: 1.25rem;
   font-size: 0.875rem;
-  text-align: center;
   color: var(--ink-subtle);
   border-top: 1px solid var(--hairline);
 }
@@ -136,10 +126,11 @@
 
 @media (max-width: 480px) {
   .page {
-    padding-top: 0.5rem;
+    padding-top: 1rem;
   }
 
   .card {
-    padding: 1.5rem 1.25rem;
+    padding: 1.75rem 1.25rem;
+    gap: 1.5rem;
   }
 }
