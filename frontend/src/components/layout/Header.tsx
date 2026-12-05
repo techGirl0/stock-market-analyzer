@@ -29,8 +29,8 @@ export function Header() {
           <Image
             src="/logo-emblem.png"
             alt=""
-            width={32}
-            height={32}
+            width={28}
+            height={28}
             className={styles.brandLogo}
             priority
           />
