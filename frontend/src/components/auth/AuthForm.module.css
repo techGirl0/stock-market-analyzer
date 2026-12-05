@@ -11,7 +11,7 @@
   flex-direction: column;
   gap: 1.75rem;
   width: 100%;
-  max-width: 480px;
+  max-width: 520px;
   padding: 2.5rem;
   background: var(--surface-1);
   border: 1px solid var(--hairline);
