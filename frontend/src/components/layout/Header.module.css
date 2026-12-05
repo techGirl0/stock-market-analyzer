@@ -3,7 +3,7 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgb(1 1 2 / 0.85);
+  background: rgb(6 12 24 / 0.88);
   border-bottom: 1px solid var(--hairline);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);

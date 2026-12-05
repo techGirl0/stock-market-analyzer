@@ -1,51 +1,52 @@
 /*
  * WolfStreet Signal theme, based on the Linear design system (see frontend/DESIGN.md).
- * Near-black canvas, a ladder of charcoal surfaces with hairline borders, light grey
- * text and one lavender accent. Green and red are added for price moves only.
+ * Deep-navy canvas and surfaces drawn from the wolf logo's background. Wolf gold
+ * from the brand mark replaces the previous lavender accent. Green and red are
+ * reserved for price moves only.
  */
 :root {
   color-scheme: dark;
 
-  /* Surfaces */
-  --canvas: #010102;
-  --surface-1: #0f1011;
-  --surface-2: #141516;
-  --surface-3: #18191a;
-  --surface-4: #191a1b;
-  --hairline: #23252a;
-  --hairline-strong: #34343a;
-  --hairline-tertiary: #3e3e44;
-  --edge-highlight: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  /* Surfaces — deep navy aligned with the logo background */
+  --canvas: #060c18;
+  --surface-1: #0d1522;
+  --surface-2: #121d2e;
+  --surface-3: #182438;
+  --surface-4: #1e2c42;
+  --hairline: rgb(100 140 190 / 0.10);
+  --hairline-strong: rgb(100 140 190 / 0.18);
+  --hairline-tertiary: rgb(100 140 190 / 0.28);
+  --edge-highlight: inset 0 1px 0 rgb(255 255 255 / 0.05);
 
-  /* Text */
-  --ink: #f7f8f8;
-  --ink-muted: #d0d6e0;
-  --ink-subtle: #8a8f98;
-  --ink-tertiary: #62666d;
+  /* Text — cool blue-tinted whites, echoing the logo's silver chart lines */
+  --ink: #edf2fa;
+  --ink-muted: #b8c8dc;
+  --ink-subtle: #7a95b0;
+  --ink-tertiary: #5c7899;
 
-  /* Accent: brand mark, primary actions, focus and links only */
-  --primary: #5e6ad2;
-  --primary-hover: #828fff;
-  --primary-focus: #5e69d1;
-  --primary-soft: rgb(94 106 210 / 0.14);
-  --on-primary: #ffffff;
-  --focus-ring: rgb(94 105 209 / 0.5);
+  /* Accent: wolf gold from the brand logo — primary actions, focus and links only */
+  --primary: #c9a43a;
+  --primary-hover: #ddb848;
+  --primary-focus: #c9a43a;
+  --primary-soft: rgb(201 164 58 / 0.12);
+  --on-primary: #060c18;
+  --focus-ring: rgb(201 164 58 / 0.5);
 
-  /* Market and status colours (Linear's in-product palette) */
+  /* Market and status colours — semantics preserved, values adjusted for navy */
   --gain: #4cb782;
   --gain-soft: rgb(76 183 130 / 0.12);
-  --loss: #eb5757;
-  --loss-soft: rgb(235 87 87 / 0.12);
+  --loss: #e05858;
+  --loss-soft: rgb(224 88 88 / 0.12);
   --warning: #f2c94c;
-  --warning-soft: rgb(242 201 76 / 0.1);
+  --warning-soft: rgb(242 201 76 / 0.10);
 
   /* Tinted borders and hovers that go with the colours above */
-  --primary-border: rgb(94 106 210 / 0.35);
-  --gain-border: rgb(76 183 130 / 0.3);
-  --loss-border: rgb(235 87 87 / 0.3);
-  --loss-hover: #d64545;
+  --primary-border: rgb(201 164 58 / 0.30);
+  --gain-border: rgb(76 183 130 / 0.30);
+  --loss-border: rgb(224 88 88 / 0.30);
+  --loss-hover: #c83030;
   --warning-border: rgb(242 201 76 / 0.25);
-  --overlay: rgb(0 0 0 / 0.65);
+  --overlay: rgb(0 0 0 / 0.70);
 
   /* Controls: one height and one transition everywhere */
   --control-height: 44px;
@@ -88,6 +89,14 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  /* dvh accounts for mobile browser chrome shrinking the visible area */
+  min-height: 100dvh;
+}
+
 a {
   color: var(--primary-hover);
 }
@@ -121,8 +130,10 @@ select {
   }
 }
 
-/* Layout. The bottom padding keeps the last content clear of the floating chat button. */
+/* Layout. flex:1 lets main grow so the footer reaches the viewport bottom on short pages.
+   The bottom padding keeps the last content clear of the floating chat launcher. */
 .main-content {
+  flex: 1;
   max-width: 1280px;
   margin: 0 auto;
   padding: 2.5rem 1.5rem 6rem;
@@ -193,11 +204,12 @@ h3 {
   left: 0.5rem;
 }
 
-/* Site footer */
+/* Site footer — left-aligned to the content gutter, with enough bottom clearance
+   for the fixed chat launcher (44–48 px tall, 0.75–1.25 rem from the bottom edge). */
 .site-footer {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 2rem;
+  padding: 1.5rem 1.5rem 5rem;
   font-size: 0.8125rem;
   color: var(--ink-tertiary);
   border-top: 1px solid var(--hairline);
