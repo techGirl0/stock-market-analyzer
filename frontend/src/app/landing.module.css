@@ -170,7 +170,7 @@
   box-shadow:
     var(--edge-highlight),
     0 24px 64px rgb(0 0 0 / 0.5),
-    0 0 0 1px rgb(94 106 210 / 0.08);
+    0 0 0 1px rgb(201 164 58 / 0.08);
 }
 
 .previewHeader {

@@ -27,7 +27,7 @@ export function Header() {
       <div className={styles.inner}>
         <Link href="/" className={styles.brand}>
           <Image
-            src="/logo-icon.png"
+            src="/logo-emblem.png"
             alt=""
             width={28}
             height={28}
