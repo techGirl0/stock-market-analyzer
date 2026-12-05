@@ -21,7 +21,7 @@ export default function AiChatPage() {
       setError(TICKER_ERROR);
       return;
     }
-    router.push(`/stocks/${encodeURIComponent(symbol)}/chat`);
+    router.push(`/stocks/${encodeURIComponent(symbol)}/chat?from=ai-chat`);
   }
 
   return (

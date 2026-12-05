@@ -22,6 +22,7 @@ export function ChatView({ symbol }: { symbol: string }) {
   // With fixtures, ?fixture=error shows the error state.
   const searchParams = useSearchParams();
   const scenario = parseFixtureScenario(searchParams.get("fixture"));
+  const fromAiChat = searchParams.get("from") === "ai-chat";
 
   const { messages, pending, input, setInput, error, disclaimer, answeredAt, ask, reset } =
     useChat(symbol, scenario);
@@ -51,17 +52,34 @@ export function ChatView({ symbol }: { symbol: string }) {
 
   return (
     <div className={styles.page}>
-      <Link href={`/stocks/${encodeURIComponent(symbol)}`} className={styles.backLink}>
-        &lt; Back to {symbol} dashboard
-      </Link>
+      {fromAiChat ? (
+        <Link href="/ai-chat" className={styles.backLink}>
+          ← Choose another stock
+        </Link>
+      ) : (
+        <Link href={`/stocks/${encodeURIComponent(symbol)}`} className={styles.backLink}>
+          ← Back to {symbol} dashboard
+        </Link>
+      )}
 
       <div className={styles.titleRow}>
         <h1 className={styles.title}>AI research assistant: {symbol}</h1>
-        {messages.length > 0 && (
-          <button type="button" className={styles.secondaryButton} onClick={startOver}>
-            Start over
-          </button>
-        )}
+        <div className={styles.titleActions}>
+          {fromAiChat ? (
+            <Link href={`/stocks/${encodeURIComponent(symbol)}`} className={styles.secondaryLink}>
+              Open {symbol} dashboard
+            </Link>
+          ) : (
+            <Link href="/ai-chat" className={styles.secondaryLink}>
+              Change stock
+            </Link>
+          )}
+          {messages.length > 0 && (
+            <button type="button" className={styles.secondaryButton} onClick={startOver}>
+              Start over
+            </button>
+          )}
+        </div>
       </div>
       <p className={styles.subtitle}>
         Ask about {symbol}&apos;s price, risk, volatility or forecast scenarios. The assistant

@@ -115,7 +115,7 @@ export function ChatWidget() {
             <div className={styles.headerActions}>
               {symbol && (
                 <Link
-                  href={`/stocks/${encodeURIComponent(symbol)}/chat`}
+                  href={`/stocks/${encodeURIComponent(symbol)}/chat${routeSymbol ? "" : "?from=ai-chat"}`}
                   className={styles.iconButton}
                   aria-label={`Open the full chat page for ${symbol}`}
                   title="Open full page"

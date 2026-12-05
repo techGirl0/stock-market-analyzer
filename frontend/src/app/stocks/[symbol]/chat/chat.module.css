@@ -26,6 +26,13 @@
   gap: 0.75rem;
 }
 
+.titleActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .title {
   overflow-wrap: anywhere;
 }
@@ -219,7 +226,8 @@
 }
 
 .sendButton,
-.secondaryButton {
+.secondaryButton,
+.secondaryLink {
   min-height: 40px;
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
@@ -248,13 +256,21 @@
   cursor: not-allowed;
 }
 
-.secondaryButton {
+.secondaryButton,
+.secondaryLink {
   color: var(--ink);
   background: var(--surface-1);
   border: 1px solid var(--hairline-strong);
 }
 
-.secondaryButton:hover {
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.secondaryButton:hover,
+.secondaryLink:hover {
   background: var(--surface-3);
 }
 
