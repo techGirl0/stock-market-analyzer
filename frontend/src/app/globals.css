@@ -89,6 +89,14 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  /* dvh accounts for mobile browser chrome shrinking the visible area */
+  min-height: 100dvh;
+}
+
 a {
   color: var(--primary-hover);
 }
@@ -122,8 +130,10 @@ select {
   }
 }
 
-/* Layout. The bottom padding keeps the last content clear of the floating chat button. */
+/* Layout. flex:1 lets main grow so the footer reaches the viewport bottom on short pages.
+   The bottom padding keeps the last content clear of the floating chat launcher. */
 .main-content {
+  flex: 1;
   max-width: 1280px;
   margin: 0 auto;
   padding: 2.5rem 1.5rem 6rem;
@@ -194,11 +204,12 @@ h3 {
   left: 0.5rem;
 }
 
-/* Site footer */
+/* Site footer — left-aligned to the content gutter, with enough bottom clearance
+   for the fixed chat launcher (44–48 px tall, 0.75–1.25 rem from the bottom edge). */
 .site-footer {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 2rem;
+  padding: 1.5rem 1.5rem 5rem;
   font-size: 0.8125rem;
   color: var(--ink-tertiary);
   border-top: 1px solid var(--hairline);
