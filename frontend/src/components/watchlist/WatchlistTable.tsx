@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { EnrichedItem } from "@/lib/hooks/useWatchlist";
 import { formatChange, formatPrice } from "@/lib/format";
 import styles from "./WatchlistTable.module.css";
@@ -25,10 +26,23 @@ export function WatchlistTable({ items, onRemove }: WatchlistTableProps) {
         <tbody>
           {items.map((item) => {
             const change = formatChange(item.changePercent);
+            const href = `/stocks/${encodeURIComponent(item.symbol)}`;
             return (
               <tr key={item.id} className={styles.row}>
-                <td className={`${styles.td} ${styles.ticker}`}>{item.symbol}</td>
-                <td className={`${styles.td} ${styles.company}`}>{item.name}</td>
+                <td className={`${styles.td} ${styles.ticker}`}>
+                  <Link
+                    href={href}
+                    className={styles.stockLink}
+                    aria-label={`Open ${item.symbol} dashboard`}
+                  >
+                    {item.symbol}
+                  </Link>
+                </td>
+                <td className={`${styles.td} ${styles.company}`}>
+                  <Link href={href} className={styles.stockLink}>
+                    {item.name}
+                  </Link>
+                </td>
                 <td className={`${styles.td} ${styles.right}`}>
                   {formatPrice(item.price)}
                 </td>
