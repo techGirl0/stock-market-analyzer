@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/lib/auth/context";
 import { isChatRoute } from "@/lib/routes";
 import styles from "./Header.module.css";
 
@@ -17,6 +18,9 @@ const NAV_LINKS = [
 
 export function Header() {
   const pathname = usePathname();
+  const { isAuthenticated, isLoading } = useAuth();
+  const isStockChat = isChatRoute(pathname);
+  const showSignIn = !isLoading && !isAuthenticated;
 
   return (
     <header className={styles.header}>
@@ -34,21 +38,29 @@ export function Header() {
         </Link>
         <nav className={styles.nav} aria-label="Main navigation">
           {NAV_LINKS.map(({ label, href }) => {
-            const isStockChat = isChatRoute(pathname);
+            const isAccountLink = href === "/account";
+            const targetHref = isAccountLink && showSignIn ? "/login" : href;
+            const targetLabel = isAccountLink && showSignIn ? "Sign in" : label;
             const isActive =
               href === "/search"
                 ? pathname === "/search" || (pathname.startsWith("/stocks/") && !isStockChat)
                 : href === "/ai-chat"
                   ? pathname.startsWith(href) || isStockChat
-                  : pathname.startsWith(href);
+                  : isAccountLink && showSignIn
+                    ? pathname === "/login" || pathname === "/register"
+                    : pathname.startsWith(href);
             return (
               <Link
                 key={href}
-                href={href}
+                href={targetHref}
                 className={`${styles.navLink} ${isActive ? styles.navLinkActive : ""}`}
                 aria-current={isActive ? "page" : undefined}
+                aria-label={isAccountLink && isAuthenticated ? "Account (signed in)" : undefined}
               >
-                {label}
+                {isAccountLink && isAuthenticated && (
+                  <span className={styles.statusDot} aria-hidden="true" />
+                )}
+                {targetLabel}
               </Link>
             );
           })}

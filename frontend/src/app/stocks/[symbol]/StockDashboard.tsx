@@ -64,7 +64,7 @@ export function StockDashboard({ symbol }: { symbol: string }) {
   return (
     <div>
       <button type="button" className={styles.backLink} onClick={goBack}>
-        &lt; Back to search results
+        ← Back to search results
       </button>
 
       <div className={styles.titleRow}>
@@ -93,13 +93,34 @@ export function StockDashboard({ symbol }: { symbol: string }) {
 
       {quote && (
         <>
-          {/* Mockup B1: the research brief starts from the dashboard. */}
-          <Link
-            href={`/stocks/${encodeURIComponent(symbol)}/brief`}
-            className={`${styles.watchlistButton} ${styles.briefButton}`}
-          >
-            Generate research brief
-          </Link>
+          <div className={styles.actionBar}>
+            <Link
+              href={`/stocks/${encodeURIComponent(symbol)}/brief`}
+              className={`${styles.watchlistButton} ${styles.briefButton}`}
+            >
+              Generate research brief
+            </Link>
+            <Link
+              href={`/stocks/${encodeURIComponent(symbol)}/chat`}
+              className={styles.watchlistButton}
+            >
+              Ask AI
+            </Link>
+            {/* The watchlist page reads ?add= to pre-fill its add dialog. */}
+            <Link
+              href={`/watchlist?add=${encodeURIComponent(symbol)}`}
+              className={styles.watchlistButton}
+            >
+              + Add to watchlist
+            </Link>
+            <button
+              type="button"
+              className={styles.watchlistButton}
+              onClick={() => setRetryCount((n) => n + 1)}
+            >
+              Refresh
+            </button>
+          </div>
 
           {quote.meta && <DataSourceNote meta={quote.meta} />}
 
@@ -115,16 +136,6 @@ export function StockDashboard({ symbol }: { symbol: string }) {
               label="Market cap"
               value={formatCompact(quote.market_cap, quote.instrument.currency)}
             />
-          </div>
-
-          <div className={styles.actions}>
-            {/* The watchlist screens are SCRUM-103; the watchlist page reads ?add= to pre-fill its add dialog. */}
-            <Link
-              href={`/watchlist?add=${encodeURIComponent(symbol)}`}
-              className={styles.watchlistButton}
-            >
-              + Add to watchlist
-            </Link>
           </div>
         </>
       )}

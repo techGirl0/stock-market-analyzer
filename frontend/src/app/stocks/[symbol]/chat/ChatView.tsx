@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   CHAT_MESSAGE_MAX_LENGTH,
@@ -167,9 +167,28 @@ export function ChatView({ symbol }: { symbol: string }) {
 
 function Message({ message }: { message: ChatMessage }) {
   const isUser = message.role === "user";
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard?.writeText(message.content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard access can be denied in insecure or restricted contexts.
+    }
+  }
+
   return (
     <div className={`${styles.message} ${isUser ? styles.user : styles.assistant}`}>
-      <p className={styles.author}>{isUser ? "You" : "Assistant"}</p>
+      <div className={styles.messageHeader}>
+        <p className={styles.author}>{isUser ? "You" : "Assistant"}</p>
+        {!isUser && (
+          <button type="button" className={styles.copyButton} onClick={handleCopy}>
+            {copied ? "Copied" : "Copy"}
+          </button>
+        )}
+      </div>
       {isUser ? (
         <p className={styles.userText}>{message.content}</p>
       ) : (

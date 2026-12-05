@@ -2,6 +2,7 @@
 
 .page {
   max-width: 48rem;
+  margin: 0 auto;
 }
 
 .backLink {
@@ -128,13 +129,39 @@
   box-shadow: var(--edge-highlight);
 }
 
-.author {
+.messageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   margin-bottom: 0.25rem;
+}
+
+.author {
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.4px;
   text-transform: uppercase;
   color: var(--ink-subtle);
+}
+
+.copyButton {
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-subtle);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.copyButton:hover {
+  color: var(--ink);
+  background: var(--surface-3);
 }
 
 .assistant .author {

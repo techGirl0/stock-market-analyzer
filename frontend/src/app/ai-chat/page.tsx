@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { TICKER_ERROR, TICKER_PATTERN } from "@/lib/ticker";
 import styles from "./ai-chat.module.css";
+
+const POPULAR_TICKERS = ["AAPL", "MSFT", "NVDA", "TSLA", "AMZN", "GOOGL"] as const;
 
 /**
  * The assistant always answers about one stock, so this page only asks which
@@ -63,6 +66,21 @@ export default function AiChatPage() {
           </button>
         </div>
       </form>
+
+      <div className={styles.popular}>
+        <p className={styles.popularLabel}>Popular tickers</p>
+        <div className={styles.chips}>
+          {POPULAR_TICKERS.map((symbol) => (
+            <Link
+              key={symbol}
+              href={`/stocks/${symbol}/chat?from=ai-chat`}
+              className={styles.chip}
+            >
+              {symbol}
+            </Link>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

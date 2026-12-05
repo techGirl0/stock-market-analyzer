@@ -63,7 +63,7 @@ export function BriefView({ symbol }: { symbol: string }) {
 
   const backLink = (
     <Link href={`/stocks/${encodeURIComponent(symbol)}`} className={styles.backLink}>
-      &lt; Back to {symbol} dashboard
+      ← Back to {symbol} dashboard
     </Link>
   );
 
