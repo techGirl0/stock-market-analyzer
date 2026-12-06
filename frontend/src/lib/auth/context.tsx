@@ -14,8 +14,23 @@ import { apiClient } from "../api/client";
 import { authApiClient } from "../api/authClient";
 import { readableError } from "../api/errors";
 
+/**
+ * The signed-in email, kept only so the header account menu (SCRUM-141) can
+ * show who is signed in. The API has no "current user" endpoint, so it is
+ * remembered from the login/register form. Display only — never trusted.
+ */
+const EMAIL_KEY = "wss_email";
+
+function rememberEmail(email: string | null) {
+  if (typeof window === "undefined") return;
+  if (email) localStorage.setItem(EMAIL_KEY, email);
+  else localStorage.removeItem(EMAIL_KEY);
+}
+
 interface AuthContextValue {
   isAuthenticated: boolean;
+  /** Email of the signed-in user, or null if unknown (e.g. older sessions). */
+  email: string | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<string | null>;
   register: (email: string, password: string) => Promise<string | null>;
@@ -28,15 +43,20 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [email, setEmail] = useState<string | null>(null);
   const router = useRouter();
 
   useEffect(() => {
     tokenStore.load();
-    setIsAuthenticated(!!tokenStore.getAccess());
+    const signedIn = !!tokenStore.getAccess();
+    setIsAuthenticated(signedIn);
+    setEmail(signedIn ? localStorage.getItem(EMAIL_KEY) : null);
     setIsLoading(false);
 
     function handleExpiry() {
       setIsAuthenticated(false);
+      setEmail(null);
+      rememberEmail(null);
       router.push("/login");
     }
     window.addEventListener(AUTH_EXPIRED_EVENT, handleExpiry);
@@ -52,6 +72,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return readableError(error, "Login failed");
       }
       tokenStore.set(data.access_token, data.refresh_token);
+      rememberEmail(email);
+      setEmail(email);
       setIsAuthenticated(true);
       return null;
     },
@@ -67,6 +89,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return readableError(error, "Registration failed");
       }
       tokenStore.set(data.access_token, data.refresh_token);
+      rememberEmail(email);
+      setEmail(email);
       setIsAuthenticated(true);
       return null;
     },
@@ -81,6 +105,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
     }
     tokenStore.clear();
+    rememberEmail(null);
+    setEmail(null);
     setIsAuthenticated(false);
     router.push("/login");
   }, [router]);
@@ -89,6 +115,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { error } = await authApiClient.DELETE("/api/v1/auth/me");
     if (error) return readableError(error, "Account deletion failed");
     tokenStore.clear();
+    rememberEmail(null);
+    setEmail(null);
     setIsAuthenticated(false);
     router.push("/login");
     return null;
@@ -96,7 +124,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ isAuthenticated, isLoading, login, register, logout, deleteAccount }}
+      value={{ isAuthenticated, email, isLoading, login, register, logout, deleteAccount }}
     >
       {children}
     </AuthContext.Provider>

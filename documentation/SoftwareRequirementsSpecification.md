@@ -49,7 +49,7 @@ The stock market analysis application (*WolfStreet Signal*) supports the explora
 
 | Capability | Promised MVP (`SCRUM-13`) | Delivered on `main` |
 |---|---|---|
-| **User Accounts** | Register, log in, log out (`FUNC-1`–`FUNC-4`) | **Exceeded MVP:** Register, login, refresh rotation, logout, and **account deletion** (`FUNC-26`, `DELETE /api/v1/auth/me`) across FastAPI + Next.js (`/login`, `/register`, `/account`). |
+| **User Accounts** | Register, log in, log out (`FUNC-1`–`FUNC-4`) | **Exceeded MVP:** Register, login, refresh rotation, logout, and **account deletion** (`FUNC-26`, `DELETE /api/v1/auth/me`) across FastAPI + Next.js (`/login`, `/register`, header account menu). |
 | **Stock Search & Market Data** | Search by ticker/name + quote, chart, delayed/source indicator (`FUNC-5`–`FUNC-9`) | **Delivered (partial auto-refresh):** Search, quote, 1W–1Y area chart, news, source & delayed flags (`yfinance` + `demo`), stale/unavailable states (`/search`, `/stocks/[symbol]`). Configurable live auto-refresh without reload (`FUNC-6`) is out of scope for the course. |
 | **News & Sentiment** | Stock news + sentiment labels (`FUNC-10`–`FUNC-14`) | **Delivered (headline labels):** `NewsService` labels headlines `GOOD`/`BAD`/`NEUTRAL` with reasons; numeric aggregate sentiment feeds risk/briefs. Per-article numeric confidence scores (`FUNC-12`) are out of scope for the course. |
 | **Watchlists** | Personal watchlist CRUD + isolation (`FUNC-21`, `FUNC-25`) | **Delivered:** Full backend + SQLAlchemy persistence + Next.js `/watchlist` UI (empty state, add dialog, remove confirmation, per-user isolation). |
@@ -170,10 +170,10 @@ The system shall provide the following functional capabilities.
 | ID | Requirement | Status / Trace |
 | --- | --- | --- |
 | FUNC-1 | The system shall allow a user to register an account using a valid email address and password. | **Shipped** — `POST /api/v1/auth/register`, `/register`, `test_auth.py`, `register_account.feature` |
-| FUNC-2 | The system shall allow a registered user to log in and log out securely. | **Shipped** — `POST /api/v1/auth/login`, `/refresh`, `/logout`, `/login`, `/account`, `login.feature`, `logout.feature` |
+| FUNC-2 | The system shall allow a registered user to log in and log out securely. | **Shipped** — `POST /api/v1/auth/login`, `/refresh`, `/logout`, `/login`, header account menu (`SCRUM-141`), `login.feature`, `logout.feature` |
 | FUNC-3 | The system shall validate required account fields and display an actionable message when input is invalid. | **Shipped** — `Credentials` schema, `AuthService` 8+ char check, UI form validation |
 | FUNC-4 | The system shall store passwords using a secure one-way password-hashing method and shall never store them in plain text. | **Shipped** — Argon2id (`argon2-cffi`) via `core/security.py`, verified in `register_account.feature` |
-| FUNC-26 | The system shall allow an authenticated user to delete their account, which shall remove the user's personal data, watchlists, portfolios, and alerts. | **Shipped (beyond MVP)** — `DELETE /api/v1/auth/me` with `ON DELETE CASCADE`, `/account` UI confirmation, `delete_account.feature` |
+| FUNC-26 | The system shall allow an authenticated user to delete their account, which shall remove the user's personal data, watchlists, portfolios, and alerts. | **Shipped (beyond MVP)** — `DELETE /api/v1/auth/me` with `ON DELETE CASCADE`, header account menu confirmation (`SCRUM-141`), `delete_account.feature` |
 
 #### 3.1.2 Stock search and market data
 
@@ -340,7 +340,7 @@ Any purchase would require team approval and a check of the license terms (see 3
 #### 3.9.1 User Interfaces
 
 - The system provides a web-based Linear-style dark UI built with Next.js 15, React 19, and TypeScript, usable in current desktop browsers (Chrome, Firefox, Edge, Safari) and responsive down to `360 px`.
-- Shipped screens on `main`: `/search` (stock search), `/stocks/[symbol]` (quote, 1W–1Y price chart, news, add-to-watchlist), `/stocks/[symbol]/brief` (structured brief, `RiskPanel`, `ForecastPanel`), `/ai-chat` and `/stocks/[symbol]/chat` (AI chat), `/watchlist` (Watchlist CRUD with empty state & confirmation), `/login`, `/register`, `/account` (sign out & account deletion), and `/vision` (`SCRUM-130`).
+- Shipped screens on `main`: `/search` (stock search), `/stocks/[symbol]` (quote, 1W–1Y price chart, news, add-to-watchlist), `/stocks/[symbol]/brief` (structured brief, `RiskPanel`, `ForecastPanel`), `/ai-chat` and `/stocks/[symbol]/chat` (AI chat), `/watchlist` (Watchlist CRUD with empty state & confirmation), `/login`, `/register`, the header account menu (sign out & account deletion, `SCRUM-141`), and `/vision` (`SCRUM-130`).
 - `/portfolio` currently renders a placeholder (`SCRUM-105`, backend API ready); full portfolio UI is moved to Next Semester.
 - Planned Sprint 9 & Next Semester additions: dedicated landing page at `/` (`SCRUM-131/132`), persistent floating AI chat widget (`SCRUM-133`), portfolio UI, price alerts & notifications UI, event-driven news feed, OHLC candlestick chart, backtest views, expanded mobile support, and motion/animations.
 - Alerts are described as price alerts and never suggest buying or selling; all UI copy uses neutral wording ("insights", "scenarios", "risk").

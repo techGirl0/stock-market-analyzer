@@ -46,7 +46,7 @@ It defines the architectural design, framework choices, logical structure, deplo
 
 ### 1.2 Scope
 
-This document describes the current implementation on `main`: a FastAPI REST backend and a Next.js 15 frontend deployed on Railway (`https://frontend-production-65a4088f.up.railway.app`). The backend implements authentication (including account deletion), instruments, watchlists, portfolios, alerts, research briefs (including PDF export), chat, and analysis (`risk-v2`, `forecast-v2`); the frontend provides Linear-themed dark UI screens for search, stock dashboard, research brief (with `RiskPanel`, `ForecastPanel`, and GFM tables), AI chat (`/ai-chat`, `/stocks/[symbol]/chat`), watchlist CRUD (`/watchlist`), authentication (`/login`, `/register`, `/account`), and Vision (`/vision`, `SCRUM-130`).
+This document describes the current implementation on `main`: a FastAPI REST backend and a Next.js 15 frontend deployed on Railway (`https://frontend-production-65a4088f.up.railway.app`). The backend implements authentication (including account deletion), instruments, watchlists, portfolios, alerts, research briefs (including PDF export), chat, and analysis (`risk-v2`, `forecast-v2`); the frontend provides Linear-themed dark UI screens for search, stock dashboard, research brief (with `RiskPanel`, `ForecastPanel`, and GFM tables), AI chat (`/ai-chat`, `/stocks/[symbol]/chat`), watchlist CRUD (`/watchlist`), authentication (`/login`, `/register`, header account menu `SCRUM-141`), and Vision (`/vision`, `SCRUM-130`).
 
 The `/portfolio` page (`SCRUM-105`) and alerts UI are moved to the Next Semester roadmap alongside the Sprint 9 landing page (`/`) and floating chat widget (`SCRUM-133`). Features from the next-semester roadmap (portfolio UI, price alerts UI, candlestick graph, backtest evaluation, AI learning, event-driven news feed, Redis Streams, TimescaleDB, and pgvector) are outside the current scope unless noted otherwise.
 
@@ -173,7 +173,7 @@ proxying `/api/*` at runtime to `BACKEND_INTERNAL_URL`. Shipped screens cover
 search (`/search`), stock dashboard (`/stocks/[symbol]`), research brief with
 risk and forecast panels (`/stocks/[symbol]/brief`), AI chat (`/ai-chat` and
 `/stocks/[symbol]/chat`), watchlist CRUD (`/watchlist`), accounts (`/login`,
-`/register`, `/account`), and Vision (`/vision`, `SCRUM-130`). Portfolio UI (`/portfolio`,
+`/register`, header account menu `SCRUM-141`), and Vision (`/vision`, `SCRUM-130`). Portfolio UI (`/portfolio`,
 `SCRUM-105`) and price alerts UI are scheduled for next semester (backend APIs are already implemented); Sprint 9 adds the landing page
 (`/`) and persistent floating chat widget (`SCRUM-133`).
 

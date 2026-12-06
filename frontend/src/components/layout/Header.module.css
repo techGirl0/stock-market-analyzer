@@ -72,13 +72,6 @@
     background var(--transition-fast);
 }
 
-.statusDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--gain);
-}
-
 .navLink:hover {
   color: var(--ink);
 }
