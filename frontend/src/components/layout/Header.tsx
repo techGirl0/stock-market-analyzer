@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth/context";
 import { isChatRoute } from "@/lib/routes";
+import { AccountMenu } from "./AccountMenu";
 import styles from "./Header.module.css";
 
 const NAV_LINKS = [
@@ -12,7 +13,6 @@ const NAV_LINKS = [
   { label: "Watchlist", href: "/watchlist" },
   { label: "Portfolio", href: "/portfolio" },
   { label: "AI Chat", href: "/ai-chat" },
-  { label: "Account", href: "/account" },
   { label: "Vision", href: "/vision" },
 ] as const;
 
@@ -21,6 +21,7 @@ export function Header() {
   const { isAuthenticated, isLoading } = useAuth();
   const isStockChat = isChatRoute(pathname);
   const showSignIn = !isLoading && !isAuthenticated;
+  const isAuthPage = pathname === "/login" || pathname === "/register";
 
   return (
     <header className={styles.header}>
@@ -38,32 +39,35 @@ export function Header() {
         </Link>
         <nav className={styles.nav} aria-label="Main navigation">
           {NAV_LINKS.map(({ label, href }) => {
-            const isAccountLink = href === "/account";
-            const targetHref = isAccountLink && showSignIn ? "/login" : href;
-            const targetLabel = isAccountLink && showSignIn ? "Sign in" : label;
             const isActive =
               href === "/search"
                 ? pathname === "/search" || (pathname.startsWith("/stocks/") && !isStockChat)
                 : href === "/ai-chat"
                   ? pathname.startsWith(href) || isStockChat
-                  : isAccountLink && showSignIn
-                    ? pathname === "/login" || pathname === "/register"
-                    : pathname.startsWith(href);
+                  : pathname.startsWith(href);
             return (
               <Link
                 key={href}
-                href={targetHref}
+                href={href}
                 className={`${styles.navLink} ${isActive ? styles.navLinkActive : ""}`}
                 aria-current={isActive ? "page" : undefined}
-                aria-label={isAccountLink && isAuthenticated ? "Account (signed in)" : undefined}
               >
-                {isAccountLink && isAuthenticated && (
-                  <span className={styles.statusDot} aria-hidden="true" />
-                )}
-                {targetLabel}
+                {label}
               </Link>
             );
           })}
+          {/* Session slot (SCRUM-141): account menu when signed in, a sign-in
+              link otherwise, nothing while the session is still loading. */}
+          {isAuthenticated && <AccountMenu />}
+          {showSignIn && (
+            <Link
+              href="/login"
+              className={`${styles.navLink} ${isAuthPage ? styles.navLinkActive : ""}`}
+              aria-current={isAuthPage ? "page" : undefined}
+            >
+              Sign in
+            </Link>
+          )}
         </nav>
       </div>
     </header>

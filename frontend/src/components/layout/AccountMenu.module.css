@@ -1,0 +1,288 @@
+/* Header account dropdown (SCRUM-141), dark theme tokens from globals.css. */
+
+.wrapper {
+  position: relative;
+  margin-left: 0.375rem;
+}
+
+/* ---- Trigger ---------------------------------------------------------- */
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 34px;
+  padding: 0 0.625rem 0 0.25rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-subtle);
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.trigger:hover,
+.triggerOpen {
+  color: var(--ink);
+  background: var(--surface-2);
+  border-color: var(--hairline-strong);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  border-radius: 50%;
+}
+
+/* Small green dot: the same "signed in" signal the old nav link had. */
+.statusDot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 8px;
+  height: 8px;
+  background: var(--gain);
+  border: 2px solid var(--canvas);
+  border-radius: 50%;
+}
+
+.chevron {
+  transition: transform var(--transition-fast);
+}
+
+.triggerOpen .chevron {
+  transform: rotate(180deg);
+}
+
+/* ---- Panel ------------------------------------------------------------ */
+
+.panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 200;
+  width: 280px;
+  max-width: calc(100vw - 2rem);
+  padding: 0.375rem;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    var(--edge-highlight),
+    0 16px 48px rgb(0 0 0 / 0.55);
+  animation: panelIn 0.12s ease-out;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+
+.identity {
+  padding: 0.625rem 0.75rem 0.75rem;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 0.375rem;
+}
+
+.identityLabel {
+  font-size: 0.75rem;
+  color: var(--ink-tertiary);
+}
+
+.identityEmail {
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  height: var(--control-height-sm);
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.item:hover,
+.item:focus-visible {
+  color: var(--ink);
+  background: var(--surface-2);
+  outline: none;
+}
+
+.item:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus-ring) inset;
+}
+
+.itemDanger {
+  color: var(--loss);
+}
+
+.itemDanger:hover,
+.itemDanger:focus-visible {
+  color: var(--loss);
+  background: var(--loss-soft);
+}
+
+.separator {
+  height: 1px;
+  margin: 0.375rem 0;
+  background: var(--hairline);
+}
+
+/* ---- Delete confirmation (same pattern as RemoveConfirmDialog) --------- */
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem 0.75rem;
+}
+
+.confirmTitle {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.confirmText {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-subtle);
+}
+
+.confirmButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+}
+
+.button {
+  height: var(--control-height-sm);
+  padding: 0 0.875rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.cancel {
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--hairline-strong);
+}
+
+.cancel:hover:not([aria-disabled="true"]) {
+  background: var(--surface-3);
+}
+
+.danger {
+  color: var(--on-primary);
+  background: var(--loss);
+  border: 1px solid transparent;
+}
+
+.danger:hover:not([aria-disabled="true"]) {
+  background: var(--loss-hover);
+}
+
+.error {
+  margin: 0.25rem 0.75rem 0.5rem;
+  padding: 0.5rem 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--loss);
+  background: var(--loss-soft);
+  border: 1px solid var(--loss-border);
+  border-radius: var(--radius-sm);
+}
+
+/* ---- Narrow screens --------------------------------------------------- */
+
+@media (max-width: 480px) {
+  /* The header stacks into two rows here; the trigger keeps just the avatar. */
+  .triggerLabel {
+    display: none;
+  }
+
+  /* Anchor the panel to the sticky header instead of the button, so it spans
+     the screen width rather than running off the left edge. */
+  .wrapper {
+    position: static;
+  }
+
+  .panel {
+    top: 100%;
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+    max-width: none;
+  }
+}
