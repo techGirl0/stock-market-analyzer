@@ -48,21 +48,25 @@ const DOES = [
 ];
 
 const DONE_NOW = [
-  "Accounts: register, log in, log out and delete",
-  "Stock search with market data and price history",
-  "Research briefs with sources",
-  "Composite risk score, volatility forecasts and long-term scenarios",
-  "Watchlists and the AI research assistant",
+  "Search tickers",
+  "Generate structured research brief",
+  "View composite risk score",
+  "View volatility forecasts",
+  "Run long-term scenario analysis",
+  "Accounts: register account, log in, log out and delete account",
+  "Manage watchlists",
+  "Chat with AI bot",
 ];
 
 const NEXT_SEMESTER = [
-  "Portfolios (backend API ready; portfolio UI planned for next semester)",
-  "Price alerts with in-app notifications",
-  "An event-driven, impact-ranked news feed",
-  "Interactive candlestick charts",
-  "Backtesting with a visible forecast track record",
-  "Adaptive AI forecasting and sentiment models",
-  "Mobile-first layouts, motion and animations",
+  "Manage portfolios (UI)",
+  "Manage price alerts (UI)",
+  "View candlestick graph",
+  "View event-driven news feed",
+  "Run backtest evaluation",
+  "AI learning & adaptive models",
+  "Mobile support",
+  "Graphical UI & motion effects",
 ];
 
 const DOES_NOT = [
@@ -173,59 +177,49 @@ export default function VisionPage() {
 
       {/* Use case diagram (SRS 2.2) */}
       <section className={styles.section} aria-labelledby="use-cases-heading">
-        <div className={styles.split}>
-          <div className={styles.splitText}>
-            <p className={styles.eyebrow}>What you can do</p>
-            <h2 id="use-cases-heading" className={styles.sectionTitle}>
-              Built around what users need
-            </h2>
-            <p className={styles.body}>
-              Guests can search stocks, generate research briefs, view risk, volatility and
-              scenario analysis, and chat with the AI assistant. With an account, users also
-              manage watchlists (and personal portfolios are planned for next semester).
-            </p>
-            <ul className={styles.legend} aria-label="Diagram colour legend">
-              <li>
-                <span className={`${styles.swatch} ${styles.swatchYellow}`} aria-hidden="true" />
-                Yellow: done this semester
-              </li>
-              <li>
-                <span className={`${styles.swatch} ${styles.swatchBlue}`} aria-hidden="true" />
-                Blue: planned for next semester
-              </li>
-              <li>
-                <span className={`${styles.swatch} ${styles.swatchGrey}`} aria-hidden="true" />
-                Grey: deferred (administration)
-              </li>
-            </ul>
+        <p className={styles.eyebrow}>What you can do</p>
+        <h2 id="use-cases-heading" className={styles.sectionTitle}>
+          Built around what users need
+        </h2>
+        <p className={`${styles.body} ${styles.sectionIntro}`}>
+          Guests can search tickers, generate structured research briefs, view composite risk
+          scores, volatility forecasts and long-term scenario analysis, register an account and
+          log in. Authenticated users inherit all guest actions and can also manage watchlists,
+          chat with the AI bot, log out and delete their account.
+        </p>
+        <ul className={styles.legend} aria-label="Diagram scope legend">
+          <li>
+            <span className={`${styles.swatch} ${styles.swatchSolid}`} aria-hidden="true" />
+            Solid oval in bold dashed box: Semester 1 scope — shown in live demo
+          </li>
+          <li>
+            <span className={`${styles.swatch} ${styles.swatchDashed}`} aria-hidden="true" />
+            Dashed oval: Next semester (not in demo)
+          </li>
+          <li>
+            <span className={`${styles.swatch} ${styles.swatchDotted}`} aria-hidden="true" />
+            Dotted oval: Deferred (administration)
+          </li>
+        </ul>
+        <figure className={styles.figure}>
+          <div className={styles.figureFrame}>
+            <a href={useCaseDiagram.src} target="_blank" rel="noopener noreferrer">
+              <Image
+                src={useCaseDiagram}
+                alt="Use case diagram for WolfStreet Signal with three actors: Guest User, Authenticated User (inheriting from Guest User) and Admin. Semester 1 scope shown in live demo (solid ovals): Guest User performs search tickers, generate structured research brief, view composite risk score, view volatility forecasts, run long-term scenario analysis, register account and log in; Authenticated User performs manage watchlists, chat with AI bot, log out and delete account. Next semester not in demo (dashed ovals): view candlestick graph, view event-driven news feed, run backtest evaluation, mobile support, graphical UI and motion effects, manage portfolios (UI), manage price alerts (UI), and AI learning and adaptive models. Deferred administration (dotted ovals): Admin manages LLM and stock data API."
+                sizes="(max-width: 1280px) 100vw, 1200px"
+                className={styles.image}
+              />
+            </a>
           </div>
-          <figure className={`${styles.figure} ${styles.figureTall}`}>
-            {/* The diagram is very tall, so it scrolls inside its frame and opens full size on click. */}
-            <div
-              className={`${styles.figureFrame} ${styles.scrollFrame}`}
-              tabIndex={0}
-              role="region"
-              aria-label="Use case diagram, scrollable"
-            >
-              <a href={useCaseDiagram.src} target="_blank" rel="noopener noreferrer">
-                <Image
-                  src={useCaseDiagram}
-                  alt="Use case diagram with three actors: Admin, Authenticated User and Guest User. Done this semester (yellow): register, log in, log out and delete account; search tickers; manage watchlists; chat with the AI bot; generate a structured research brief; view volatility forecasts, the composite risk score and long-term scenario analysis. Planned for next semester (blue): manage portfolios, manage price alerts, candlestick graph, event-driven news feed, AI learning and adaptive models, backtest evaluation, graphical UI and motion effects, and mobile support. Deferred (grey): managing the LLM and the stock data API."
-                  sizes="(max-width: 860px) 100vw, 420px"
-                  className={styles.image}
-                />
-              </a>
-            </div>
-            <figcaption className={styles.caption}>
-              Use case diagram from the requirements specification (SRS section 2.2). Scroll
-              inside the frame, or{" "}
-              <a href={useCaseDiagram.src} target="_blank" rel="noopener noreferrer">
-                open it full size
-              </a>
-              .
-            </figcaption>
-          </figure>
-        </div>
+          <figcaption className={styles.caption}>
+            Use case diagram from the requirements specification (SRS section 2.2).{" "}
+            <a href={useCaseDiagram.src} target="_blank" rel="noopener noreferrer">
+              Open full size
+            </a>
+            .
+          </figcaption>
+        </figure>
       </section>
 
       {/* Mockups */}
@@ -309,8 +303,7 @@ export default function VisionPage() {
           </div>
         </div>
         <p className={`${styles.body} ${styles.footnote}`}>
-          Administration tools for managing the language model and the market data provider are
-          deferred.
+          Deferred administration use cases: Manage LLM and Manage stock data API.
         </p>
       </section>
 

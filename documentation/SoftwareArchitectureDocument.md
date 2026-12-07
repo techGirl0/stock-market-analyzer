@@ -46,9 +46,9 @@ It defines the architectural design, framework choices, logical structure, deplo
 
 ### 1.2 Scope
 
-This document describes the current implementation on `main`: a FastAPI REST backend and a Next.js 15 frontend deployed on Railway (`https://frontend-production-65a4088f.up.railway.app`). The backend implements authentication (including account deletion), instruments, watchlists, portfolios, alerts, research briefs (including PDF export), chat, and analysis (`risk-v2`, `forecast-v2`); the frontend provides Linear-themed dark UI screens for search, stock dashboard, research brief (with `RiskPanel`, `ForecastPanel`, and GFM tables), AI chat (`/ai-chat`, `/stocks/[symbol]/chat`), watchlist CRUD (`/watchlist`), authentication (`/login`, `/register`, header account menu `SCRUM-141`), and Vision (`/vision`, `SCRUM-130`).
+This document describes the current implementation on `main`: a FastAPI REST backend and a Next.js 15 frontend deployed on Railway (`https://wolf-street-signal.up.railway.app`). The backend implements authentication (including account deletion), instruments, watchlists, portfolios, alerts, research briefs (including PDF export), chat, and analysis (`risk-v2`, `forecast-v2`); the frontend provides Linear-themed dark UI screens for search, stock dashboard, research brief (with `RiskPanel`, `ForecastPanel`, and GFM tables), AI chat (`/ai-chat`, `/stocks/[symbol]/chat`, floating widget `SCRUM-132`), watchlist CRUD (`/watchlist`), authentication (`/login`, `/register`, header account menu `SCRUM-141`), landing page (`/`, `SCRUM-131`), and Vision (`/vision`, `SCRUM-130`).
 
-The `/portfolio` page (`SCRUM-105`) and alerts UI are moved to the Next Semester roadmap alongside the Sprint 9 landing page (`/`) and floating chat widget (`SCRUM-133`). Features from the next-semester roadmap (portfolio UI, price alerts UI, candlestick graph, backtest evaluation, AI learning, event-driven news feed, Redis Streams, TimescaleDB, and pgvector) are outside the current scope unless noted otherwise.
+The `Manage portfolios (UI)` (`/portfolio`, `SCRUM-105`), `Manage price alerts (UI)`, `View candlestick graph`, `View event-driven news feed`, `Run backtest evaluation`, `AI learning & adaptive models`, `Mobile support`, and `Graphical UI & motion effects` capabilities belong to the Next Semester (not in demo) roadmap, while `Manage LLM` and `Manage stock data API` are Deferred (administration). Features from the next-semester pipeline (Redis Streams, TimescaleDB, and pgvector) are outside the current scope unless noted otherwise.
 
 ### 1.3 Definitions, Acronyms and Abbreviations
 
@@ -233,14 +233,15 @@ This view illustrates the actors and use cases of the Stock Market Analyzer, sho
 
 | Domain | Use Cases | Status |
 |---|---|---|
-| **Authentication** | Register · Login · Logout · Refresh Token · Delete Account | Implemented (Backend + Frontend + BDD) |
-| **Instruments** | Search for a Stock · View Quote · View Price History · View News | Implemented (Backend + Frontend + BDD) |
-| **Watchlists** | Add Stock · Remove Stock · List Stocks | Implemented (Backend + Frontend + BDD) |
-| **Portfolios** | Create Portfolio · Add Holding · View Portfolio | Implemented in Backend + BDD (`/portfolio` UI moved to Next Semester) |
-| **Alerts** | Create Alert · Delete Alert · List Alerts · Evaluate Alerts | Implemented in Backend (`alerts.py` + `workers/alerts.py`; UI Next Semester) |
-| **Research** | Research Brief (+ PDF Export) · Chat with AI | Implemented (Backend + Frontend + BDD) |
-| **Analysis** | Risk Score (`risk-v2`) · Volatility Forecast & Scenario Analysis (`forecast-v2`) | Implemented (Backend + Brief Panels + BDD) |
-| **Sprint 9 Surfaces** | Vision Page (`SCRUM-130`) · Landing Page (`SCRUM-131/132`) · Global Chat Widget (`SCRUM-133`) | Vision Implemented; Landing & Widget Planned (Sprint 9) |
+| **Instruments & Market Data** | Search tickers · View quote & 1W–1Y history · View news | Semester 1 — Live Demo (Guest) |
+| **Research & Intelligence** | Generate structured research brief (+ PDF export) · Chat with AI bot | Semester 1 — Live Demo (Brief: Guest; Chat: Auth in UC / Guest+Auth in UI) |
+| **Risk & Forecasting** | View composite risk score (`risk-v2`) · View volatility forecasts · Run long-term scenario analysis (`forecast-v2`) | Semester 1 — Live Demo (Guest) |
+| **Authentication** | Register account · Log in · Log out · Delete account · Refresh Token | Semester 1 — Live Demo (Register/Log in: Guest; Log out/Delete: Auth) |
+| **Watchlists** | Manage watchlists (Add · Remove · List) | Semester 1 — Live Demo (Auth) |
+| **Sprint 9 Surfaces** | Landing page (`/`, `SCRUM-131`) · Vision page (`/vision`, `SCRUM-130`) · Global AI Chat widget (`SCRUM-132`) | Shipped Scope Additions |
+| **Portfolios & Price Alerts** | Manage portfolios (UI) · Manage price alerts (UI) | Next Semester (not in demo — Backend CRUD/Worker shipped; UI Next Semester) |
+| **Future UX & Analytics** | View candlestick graph · View event-driven news feed · Run backtest evaluation · AI learning & adaptive models · Mobile support · Graphical UI & motion effects | Next Semester (not in demo) |
+| **Administration** | Manage LLM · Manage stock data API | Deferred (administration) |
 
 ---
 

@@ -43,7 +43,7 @@ The intended audience includes developers, project stakeholders, course instruct
 
 ### 1.2 Scope
 
-The stock market analysis application (*WolfStreet Signal*) supports the exploration and analysis of financial market information. The original MVP scope (`SCRUM-13`) has evolved on `main` into a full-stack web application deployed on Railway (`https://frontend-production-65a4088f.up.railway.app`).
+The stock market analysis application (*WolfStreet Signal*) supports the exploration and analysis of financial market information. The original MVP scope (`SCRUM-13`) has evolved on `main` into a full-stack web application deployed on Railway (`https://wolf-street-signal.up.railway.app`).
 
 #### Promised MVP (`SCRUM-13`) vs. Delivered on `main`
 
@@ -60,7 +60,7 @@ The stock market analysis application (*WolfStreet Signal*) supports the explora
 | **Sprint 9 User-Facing Surfaces** | Not in original MVP (`SCRUM-130`–`133`) | **Delivered:** Vision page (`/vision`, `SCRUM-130`), dedicated Landing page (`/`, `SCRUM-131`) and always-available floating AI chat widget (`SCRUM-132`) all shipped in Sprint 9, plus a UI polish pass across screens (`SCRUM-133`). |
 | **Frontend Web App & Cloud Hosting** | Planned Next.js UI + Docker | **Delivered:** Full Next.js 15 Linear-themed dark UI with typed `openapi-fetch` client, runtime `/api/*` proxy middleware, PostgreSQL 18, and live Railway deployment. |
 
-The next-semester roadmap covers remaining UI/pipeline work (`Manage portfolios` UI, `Manage price alerts` UI, `View event-driven news feed`) and five newly planned enhancements: **AI learning** (`FUNC-29`), **backtest implementation** (`FUNC-28`), **candlestick graph** (`FUNC-27`), **mobile support** (`USE-10`), and **graphical UI with motions/animations** (`USE-11`). Administration use cases (`Manage LLM`, `Manage API for Stocks`) remain deferred.
+The next-semester roadmap (`NEXT SEMESTER (not in demo)`) covers remaining UI/pipeline work (`Manage portfolios (UI)`, `Manage price alerts (UI)`, `View event-driven news feed`) and five newly planned enhancements: **AI learning & adaptive models** (`FUNC-29`), **Run backtest evaluation** (`FUNC-28`), **View candlestick graph** (`FUNC-27`), **Mobile support** (`USE-10`), and **Graphical UI & motion effects** (`USE-11`). Administration use cases (`Manage LLM`, `Manage stock data API`) remain deferred (`DEFERRED (administration)`).
 
 The system focuses on presenting and analyzing financial information. It is not intended to execute financial transactions or provide personalized investment recommendations. Analytical results and forecasts may contain uncertainty and do not guarantee future market performance.
 
@@ -111,9 +111,9 @@ WolfStreet Signal serves as a knowledgeable resource for retail investors and fi
 
 PlantUML source: [UseCaseDiagram.puml](Media/UseCaseDiagram.puml)
 
-- **Yellow (`#FFF59D`):** Done (Current Semester)
-- **Blue (`#BBDEFB`):** Next Semester (Remaining & New)
-- **Grey (`#F5F5F5`):** Deferred (Administration)
+- **Solid ovals inside bold dashed box (`SEMESTER 1 SCOPE – SHOWN IN LIVE DEMO`):** Guest User (`Search tickers`, `Generate structured research brief`, `View composite risk score`, `View volatility forecasts`, `Run long-term scenario analysis`, `Register account`, `Log in`) and Authenticated User inheriting Guest User (`Manage watchlists`, `Chat with AI bot`, `Log out`, `Delete account`)
+- **Dashed ovals (`NEXT SEMESTER (not in demo)`):** Guest User (`View candlestick graph`, `View event-driven news feed`, `Run backtest evaluation`, `Mobile support`, `Graphical UI & motion effects`) and Authenticated User (`Manage portfolios (UI)`, `Manage price alerts (UI)`, `AI learning & adaptive models`)
+- **Dotted ovals (`DEFERRED (administration)`):** Admin (`Manage LLM`, `Manage stock data API`)
 
 #### 2.2.1 Use-case scope and requirements mapping
 
@@ -121,29 +121,29 @@ The use-case diagram provides a high-level view of user goals. Section 3.1 and S
 
 | Use case | Status | Included scope | Related requirements |
 | --- | --- | --- | --- |
-| Register Account | Done (Yellow) | Register with a valid email address and password, including validation and secure password storage. | FUNC-1, FUNC-3, FUNC-4 |
-| Log in | Done (Yellow) | Securely authenticate a registered user and issue access and refresh tokens. | FUNC-2, FUNC-3 |
-| Log out | Done (Yellow) | Allow an authenticated user to end the session and revoke refresh tokens. | FUNC-2, FUNC-3 |
-| Delete Account | Done (Yellow) | Allow an authenticated user to delete their account and cascade-remove personal watchlists, portfolios, and alerts. | FUNC-26 |
-| Search tickers | Done (Yellow) | Search by ticker or company name and view the selected instrument's available market data and historical price chart. | FUNC-5–FUNC-9 |
-| Manage watchlists | Done (Yellow) | Add and remove watchlist instruments with confirmation and per-user data isolation. | FUNC-21, FUNC-25 |
-| Generate structured research brief | Done (Yellow) | Generate a sourced brief (plus PDF export `/brief/pdf`) containing a market snapshot, news & sentiment, risk indicators, forecast scenarios, and limitations. | FUNC-15–FUNC-19 |
-| Chat with AI Bot | Done (Yellow) | Answer questions and provide general explanations via `/ai-chat` and `/stocks/[symbol]/chat` using retrieved data and compliance guardrails, without personalized investment advice. | FUNC-20 |
-| View composite risk score | Done (Yellow) | Calculate and display a 1–10 composite risk score (`risk-v2`) with component breakdown and plain-English explanations. | FUNC-17 |
-| View volatility forecasts | Done (Yellow) | Calculate and display statistical expected price-movement ranges (`forecast-v2`) with assumptions and non-prediction disclaimers. | FUNC-18, FUNC-19 |
-| Run long-term scenario analysis | Done (Yellow) | Present illustrative bear/base/bull lognormal scenarios across 1y, 3y, and 5y horizons with stated assumptions. | FUNC-18, FUNC-19 |
+| Search tickers | Semester 1 — Live Demo (Guest) | Search by ticker or company name and view the selected instrument's available market data and historical price chart. | FUNC-5–FUNC-9 |
+| Generate structured research brief | Semester 1 — Live Demo (Guest) | Generate a sourced brief (plus PDF export `/brief/pdf`) containing a market snapshot, news & sentiment, risk indicators, forecast scenarios, and limitations. | FUNC-15–FUNC-19 |
+| View composite risk score | Semester 1 — Live Demo (Guest) | Calculate and display a 1–10 composite risk score (`risk-v2`) with component breakdown and plain-English explanations. | FUNC-17 |
+| View volatility forecasts | Semester 1 — Live Demo (Guest) | Calculate and display statistical expected price-movement ranges (`forecast-v2`) with assumptions and non-prediction disclaimers. | FUNC-18, FUNC-19 |
+| Run long-term scenario analysis | Semester 1 — Live Demo (Guest) | Present illustrative bear/base/bull lognormal scenarios across 1y, 3y, and 5y horizons with stated assumptions. | FUNC-18, FUNC-19 |
+| Register account | Semester 1 — Live Demo (Guest) | Register with a valid email address and password, including validation and secure password storage. | FUNC-1, FUNC-3, FUNC-4 |
+| Log in | Semester 1 — Live Demo (Guest) | Securely authenticate a registered user and issue access and refresh tokens. | FUNC-2, FUNC-3 |
+| Manage watchlists | Semester 1 — Live Demo (Auth) | Add and remove watchlist instruments with confirmation and per-user data isolation. | FUNC-21, FUNC-25 |
+| Chat with AI bot | Semester 1 — Live Demo (Auth) | Answer questions and provide general explanations via `/ai-chat` and `/stocks/[symbol]/chat` using retrieved data and compliance guardrails, without personalized investment advice. | FUNC-20 |
+| Log out | Semester 1 — Live Demo (Auth) | Allow an authenticated user to end the session and revoke refresh tokens. | FUNC-2, FUNC-3 |
+| Delete account | Semester 1 — Live Demo (Auth) | Allow an authenticated user to delete their account and cascade-remove personal watchlists, portfolios, and alerts. | FUNC-26 |
 | Vision page (`SCRUM-130`) | Scope addition — Shipped | Dedicated `/vision` page presenting product mission, architecture diagrams, UI mockups, and roadmap. | FUNC-30 |
 | Landing page (`SCRUM-131`) | Scope addition — Shipped | Entry landing page at `/` introducing the platform and guiding users to search, vision, and authentication. | FUNC-31 |
 | Always-available AI chat widget (`SCRUM-132`) | Scope addition — Shipped | Persistent floating chat launcher on every page (bottom-left), reusing the chat endpoint, guardrails and SafeMarkdown rendering. | FUNC-32 |
-| Manage portfolios | Next Semester (Blue — Backend shipped, UI Next Semester) | Backend CRUD (`/api/v1/portfolios`), live `yfinance` valuation, `pytest`, and Behave BDD are shipped; `/portfolio` frontend UI is moved to Next Semester (`SCRUM-105`). | FUNC-22, FUNC-25, REL-1 |
-| Manage price alerts | Next Semester (Blue — Backend shipped, UI pending) | Backend `/api/v1/alerts` CRUD & idempotent worker (`workers/alerts.py`) are implemented; frontend UI & scheduled notifications are planned for next semester. | FUNC-23–FUNC-25 |
-| View event-driven news feed | Next Semester (Blue) | Dedicated event-driven and impact-ranked news feed across watchlisted instruments. | FUNC-10–FUNC-14 |
-| View Candlestick Graph | Next Semester (Blue — New) | Interactive OHLC candlestick chart (candle graph) with volume overlay on stock detail views. | FUNC-27 |
-| Run Backtest Evaluation | Next Semester (Blue — New) | Historical backtest implementation measuring empirical coverage and forecast error metrics (MAE, MAPE) with a visible track record. | FUNC-28 |
-| AI Learning & Adaptive Models | Next Semester (Blue — New) | Trainable/adaptive ML forecasting and NLP sentiment models with versioned evaluation and retraining pipeline. | FUNC-29 |
-| Mobile Support | Next Semester (Blue — New) | Enhanced mobile-first layouts, touch-friendly charts, and responsive navigation/dialogs across all screens. | USE-5, USE-10 |
-| Graphical UI & Motion Effects | Next Semester (Blue — New) | Polished graphical UI with smooth transitions, chart/state animations, and accessible reduced-motion support. | USE-11 |
-| Manage LLM / Manage API for Stocks | Deferred (Grey) | Administration tooling remains deferred outside the active student delivery periods. | — |
+| View candlestick graph | Next Semester (not in demo — Guest) | Interactive OHLC candlestick chart (candle graph) with volume overlay on stock detail views. | FUNC-27 |
+| View event-driven news feed | Next Semester (not in demo — Guest) | Dedicated event-driven and impact-ranked news feed across watchlisted instruments. | FUNC-10–FUNC-14 |
+| Run backtest evaluation | Next Semester (not in demo — Guest) | Historical backtest implementation measuring empirical coverage and forecast error metrics (MAE, MAPE) with a visible track record. | FUNC-28 |
+| Mobile support | Next Semester (not in demo — Guest) | Enhanced mobile-first layouts, touch-friendly charts, and responsive navigation/dialogs across all screens. | USE-5, USE-10 |
+| Graphical UI & motion effects | Next Semester (not in demo — Guest) | Polished graphical UI with smooth transitions, chart/state animations, and accessible reduced-motion support. | USE-11 |
+| Manage portfolios (UI) | Next Semester (not in demo — Auth) | Backend CRUD (`/api/v1/portfolios`), live `yfinance` valuation, `pytest`, and Behave BDD are shipped; `/portfolio` frontend UI is planned for Next Semester (`SCRUM-105`). | FUNC-22, FUNC-25, REL-1 |
+| Manage price alerts (UI) | Next Semester (not in demo — Auth) | Backend `/api/v1/alerts` CRUD & idempotent evaluation worker (`workers/alerts.py`) are implemented; frontend UI & scheduled notifications are planned for Next Semester. | FUNC-23–FUNC-25 |
+| AI learning & adaptive models | Next Semester (not in demo — Auth) | Trainable/adaptive ML forecasting and NLP sentiment models with versioned evaluation and retraining pipeline. | FUNC-29 |
+| Manage LLM / Manage stock data API | Deferred (administration — Admin) | Administration tooling remains deferred outside the active student delivery periods. | — |
 
 “Manage Portfolios” does not include buying or selling securities, broker integration, transaction execution, historical performance accounting, or advanced portfolio optimisation. Those capabilities remain outside the scope.
 
@@ -415,7 +415,7 @@ The following are explicitly not part of the planned system:
 - Social features between users.
 - Complex role-based access control.
 
-The administration use cases (`Manage LLM` and `Manage API for Stocks`) remain grey/deferred in Section 2.2. Remaining and newly added enhancements (`Manage portfolios`, `Manage price alerts`, `View event-driven news feed`, `View Candlestick Graph`, `Run Backtest Evaluation`, `AI Learning & Adaptive Models`, `Mobile Support`, and `Graphical UI & Motion Effects`) are tracked in Blue for the next semester.
+The administration use cases (`Manage LLM` and `Manage stock data API`) remain dotted/deferred in Section 2.2. Remaining and newly added enhancements (`Manage portfolios (UI)`, `Manage price alerts (UI)`, `View candlestick graph`, `View event-driven news feed`, `Run backtest evaluation`, `AI learning & adaptive models`, `Mobile support`, and `Graphical UI & motion effects`) are shown with dashed ovals for the next semester.
 
 ### 4.3 Assumptions and Open Issues
 
@@ -424,7 +424,7 @@ The administration use cases (`Manage LLM` and `Manage API for Stocks`) remain g
 | A-1 | Free or delayed data is sufficient for the first release. | Assumption (Confirmed via `yfinance` with `delayed: true`) |
 | A-2 | Final choice of market data, news, database, and LLM providers. | Resolved (`yfinance` for market/news, Groq for LLM, PostgreSQL/SQLite via SQLAlchemy; all replaceable via adapter protocols) |
 | A-3 | Choice of project license. | Resolved (MIT) |
-| A-4 | Legend of the use case diagram (section 2.2): yellow = done (current semester), blue = next semester (remaining & new), grey = deferred (administration). | Agreed |
+| A-4 | Notation of the use case diagram (section 2.2): solid ovals in bold dashed box = Semester 1 scope (shown in live demo), dashed ovals = next semester (not in demo), dotted ovals = deferred (administration). | Agreed |
 | A-5 | Accounts are limited to register, log in, log out, and delete account, with no complex role-based access. | Assumption |
 | A-6 | Production hosting for the course release runs on Railway (Postgres 18 + FastAPI backend + Next.js frontend) with `sleepApplication: true` on free-tier services; cold starts after idle may take a few seconds. | Agreed |
 

@@ -83,10 +83,9 @@ instructional buy/sell language.
 The implementation is intentionally phased so that the team can deliver a
 complete user journey rather than disconnected features:
 
-- **Current scope:** account management, ticker search and market data,
-  structured research briefs, watchlists and alerts, portfolios, and AI chat.
-- **Later vision:** event-driven news, advanced forecasting and scenario
-  analysis, composite risk scoring, and administration remain future work.
+- **Semester 1 scope (live demo):** Search tickers, Generate structured research brief, View composite risk score, View volatility forecasts, Run long-term scenario analysis, Register account, Log in, Manage watchlists, Chat with AI bot, Log out, and Delete account.
+- **Next semester (not in demo):** View candlestick graph, View event-driven news feed, Run backtest evaluation, Mobile support, Graphical UI & motion effects, Manage portfolios (UI), Manage price alerts (UI), and AI learning & adaptive models.
+- **Deferred (administration):** Manage LLM and Manage stock data API.
 
 The first end-to-end journeys are documented in [Search for a
 Stock](documentation/UCs/SearchForAStock.md) and [Manage
@@ -133,9 +132,12 @@ The team shares the project decisions and progress on the
 ## Current implementation
 
 The backend implements authentication, instruments, watchlists, portfolios,
-alerts, research, chat, risk, and forecast endpoints. The frontend includes
-search, stock details, research, watchlist, and portfolio screens. The broader
-news-intelligence pipeline and advanced analytics remain longer-term goals.
+alerts, research, chat, risk, and forecast endpoints. The frontend delivers all
+11 Semester 1 demo use cases (search, stock dashboard, research brief + PDF
+export, risk score, volatility forecasts, scenario analysis, AI chat + floating
+widget, watchlists, and account lifecycle) alongside `/vision` and `/` (while
+`/portfolio`, alerts UI, and the remaining analytics/pipeline items remain on
+the Next Semester roadmap).
 
 ## Repository layout
 
