@@ -14,8 +14,49 @@
   color: var(--ink);
 }
 
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
 .title {
   overflow-wrap: anywhere;
+}
+
+.pdfButton {
+  min-height: 36px;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface-1);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--transition-fast);
+}
+
+.pdfButton:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+
+.pdfButton:disabled {
+  color: var(--ink-tertiary);
+  cursor: not-allowed;
+}
+
+.pdfError {
+  margin-top: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  color: var(--loss);
+  background: var(--loss-soft);
+  border: 1px solid var(--loss-border);
+  border-radius: var(--radius-md);
 }
 
 .subtitle {
