@@ -108,6 +108,7 @@ const FORECAST_SCENARIOS: Record<string, { bear: number; base: number; bull: num
 export function forecastFixture(horizon: string, scenario: FixtureScenario): ForecastResponse {
   return {
     horizon,
+    currency: "USD",
     scenarios: [FORECAST_SCENARIOS[horizon] ?? FORECAST_SCENARIOS["3m"]],
     meta: {
       availability: scenario === "partial" ? "partial" : "available",

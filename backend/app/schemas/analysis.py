@@ -25,5 +25,6 @@ class RiskProfile(BaseModel):
 
 class ForecastResponse(BaseModel):
     horizon: str
+    currency: str = "USD"
     scenarios: list[dict[str, float]]
     meta: AnalysisMeta

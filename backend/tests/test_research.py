@@ -315,3 +315,35 @@ async def test_groq_transient_error_retries_then_503():
             await connector.brief("AAPL", "market data")
     assert exc_info.value.status_code == 503
     assert client.chat.completions.create.call_count == 3
+
+
+def test_eur_snapshot_uses_euro_in_prompt_and_figure_validation():
+    from app.schemas.analysis import Scenario
+    from app.services.research import _brief_figure_mismatches, _format_snapshot_for_prompt
+    from app.services.snapshot import MarketSnapshot
+
+    snap = MarketSnapshot(
+        symbol="SAP.DE",
+        name="SAP SE",
+        current_price=191.40,
+        day_change_pct=0.18,
+        market_cap=220_000_000_000,
+        pe_ratio=27.7,
+        currency="EUR",
+        low_52w=150.0,
+        high_52w=210.0,
+        pos_52w=0.69,
+    )
+    scenarios = [Scenario(label="1 Year", bear=150.0, base=195.0, bull=250.0)]
+
+    prompt = _format_snapshot_for_prompt(snap, scenarios)
+    assert "- Currency: EUR" in prompt
+    assert "- Current price: €191.4" in prompt
+    assert "- Market cap: €220.00B" in prompt
+    assert "bear €150.0" in prompt
+    assert "$" not in prompt
+
+    assert _brief_figure_mismatches("Trading at €191.40 today.", snap, scenarios) == []
+    assert _brief_figure_mismatches("Trading at €999.00 today.", snap, scenarios) == [
+        "Trading at €999.00 today."
+    ]

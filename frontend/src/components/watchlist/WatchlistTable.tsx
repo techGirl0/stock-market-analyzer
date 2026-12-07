@@ -20,7 +20,7 @@ export function WatchlistTable({ items, onRemove }: WatchlistTableProps) {
             <th className={`${styles.th} ${styles.company}`}>Company</th>
             <th className={`${styles.th} ${styles.right}`}>Price</th>
             <th className={`${styles.th} ${styles.right}`}>Change</th>
-            <th className={styles.th} aria-label="Actions" />
+            <th className={`${styles.th} ${styles.actions}`} aria-label="Actions" />
           </tr>
         </thead>
         <tbody>
@@ -57,7 +57,7 @@ export function WatchlistTable({ items, onRemove }: WatchlistTableProps) {
                 >
                   {change ? change.text : "—"}
                 </td>
-                <td className={styles.td}>
+                <td className={`${styles.td} ${styles.actions}`}>
                   <button
                     className={styles.removeBtn}
                     onClick={() => onRemove(item)}

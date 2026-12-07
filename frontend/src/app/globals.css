@@ -134,6 +134,7 @@ select {
    The bottom padding keeps the last content clear of the floating chat launcher. */
 .main-content {
   flex: 1;
+  width: 100%;
   max-width: 1280px;
   margin: 0 auto;
   padding: 2.5rem 1.5rem 6rem;

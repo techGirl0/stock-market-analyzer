@@ -10,7 +10,7 @@ from app.services.finance import (
     compute_scenarios,
 )
 from app.services.instruments import InstrumentService
-from app.services.snapshot import annual_volatility, build_snapshot, year_closes
+from app.services.snapshot import annual_volatility, build_snapshot, currency_prefix, year_closes
 
 RISK_ASSUMPTIONS = [
     "At least 21 daily observations are required.",
@@ -26,7 +26,7 @@ class AnalysisService:
         self.llm = llm
 
     async def risk(self, symbol: str) -> RiskProfile:
-        snap = await build_snapshot(self.instruments, self.llm, symbol)
+        snap = await build_snapshot(self.instruments, self.llm, symbol, include_news_labels=False)
         meta = AnalysisMeta(
             availability=Availability.available if snap.has_history else Availability.unavailable,
             calculated_at=datetime.now(timezone.utc),
@@ -42,14 +42,19 @@ class AnalysisService:
         # composite score but not part of its weighted formula.
         components["Maximum Drawdown"] = f"{round(compute_max_drawdown(snap.closes) * 100, 1)}%"
         liquidity = compute_avg_dollar_volume(snap.closes, snap.volumes)
+        sym = currency_prefix(snap.currency)
         components["Liquidity (Avg Daily $ Volume)"] = (
-            f"${liquidity:,.0f}" if liquidity is not None else "Unavailable"
+            f"{sym}{liquidity:,.0f}" if liquidity is not None else "Unavailable"
         )
         return RiskProfile(score=score, components=components, meta=meta)
 
     async def forecast(self, symbol: str, horizon: str) -> ForecastResponse:
         now = datetime.now(timezone.utc)
         closes, _volumes = await year_closes(self.instruments, symbol)
+        try:
+            currency = (await self.instruments.quote(symbol)).instrument.currency or "USD"
+        except Exception:
+            currency = "USD"
 
         def meta(available: bool) -> AnalysisMeta:
             return AnalysisMeta(
@@ -62,9 +67,11 @@ class AnalysisService:
 
         vol = annual_volatility(closes)
         if vol is None:
-            return ForecastResponse(horizon=horizon, scenarios=[], meta=meta(False))
+            return ForecastResponse(horizon=horizon, currency=currency, scenarios=[], meta=meta(False))
 
         _daily, annual_vol = vol
         scenarios = compute_scenarios(closes[-1], annual_vol, [horizon])
         numeric_scenarios = [s.model_dump(exclude={"label"}) for s in scenarios]
-        return ForecastResponse(horizon=horizon, scenarios=numeric_scenarios, meta=meta(True))
+        return ForecastResponse(
+            horizon=horizon, currency=currency, scenarios=numeric_scenarios, meta=meta(True)
+        )
