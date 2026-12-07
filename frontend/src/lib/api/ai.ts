@@ -91,6 +91,19 @@ export async function getForecast(
   );
 }
 
+export async function downloadBriefPdf(symbol: string): Promise<AiResult<Blob>> {
+  return call<Blob>(
+    async () => {
+      const res = await authApiClient.GET("/api/v1/instruments/{symbol}/brief/pdf", {
+        params: { path: { symbol } },
+        parseAs: "blob",
+      });
+      return { data: res.data instanceof Blob ? res.data : undefined, error: res.error };
+    },
+    "The PDF brief could not be downloaded.",
+  );
+}
+
 export async function sendChat(
   symbol: string,
   history: ChatMessage[],

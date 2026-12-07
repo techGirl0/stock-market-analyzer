@@ -44,7 +44,7 @@ export function WatchlistTable({ items, onRemove }: WatchlistTableProps) {
                   </Link>
                 </td>
                 <td className={`${styles.td} ${styles.right}`}>
-                  {formatPrice(item.price)}
+                  {formatPrice(item.price, item.currency)}
                 </td>
                 <td
                   className={`${styles.td} ${styles.right} ${

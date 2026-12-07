@@ -9,6 +9,7 @@ export interface EnrichedItem {
   id: string;
   symbol: string;
   name: string;
+  currency: string | null;
   price: string | null;
   changePercent: string | null;
 }
@@ -79,6 +80,7 @@ export function useWatchlist(): WatchlistState {
             id: item.id,
             symbol: item.symbol,
             name: quote?.instrument.name ?? item.symbol,
+            currency: quote?.instrument.currency ?? null,
             price: quote?.price ?? null,
             changePercent: quote?.change_percent ?? null,
           };

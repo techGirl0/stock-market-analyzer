@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
+  AI_DATA_SOURCE,
+  downloadBriefPdf,
   getBrief,
   getForecast,
   getRisk,
@@ -38,6 +40,8 @@ export function BriefView({ symbol }: { symbol: string }) {
   const [forecast, setForecast] = useState<AiResult<ForecastResponse> | null>(null);
   const [horizon, setHorizon] = useState<string>(FORECAST_HORIZONS[1].key);
   const [retryCount, setRetryCount] = useState(0);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
 
   // Brief and risk load together; each part shows up as soon as it is ready.
   useEffect(() => {
@@ -111,6 +115,27 @@ export function BriefView({ symbol }: { symbol: string }) {
   const somethingMissing =
     isMissing(risk, (r) => r.meta.availability) || isMissing(forecast, (f) => f.meta.availability);
 
+  async function handleDownloadPdf() {
+    if (downloadingPdf) return;
+    setDownloadingPdf(true);
+    setPdfError(null);
+    try {
+      const res = await downloadBriefPdf(symbol);
+      if (!res.ok) {
+        setPdfError(res.message);
+        return;
+      }
+      const url = URL.createObjectURL(res.data);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${data.ticker}_research_brief.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      setDownloadingPdf(false);
+    }
+  }
+
   return (
     <div>
       {backLink}
@@ -121,9 +146,26 @@ export function BriefView({ symbol }: { symbol: string }) {
         </p>
       )}
 
-      <h1 className={styles.title}>
-        Research brief: {data.company_name} ({data.ticker})
-      </h1>
+      <div className={styles.titleRow}>
+        <h1 className={styles.title}>
+          Research brief: {data.company_name} ({data.ticker})
+        </h1>
+        {AI_DATA_SOURCE === "api" && (
+          <button
+            type="button"
+            className={styles.pdfButton}
+            onClick={() => void handleDownloadPdf()}
+            disabled={downloadingPdf}
+          >
+            {downloadingPdf ? "Downloading PDF…" : "Download PDF"}
+          </button>
+        )}
+      </div>
+      {pdfError && (
+        <p className={styles.pdfError} role="alert">
+          ! {pdfError}
+        </p>
+      )}
       <p className={styles.subtitle}>
         Generated {formatDateTime(data.generated_at)}, using market data from{" "}
         {formatDateTime(data.as_of)}. Figures cite their source in brackets.
@@ -193,7 +235,7 @@ export function BriefView({ symbol }: { symbol: string }) {
 
       <p>
         <Link href={`/stocks/${encodeURIComponent(symbol)}/chat`} className={styles.chatLink}>
-          Ask the AI assistant about {symbol} &gt;
+          Ask the AI assistant about {symbol} →
         </Link>
       </p>
     </div>
