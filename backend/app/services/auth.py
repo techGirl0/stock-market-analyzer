@@ -84,9 +84,13 @@ class AuthService:
             token.revoked = True
             await self.session.commit()
 
-    async def delete_account(self, user_id: UUID) -> None:
+    async def get_user(self, user_id: UUID) -> User:
         user = await self.session.get(User, user_id)
         if user is None:
             raise BackendError("resource_not_found", "Account was not found.", 404)
+        return user
+
+    async def delete_account(self, user_id: UUID) -> None:
+        user = await self.get_user(user_id)
         await self.session.delete(user)
         await self.session.commit()

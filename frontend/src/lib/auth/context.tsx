@@ -15,9 +15,8 @@ import { authApiClient } from "../api/authClient";
 import { readableError } from "../api/errors";
 
 /**
- * The signed-in email, kept only so the header account menu (SCRUM-141) can
- * show who is signed in. The API has no "current user" endpoint, so it is
- * remembered from the login/register form. Display only — never trusted.
+ * The signed-in email, cached for the header account menu (SCRUM-141) and
+ * backfilled from GET /api/v1/auth/me when missing (e.g. older sessions).
  */
 const EMAIL_KEY = "wss_email";
 
@@ -47,11 +46,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
+    let cancelled = false;
     tokenStore.load();
     const signedIn = !!tokenStore.getAccess();
+    const cachedEmail = signedIn ? localStorage.getItem(EMAIL_KEY) : null;
     setIsAuthenticated(signedIn);
-    setEmail(signedIn ? localStorage.getItem(EMAIL_KEY) : null);
+    setEmail(cachedEmail);
     setIsLoading(false);
+
+    if (signedIn && !cachedEmail) {
+      authApiClient
+        .GET("/api/v1/auth/me")
+        .then(({ data }) => {
+          if (cancelled || !data?.email) return;
+          rememberEmail(data.email);
+          setEmail(data.email);
+        })
+        .catch(() => {});
+    }
 
     function handleExpiry() {
       setIsAuthenticated(false);
@@ -60,7 +72,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       router.push("/login");
     }
     window.addEventListener(AUTH_EXPIRED_EVENT, handleExpiry);
-    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, handleExpiry);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(AUTH_EXPIRED_EVENT, handleExpiry);
+    };
   }, [router]);
 
   const login = useCallback(
