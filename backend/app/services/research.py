@@ -65,6 +65,12 @@ class ResearchService:
         return await build_snapshot(self.instruments, self.llm, symbol)
 
     async def brief(self, symbol: str) -> AiBriefResponse:
+        response, _, _ = await self.brief_with_snapshot(symbol)
+        return response
+
+    async def brief_with_snapshot(
+        self, symbol: str
+    ) -> tuple[AiBriefResponse, MarketSnapshot, list[Scenario]]:
         snap = await self._snapshot(symbol)
         scenarios = _long_term_scenarios(snap)
         context = _format_snapshot_for_prompt(snap, scenarios)
@@ -96,7 +102,7 @@ class ResearchService:
             ),
         ]
 
-        return AiBriefResponse(
+        response = AiBriefResponse(
             ticker=snap.symbol,
             company_name=snap.name or snap.symbol,
             brief_text=text,
@@ -107,6 +113,7 @@ class ResearchService:
             limitations=_limitations(snap),
             disclaimer=DISCLAIMER,
         )
+        return response, snap, scenarios
 
     async def chat(self, symbol: str, messages: list[ChatMessage], user_message: str) -> ChatResponse:
         # Refuse advice requests before paying for the market snapshot.

@@ -41,13 +41,15 @@ async def brief_pdf(
     service: ResearchService = Depends(get_research_service),
 ):
     research_limiter.check(f"brief_pdf:{user_id}")
-    result = await service.brief(symbol)
+    result, snap, scenarios = await service.brief_with_snapshot(symbol)
     pdf_bytes = build_brief_pdf(
         ticker=result.ticker,
         company_name=result.company_name,
         brief_text=result.brief_text,
         fetched_at=result.as_of.isoformat(),
         sources=[s.model_dump() for s in result.sources],
+        snapshot=snap,
+        scenarios=scenarios,
     )
     filename = f"{result.ticker}_research_brief.pdf"
     return StreamingResponse(
