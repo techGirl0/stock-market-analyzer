@@ -14,7 +14,7 @@ from app.services.finance import (
     volatility_label,
 )
 from app.services.instruments import InstrumentService
-from app.services.snapshot import MarketSnapshot, build_snapshot
+from app.services.snapshot import MarketSnapshot, build_snapshot, currency_prefix
 
 SCENARIO_ASSUMPTIONS = [
     "Scenario model: lognormal with 7% annual drift",
@@ -153,21 +153,22 @@ class ResearchService:
         )
 
 
-def _fmt_cap(cap: int | None) -> str:
+def _fmt_cap(cap: int | None, sym: str = "$") -> str:
     if cap is None:
         return "unavailable"
     if cap >= 1_000_000_000_000:
-        return f"${cap / 1_000_000_000_000:.2f}T"
+        return f"{sym}{cap / 1_000_000_000_000:.2f}T"
     if cap >= 1_000_000_000:
-        return f"${cap / 1_000_000_000:.2f}B"
-    return f"${cap / 1_000_000:.0f}M"
+        return f"{sym}{cap / 1_000_000_000:.2f}B"
+    return f"{sym}{cap / 1_000_000:.0f}M"
 
 
 def _price_line(snap: MarketSnapshot) -> str:
+    sym = currency_prefix(snap.currency)
     if snap.current_price is None:
         line = "- Current price: unavailable"
     else:
-        line = f"- Current price: ${snap.current_price}"
+        line = f"- Current price: {sym}{snap.current_price}"
         if snap.availability == "stale":
             line = line.replace("Current price", "Last known price (STALE — may not reflect current market)")
     if snap.delayed:
@@ -177,13 +178,15 @@ def _price_line(snap: MarketSnapshot) -> str:
 
 def _format_snapshot_for_prompt(snap: MarketSnapshot, scenarios: list[Scenario]) -> str:
     """Build the full LLM context string from the assembled snapshot."""
+    sym = currency_prefix(snap.currency)
     data_as_of = snap.as_of or snap.fetched_at
     lines = [
         f"## {snap.name} ({snap.symbol})",
+        f"- Currency: {snap.currency}",
         _price_line(snap),
         f"- Day change: {snap.day_change_pct:+.2f}%" if snap.day_change_pct is not None
         else "- Day change: unavailable",
-        f"- Market cap: {_fmt_cap(snap.market_cap)}",
+        f"- Market cap: {_fmt_cap(snap.market_cap, sym)}",
         f"- P/E ratio: {snap.pe_ratio}" if snap.pe_ratio is not None else "- P/E ratio: unavailable",
         f"- Data source: {snap.source}; as of {data_as_of.isoformat()}",
         "",
@@ -208,7 +211,7 @@ def _format_snapshot_for_prompt(snap: MarketSnapshot, scenarios: list[Scenario])
     if snap.low_52w is not None and snap.high_52w is not None and snap.pos_52w is not None:
         lines += [
             "### 52-Week Range",
-            f"- Low: ${round(snap.low_52w, 2)}  High: ${round(snap.high_52w, 2)}",
+            f"- Low: {sym}{round(snap.low_52w, 2)}  High: {sym}{round(snap.high_52w, 2)}",
             f"- Current position: {round(snap.pos_52w * 100, 1)}% of range ({position_label(snap.pos_52w)})",
             "",
         ]
@@ -250,7 +253,7 @@ def _format_snapshot_for_prompt(snap: MarketSnapshot, scenarios: list[Scenario])
     if scenarios:
         lines.append("### Long-Term Scenarios (illustrative, lognormal model, not predictions)")
         for s in scenarios:
-            lines.append(f"- {s.label}: bear ${s.bear}  base ${s.base}  bull ${s.bull}")
+            lines.append(f"- {s.label}: bear {sym}{s.bear}  base {sym}{s.base}  bull {sym}{s.bull}")
         lines.append("")
 
     lines.append("*All figures are statistical estimates. This is not financial advice.*")
@@ -275,12 +278,13 @@ def _risk_context(snap: MarketSnapshot, score: int | None, components: dict) -> 
 
 def _volatility_context(snap: MarketSnapshot) -> str:
     """Focused context block for the volatility explanation."""
-    lines = [f"## Volatility data for {snap.symbol}"]
+    sym = currency_prefix(snap.currency)
+    lines = [f"## Volatility data for {snap.symbol} ({snap.currency})"]
     if snap.annual_vol is not None:
         lines.append(f"- Annualized volatility: {round(snap.annual_vol * 100, 2)}%")
         lines.append(f"- Daily volatility: {round(snap.daily_vol * 100, 4) if snap.daily_vol is not None else 'N/A'}%")
         if snap.current_price:
-            lines.append(f"- Current price: ${snap.current_price}")
+            lines.append(f"- Current price: {sym}{snap.current_price}")
     else:
         lines.append("- Volatility: unavailable (insufficient price history)")
     lines.append("*Statistical estimates only. Not financial advice.*")
@@ -289,14 +293,15 @@ def _volatility_context(snap: MarketSnapshot) -> str:
 
 def _scenarios_context(snap: MarketSnapshot) -> str:
     """Focused context block for the scenarios explanation."""
-    lines = [f"## Scenario data for {snap.symbol}"]
+    sym = currency_prefix(snap.currency)
+    lines = [f"## Scenario data for {snap.symbol} ({snap.currency})"]
     if snap.current_price:
-        lines.append(f"- Current price: ${snap.current_price}")
+        lines.append(f"- Current price: {sym}{snap.current_price}")
     scenarios = _long_term_scenarios(snap)
     if scenarios:
         lines.append("- Model: lognormal, 7% assumed annual drift, actual volatility")
         for s in scenarios:
-            lines.append(f"  - {s.label}: bear ${s.bear}  base ${s.base}  bull ${s.bull}")
+            lines.append(f"  - {s.label}: bear {sym}{s.bear}  base {sym}{s.base}  bull {sym}{s.bull}")
     else:
         lines.append("- Scenarios: unavailable (insufficient price history)")
     lines.append("*Illustrative ranges only, not predictions. Not financial advice.*")
@@ -304,11 +309,11 @@ def _scenarios_context(snap: MarketSnapshot) -> str:
 
 
 def _brief_figure_mismatches(text: str, snap: MarketSnapshot, scenarios: list[Scenario]) -> list[str]:
-    """Return lines whose dollar figures can't be matched against snapshot evidence.
+    """Return lines whose currency figures can't be matched against snapshot evidence.
 
     Only checks unambiguous numeric values: current_price and scenario prices.
     Uses ±5% tolerance to absorb rounding differences.
-    Lines with no dollar figures are always considered valid.
+    Lines with no currency figures are always considered valid.
     """
     known_prices: list[float] = []
     if snap.current_price is not None:
@@ -319,14 +324,14 @@ def _brief_figure_mismatches(text: str, snap: MarketSnapshot, scenarios: list[Sc
     if not known_prices:
         return []
 
-    dollar_re = re.compile(r"\$[\d,]+(?:\.\d+)?")
+    price_re = re.compile(r"(?:[$€£¥]|(?:USD|EUR|GBP|CHF|JPY)\s*)([\d,]+(?:\.\d+)?)")
     bad_lines: list[str] = []
     for line in text.splitlines():
-        matches = dollar_re.findall(line)
+        matches = price_re.findall(line)
         if not matches:
             continue
         for m in matches:
-            value = float(m.replace("$", "").replace(",", ""))
+            value = float(m.replace(",", ""))
             # Allow small values (< 1) — likely percentages formatted oddly, skip
             if value < 1:
                 continue

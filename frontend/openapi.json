@@ -2573,6 +2573,11 @@
             "type": "string",
             "title": "Horizon"
           },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "default": "USD"
+          },
           "scenarios": {
             "items": {
               "additionalProperties": {

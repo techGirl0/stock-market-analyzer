@@ -86,12 +86,12 @@ export function ForecastPanel({
           <p>
             Three scenarios over {horizonLabel}, not predictions:
           </p>
-          <ScenarioRange scenarios={scenarios} />
+          <ScenarioRange scenarios={scenarios} currency={forecast.currency} />
           <ul className={styles.scenarioList}>
             {SCENARIO_NAMES.map(({ key, label }) => (
               <li key={key}>
                 <span>{label}</span>
-                <strong>{formatPrice(String(scenarios[key]))}</strong>
+                <strong>{formatPrice(String(scenarios[key]), forecast.currency)}</strong>
               </li>
             ))}
           </ul>
@@ -110,8 +110,10 @@ export function ForecastPanel({
 /** A bar from the pessimistic to the optimistic value, with the base scenario marked. */
 function ScenarioRange({
   scenarios,
+  currency,
 }: {
   scenarios: Record<string, number>;
+  currency?: string;
 }) {
   const low = scenarios.bear;
   const high = scenarios.bull;
@@ -124,8 +126,8 @@ function ScenarioRange({
         <span className={styles.rangeMarker} style={{ left: `${basePercent}%` }} />
       </div>
       <div className={styles.rangeLabels}>
-        <span>{formatPrice(String(low))}</span>
-        <span>{formatPrice(String(high))}</span>
+        <span>{formatPrice(String(low), currency)}</span>
+        <span>{formatPrice(String(high), currency)}</span>
       </div>
     </div>
   );

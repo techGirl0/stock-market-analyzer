@@ -19,6 +19,13 @@ logger = logging.getLogger(__name__)
 
 MIN_OBSERVATIONS = 21
 
+_CURRENCY_SYMBOLS = {"USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥"}
+
+
+def currency_prefix(currency: str | None) -> str:
+    code = (currency or "USD").strip().upper()
+    return _CURRENCY_SYMBOLS.get(code, f"{code} ")
+
 
 @dataclass
 class MarketSnapshot:
@@ -28,6 +35,7 @@ class MarketSnapshot:
     day_change_pct: float | None
     market_cap: int | None
     pe_ratio: float | None
+    currency: str = "USD"
     closes: list[float] = field(default_factory=list)
     volumes: list[int | None] = field(default_factory=list)
     daily_vol: float | None = None
@@ -84,7 +92,11 @@ async def year_closes(
 
 
 async def build_snapshot(
-    instruments: InstrumentService, llm: LLMConnector, symbol: str
+    instruments: InstrumentService,
+    llm: LLMConnector,
+    symbol: str,
+    *,
+    include_news_labels: bool = True,
 ) -> MarketSnapshot:
     normalized = symbol.strip().upper()
 
@@ -109,7 +121,8 @@ async def build_snapshot(
     news_sentiment: float | None = None
     try:
         articles = (await instruments.news(normalized, limit=10)).items
-        news_items = await label_articles(llm, normalized, articles)
+        if include_news_labels:
+            news_items = await label_articles(llm, normalized, articles)
         headlines = [a.headline for a in articles if a.headline]
         if headlines:
             news_sentiment = await llm.sentiment_score(normalized, headlines)
@@ -119,6 +132,7 @@ async def build_snapshot(
     return MarketSnapshot(
         symbol=normalized,
         name=quote.instrument.name,
+        currency=quote.instrument.currency or "USD",
         current_price=float(quote.price) if quote.price is not None else (closes[-1] if closes else None),
         day_change_pct=float(quote.change_percent) if quote.change_percent is not None else None,
         market_cap=quote.market_cap,

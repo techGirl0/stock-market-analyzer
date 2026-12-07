@@ -98,7 +98,8 @@ class GroqLLMConnector:
             "## 4. Forecast Scenarios\n"
             "One sentence: these are illustrative ranges, not predictions (lognormal, 7% drift).\n"
             "Then a markdown table with columns: Horizon | Bear Case | Base Case | Bull Case\n"
-            "Three rows: 1 Year, 3 Year, 5 Year. Format prices as $X.XX (Y%).\n\n"
+            "Three rows: 1 Year, 3 Year, 5 Year. Use the stock's currency from the data block "
+            "(e.g. €X.XX or $X.XX — never switch EUR to $). Format prices as <currency>X.XX (Y%).\n\n"
             "## 5. Limitations\n"
             "3 bullet points: data gaps or approximations. Final line: not financial advice.\n"
         )

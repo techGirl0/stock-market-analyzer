@@ -780,6 +780,11 @@ export interface components {
         ForecastResponse: {
             /** Horizon */
             horizon: string;
+            /**
+             * Currency
+             * @default USD
+             */
+            currency: string;
             /** Scenarios */
             scenarios: {
                 [key: string]: number;

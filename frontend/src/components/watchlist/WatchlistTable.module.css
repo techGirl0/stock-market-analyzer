@@ -70,6 +70,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
 .positive {
   font-weight: 500;
   color: var(--gain);
