@@ -1,8 +1,10 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, Request, Response
 
 from app.core.rate_limit import auth_limiter, client_key
 from app.dependencies import get_auth_service, get_current_user
-from app.schemas.auth import AuthResponse, Credentials, RefreshRequest
+from app.schemas.auth import AuthResponse, Credentials, CurrentUserResponse, RefreshRequest
 from app.services.auth import AuthService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -43,6 +45,15 @@ async def logout(
 ) -> Response:
     await service.logout(payload.refresh_token)
     return Response(status_code=204)
+
+
+@router.get("/me", response_model=CurrentUserResponse)
+async def me(
+    user_id: UUID = Depends(get_current_user),
+    service: AuthService = Depends(get_auth_service),
+) -> CurrentUserResponse:
+    user = await service.get_user(user_id)
+    return CurrentUserResponse(id=user.id, email=user.email)
 
 
 @router.delete("/me", status_code=204)

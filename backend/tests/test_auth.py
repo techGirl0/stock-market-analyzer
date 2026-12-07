@@ -70,3 +70,24 @@ def test_deleted_account_token_is_rejected(api_client) -> None:
         "/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"}
     )
     assert repeated.status_code == 401
+
+
+def test_me_returns_current_user_email(api_client) -> None:
+    unauth = api_client.get("/api/v1/auth/me")
+    assert unauth.status_code == 401
+
+    email = f"me-{uuid4().hex}@example.com"
+    registered = api_client.post(
+        "/api/v1/auth/register",
+        json={"email": email, "password": "correct horse battery"},
+    )
+    assert registered.status_code == 201
+    token = registered.json()["access_token"]
+
+    me_response = api_client.get(
+        "/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert me_response.status_code == 200
+    body = me_response.json()
+    assert body["email"] == email
+    assert body["id"]
