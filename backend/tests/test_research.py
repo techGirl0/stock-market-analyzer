@@ -347,3 +347,60 @@ def test_eur_snapshot_uses_euro_in_prompt_and_figure_validation():
     assert _brief_figure_mismatches("Trading at €999.00 today.", snap, scenarios) == [
         "Trading at €999.00 today."
     ]
+
+
+def test_build_brief_pdf_with_eur_snapshot_and_charts():
+    from app.schemas.analysis import Scenario
+    from app.services.snapshot import MarketSnapshot
+    from app.utils.pdf import build_brief_pdf
+
+    snap = MarketSnapshot(
+        symbol="SAP.DE",
+        name="SAP SE",
+        current_price=191.40,
+        day_change_pct=0.45,
+        market_cap=220_000_000_000,
+        pe_ratio=27.7,
+        currency="EUR",
+        closes=[160.0 + i * 0.25 for i in range(120)],
+        daily_vol=0.018,
+        annual_vol=0.285,
+        low_52w=155.0,
+        high_52w=210.0,
+        pos_52w=0.66,
+        beta=0.85,
+        news_sentiment=0.2,
+    )
+    scenarios = [
+        Scenario(label="1 Year", bear=140.0, base=205.0, bull=300.0),
+        Scenario(label="3 Year", bear=110.0, base=235.0, bull=440.0),
+        Scenario(label="5 Year", bear=95.0, base=265.0, bull=590.0),
+    ]
+    sample_md = (
+        "## 1. Market Snapshot\nSAP SE trades at €191.40 (+0.45%).\n\n"
+        "## 2. News and Sentiment\n- [GOOD] Cloud revenue grows 25%.\n\n"
+        "## 4. Forecast Scenarios\n"
+        "| Horizon | Bear Case | Base Case | Bull Case |\n"
+        "| :--- | :--- | :--- | :--- |\n"
+        "| 1 Year | €140.00 (-26.9%) | €205.00 (+7.1%) | €300.00 (+56.7%) |\n"
+    )
+
+    rich_pdf = build_brief_pdf(
+        ticker="SAP.DE",
+        company_name="SAP SE",
+        brief_text=sample_md,
+        fetched_at="2026-12-07T11:29:00Z",
+        sources=[{"index": 1, "headline": "SAP.DE market data", "publisher": "yfinance"}],
+        snapshot=snap,
+        scenarios=scenarios,
+    )
+    assert rich_pdf.startswith(b"%PDF-")
+    assert len(rich_pdf) > 5000
+
+    legacy_pdf = build_brief_pdf(
+        ticker="AAPL",
+        company_name="Apple Inc.",
+        brief_text="## 1. Summary\nApple trades at $200.00.",
+        fetched_at="2026-12-07T11:29:00Z",
+    )
+    assert legacy_pdf.startswith(b"%PDF-")
