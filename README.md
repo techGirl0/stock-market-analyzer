@@ -11,8 +11,8 @@ uncertainty.
 
 ## Live deployment
 
-- **Web App:** https://frontend-production-65a4088f.up.railway.app
-- **Backend API Docs (Swagger):** https://backend-production-c2361b07.up.railway.app/docs
+- **Web App:** https://wolf-street-signal.up.railway.app
+- **Backend API Docs (Swagger):** https://wolf-street-signal-backend.up.railway.app/docs
 
 ## Product goals
 
