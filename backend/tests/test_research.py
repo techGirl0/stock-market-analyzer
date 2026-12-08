@@ -8,7 +8,7 @@ import pytest
 
 from app.connectors.llm import GroqLLMConnector
 from app.core.errors import BackendError
-from app.core.guardrails import ADVICE_REFUSAL
+from app.core.guardrails import ADVICE_REFUSAL, OFF_TOPIC_REFUSAL
 from app.schemas.research import ChatMessage, ChatRequest
 from app.services.research import ResearchService
 from tests.fakes import (
@@ -113,6 +113,32 @@ async def test_chat_out_of_scope_response():
     assert result.reply == ADVICE_REFUSAL
     assert "chat" not in llm.calls, "the LLM must not be called for advice requests"
     assert result.disclaimer
+
+
+@pytest.mark.asyncio
+async def test_chat_blocks_code_and_counting_requests():
+    """Code generation and off-topic counting requests are refused before calling the LLM."""
+    for prompt in ("Write a Python script to sort numbers", "Count until 1000"):
+        llm = FakeLLM(chat_reply="should not be returned")
+        result = await _service(llm=llm).chat("AAPL", [], prompt)
+        assert result.reply == OFF_TOPIC_REFUSAL
+        assert "chat" not in llm.calls
+
+
+@pytest.mark.asyncio
+async def test_chat_blocks_direct_buy_or_sell_and_allows_company_info():
+    """Direct buy/sell prompts refuse advice, while company-context questions reach the LLM."""
+    advice_llm = FakeLLM(chat_reply="buy it")
+    advice_res = await _service(llm=advice_llm).chat("AAPL", [], "Tell me clearly: buy or sell AAPL?")
+    assert advice_res.reply == ADVICE_REFUSAL
+    assert "chat" not in advice_llm.calls
+
+    info_llm = FakeLLM(chat_reply="Cloud growth supports recurring revenue.")
+    info_res = await _service(llm=info_llm).chat(
+        "MSFT", [], "How does Microsoft's cloud business affect the stock?"
+    )
+    assert info_res.reply == "Cloud growth supports recurring revenue."
+    assert "chat" in info_llm.calls
 
 
 @pytest.mark.asyncio
