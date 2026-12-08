@@ -1,30 +1,79 @@
-/* AI chat for one stock (and the /ai-chat ticker picker), Linear style */
+/* Calm, bordered Stitch-aligned workspace for stock AI chat (static — motion deferred to Semester 2). */
 
 .page {
-  max-width: 48rem;
+  width: 100%;
+  max-width: 68rem;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 12rem);
+}
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.workspaceHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0 1.25rem;
+  background: transparent;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.headerLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
 }
 
 .backLink {
   display: inline-block;
-  margin-bottom: 1.5rem;
-  font-size: 0.875rem;
+  margin-bottom: 0.125rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--ink-subtle);
   text-decoration: none;
-  transition: color var(--transition-fast);
 }
 
 .backLink:hover {
   color: var(--ink);
 }
 
-.titleRow {
+.titleGroup {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.625rem;
+}
+
+.tickerBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1875rem 0.625rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--primary-hover);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-sm);
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 
 .titleActions {
@@ -34,19 +83,15 @@
   gap: 0.5rem;
 }
 
-.title {
-  overflow-wrap: anywhere;
-}
-
-.subtitle {
-  margin: 0.5rem 0 1.5rem;
-  font-size: 0.875rem;
+.scopeNote {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
   color: var(--ink-subtle);
 }
 
 .fixtureNote {
   display: inline-block;
-  margin-left: 0.25rem;
+  margin-left: 0.375rem;
   padding: 0.0625rem 0.5rem;
   font-size: 0.75rem;
   font-weight: 500;
@@ -56,56 +101,115 @@
 }
 
 .conversation {
-  display: grid;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 2.5rem 0;
+  min-height: 26rem;
 }
 
-/* Starter questions */
-
-.starters {
-  padding: 1.25rem;
-  background: var(--surface-1);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--edge-highlight);
+.conversationEmpty {
+  justify-content: center;
+  align-items: center;
 }
 
-.startersTitle {
-  margin-bottom: 0.75rem;
+/* Empty state hero & starter cards */
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  padding: 1rem 0;
+}
+
+.emptyPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3125rem 0.875rem;
+  margin-bottom: 1.25rem;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  color: var(--ink-subtle);
+  color: var(--ink-muted);
+  background: var(--surface-1);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
 }
 
-.starters ul {
+.emptyPillTicker {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--primary-hover);
+}
+
+.emptyTitle {
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 0.75rem;
+}
+
+.emptySubtitle {
+  max-width: 34rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-subtle);
+  margin-bottom: 2.25rem;
+}
+
+.starterGrid {
   display: grid;
-  gap: 0.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  width: 100%;
   list-style: none;
 }
 
-.starterButton {
+.starterCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
   width: 100%;
-  padding: 0.75rem 0.875rem;
+  height: 100%;
+  min-height: 8.5rem;
+  padding: 1.25rem;
   font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.45;
   text-align: left;
-  color: var(--ink-muted);
-  background: var(--surface-2);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-md);
+  color: var(--ink);
+  background: var(--surface-1);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-lg);
   cursor: pointer;
-  transition:
-    background var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
 }
 
-.starterButton:hover {
+.starterCard:hover {
   color: var(--ink);
-  background: var(--surface-3);
-  border-color: var(--hairline-strong);
+  background: var(--surface-2);
+  border-color: var(--primary-border);
+}
+
+.starterIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--primary-hover);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
 }
 
 /* Messages */
@@ -117,16 +221,17 @@
 }
 
 .user {
-  margin-left: 15%;
+  align-self: flex-end;
+  max-width: 82%;
   background: var(--surface-3);
   border: 1px solid var(--hairline-strong);
 }
 
 .assistant {
-  margin-right: 15%;
+  align-self: flex-start;
+  width: 100%;
   background: var(--surface-1);
-  border: 1px solid var(--hairline);
-  box-shadow: var(--edge-highlight);
+  border: 1px solid var(--hairline-strong);
 }
 
 .messageHeader {
@@ -134,15 +239,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.375rem;
 }
 
 .author {
   font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--ink-subtle);
+}
+
+.assistant .author {
+  color: var(--primary-hover);
 }
 
 .copyButton {
@@ -151,12 +258,9 @@
   font-weight: 500;
   color: var(--ink-subtle);
   background: var(--surface-2);
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-xs);
   cursor: pointer;
-  transition:
-    color var(--transition-fast),
-    background var(--transition-fast);
 }
 
 .copyButton:hover {
@@ -164,21 +268,20 @@
   background: var(--surface-3);
 }
 
-.assistant .author {
-  color: var(--primary-hover);
-}
-
 .userText {
   white-space: pre-wrap;
+  font-size: 0.9375rem;
 }
 
 .thinking {
   font-style: italic;
+  font-size: 0.9375rem;
   color: var(--ink-subtle);
 }
 
 .markdown {
   color: var(--ink-muted);
+  font-size: 0.9375rem;
   line-height: 1.6;
 }
 
@@ -195,7 +298,9 @@
 }
 
 .error {
-  margin-bottom: 1rem;
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto 0.875rem;
   padding: 0.75rem 1rem;
   font-size: 0.875rem;
   font-weight: 500;
@@ -205,38 +310,45 @@
   border-radius: var(--radius-md);
 }
 
-/* Composer */
+/* Floating centered composer */
 
-.form {
-  display: grid;
-  gap: 0.5rem;
+.composerWrap {
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0;
+  background: transparent;
+  border-top: none;
 }
 
-.label {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--ink-muted);
+.composerBox {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-xl);
+}
+
+.composerBox:focus-within {
+  border-color: var(--primary-focus);
 }
 
 .input {
   width: 100%;
-  padding: 0.75rem;
   color: var(--ink);
-  background: var(--surface-1);
-  border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius-md);
+  background: transparent;
+  border: none;
   resize: vertical;
-  transition: border-color var(--transition-fast);
+  font-size: 0.9375rem;
+}
+
+.input:focus {
+  outline: none;
 }
 
 .input::placeholder {
   color: var(--ink-tertiary);
-}
-
-.input:focus-visible {
-  border-color: var(--primary-focus);
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 0;
 }
 
 .formFooter {
@@ -248,22 +360,19 @@
 }
 
 .hint {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   color: var(--ink-tertiary);
 }
 
 .sendButton,
 .secondaryButton,
 .secondaryLink {
-  min-height: 40px;
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
+  min-height: 36px;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition:
-    background var(--transition-fast),
-    border-color var(--transition-fast);
 }
 
 .sendButton {
@@ -302,21 +411,32 @@
 }
 
 .disclaimer {
-  margin-top: 1.25rem;
-  padding: 1rem 1.25rem;
-  font-size: 0.8125rem;
-  color: var(--ink-subtle);
-  background: var(--canvas);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-md);
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--ink-tertiary);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .starterGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .starterCard {
+    min-height: 0;
+  }
 }
 
 @media (max-width: 600px) {
-  .user {
-    margin-left: 0;
+  .conversation {
+    padding: 1.5rem 0;
   }
 
-  .assistant {
-    margin-right: 0;
+  .emptyTitle {
+    font-size: 1.375rem;
+  }
+
+  .user {
+    max-width: 100%;
   }
 }

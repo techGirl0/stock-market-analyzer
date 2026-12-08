@@ -3,7 +3,13 @@ from datetime import datetime, timezone
 
 from app.connectors.llm import LLMConnector
 from app.core.constants import DISCLAIMER
-from app.core.guardrails import ADVICE_REFUSAL, is_advice_request, sanitise_user_input
+from app.core.guardrails import (
+    ADVICE_REFUSAL,
+    OFF_TOPIC_REFUSAL,
+    is_advice_request,
+    is_off_topic_request,
+    sanitise_user_input,
+)
 from app.schemas.ai import AiBriefResponse, BriefSource
 from app.schemas.analysis import Scenario
 from app.schemas.research import ChatMessage, ChatResponse, ExplainResponse
@@ -116,10 +122,12 @@ class ResearchService:
         return response, snap, scenarios
 
     async def chat(self, symbol: str, messages: list[ChatMessage], user_message: str) -> ChatResponse:
-        # Refuse advice requests before paying for the market snapshot.
+        # Refuse advice or off-topic/code requests before paying for the market snapshot.
         sanitised = sanitise_user_input(user_message)
         if is_advice_request(sanitised):
             return _chat_response(messages, user_message, ADVICE_REFUSAL)
+        if is_off_topic_request(sanitised):
+            return _chat_response(messages, sanitised, OFF_TOPIC_REFUSAL)
 
         snap = await self._snapshot(symbol)
         if snap.current_price is None:
